@@ -69,7 +69,7 @@ if(engExpanded){
     });
   }
   const bankFile=year==='2'?'js/english2-bank.js?v=practice-7d09400cbd':'js/english4-bank.js?v=practice-7d09400cbd';
-  window.topicLayoutReady=Promise.all([englishReady,loadEnglish(bankFile)]).then(()=>loadEnglish('js/english4-lesson.js?v=practice-7d09400cbd')).then(()=>window.openEnglishTopic(engIndex,year)).catch(()=>{
+  window.topicLayoutReady=Promise.all([englishReady,loadEnglish(bankFile)]).then(()=>loadEnglish('js/english4-lesson.js?v=yt1')).then(()=>window.openEnglishTopic(engIndex,year)).catch(()=>{
     el.querySelector('p').textContent='Please reload to open this lesson.';
   });
 }else if(lesson){
@@ -170,7 +170,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       ])
     ]).then(async()=>{
  window.activeLesson=await acornDraw({kind:'guided',year,unit:Number(params.get('lesson')),op:params.get('op'),basic:!!pictureExtra,starter:params.get('mode')==='check'});
- return load('js/year2-mental.js?v=practice-7d09400cbd')
+ return load('js/year2-mental.js?v=yt1')
  });
 }
 
@@ -185,7 +185,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   style.href = 'css/k-english.css?v=6';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=practice-7d09400cbd';
+  course.src = 'js/k-english.js?v=yt1';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     englishReady.then(()=>document.body.append(course));
@@ -218,7 +218,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   ]).then(async()=>{
  const index=hub?0:Number(q.get('lesson')),row=window.YearOneQuestions[subject+index];
  if(row)row.questions=await acornDraw({kind:'picture',year:'1',subject,unit:index});
- return load('js/year1-pictures.js?v=practice-7d09400cbd')
+ return load('js/year1-pictures.js?v=yt1')
  });
 })();
 
@@ -252,7 +252,7 @@ if(lesson && subject==='science'){
   document.head.append(css);
   const loadReader=name=>new Promise(resolve=>{
     const script=document.createElement('script');
-    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'formats4':'1');
+    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'yt1':'1');
     script.onload=script.onerror=resolve;
     document.body.append(script);
   });

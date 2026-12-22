@@ -50,10 +50,13 @@
     panel.hidden = true;
     lessonGrid.hidden = false;
     activity.hidden = false;
+    YearTests.label(startButton,grade,'english','year');
     workspaceHead.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
+  let account,deadline,loading=false;
   function render() {
+    account?.save(answers,index);
     const question = questions[index];
     element('englishTestCount').textContent = `Question ${index + 1} of ${questions.length}`;
     element('englishTestBar').style.width = `${((index + 1) / questions.length) * 100}%`;
@@ -88,19 +91,27 @@
   }
 
   function updateClock() {
-    const minutes = Math.floor(seconds / 60);
+    seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000)); const minutes = Math.floor(seconds / 60);
     const remaining = String(seconds % 60).padStart(2, '0');
     element('englishTestClock').textContent = `${minutes}:${remaining}`;
     if (seconds <= 0) finish();
-    seconds--;
+
   }
 
-  async function start() {
+  async function start(restart=false) {
+    if(loading)return;
+    loading=true;
+    try{
+    const selectedYear=grade;
+    account=await YearTests.open(grade,'english','year',panel.firstElementChild,restart===true);
+    if(grade!==selectedYear)return;
     element('englishTestContext').activeReading = null;
-    questions = await acornDraw({kind:'english-test',year:String(grade)});
-    if (questions.length !== 20) return;
+    questions = await acornDraw({kind:'english-test',year:String(grade),seed:account?.seed});
+    if (grade!==selectedYear || questions.length !== 20) return;
     answers = Array(20).fill(null);
-    index = 0;
+    deadline=account?.attach(questions.map(q=>[q.question,q.context,q.choices,q.answer]),1200000)??Date.now()+1200000;
+    index=account?.saved?.position||0;
+    if(account?.saved)answers=account.saved.answers.slice();
     seconds = 1200;
     lessonGrid.hidden = true;
     activity.hidden = true;
@@ -109,16 +120,16 @@
     element('englishTestResult').hidden = true;
     element('englishTestTitle').textContent = `Year ${grade} English · 20 questions`;
     clearInterval(timer);
-    updateClock();
-    timer = setInterval(updateClock, 1000);
-    render();
+    if(account?.complete)finish();
+    else { render();timer=setInterval(updateClock,1000);updateClock(); }
     panel.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }finally{loading=false}
   }
 
   async function finish() {
     if(element('englishTestBody').hidden)return;clearInterval(timer);
     if(!await acornSubmit(questions,questions.map((q,i)=>q.choices[answers[i]])))return;
-    if(answers.some(v=>v!=null)){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"english"}}));}
+    if(!account?.complete&&answers.some(v=>v!=null)){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"english"}}));}
     clearInterval(timer);
     const bySkill = {};
     let score = 0;
@@ -130,6 +141,7 @@
       bySkill[question.skill].total++;
       bySkill[question.skill].correct += correct ? 1 : 0;
     });
+    account?.save(answers,index,score);
     const percent = Math.round(score / 20 * 100);
     localStorage.setItem(window.AcornDeviceProgress.key(`skillup-english-test-${grade}`), JSON.stringify({score, total: 20, percent, date: new Date().toISOString()}));
     element('englishTestBody').hidden = true;
@@ -141,10 +153,17 @@
       <div class="english-test-breakdown">${Object.entries(bySkill).map(([name, value]) => `<div><span>${name}</span><b>${value.correct}/${value.total}</b></div>`).join('')}</div>
       <div class="english-test-actions"><button class="secondary" id="englishTestReview">Back to lessons</button><button class="primary" id="englishTestAgain">New test</button></div>`;
     element('englishTestReview').onclick = showCourse;
-    element('englishTestAgain').onclick = start;
+    element('englishTestAgain').onclick = ()=>start(true);
   }
 
   startButton.onclick = start;
+  YearTests.label(startButton,grade,'english','year');
+  element('gradeSelect')?.addEventListener('change',()=>{
+    clearInterval(timer);
+    if(!panel.hidden)showCourse();
+    startButton.textContent='Take Year English Test · 20 questions';
+    YearTests.label(startButton,grade,'english','year');
+  });
   element('englishTestExit').onclick = showCourse;
   element('englishTestPrevious').onclick = () => { if (index > 0) { index--; render(); } };
   element('englishTestNext').onclick = () => {

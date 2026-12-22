@@ -50,8 +50,23 @@ window.openEnglishTopic = async function(index,year) {
   });
   const topics=bank.map((t,i)=>({title:t.title,href:path(i),active:index===i}));
   window.lessonTools.mount(panel,tabs,topics);
-  let submitted=false;
-  function switchTo(next){
+  let submitted=false,account;
+  async function restore(restart=false){
+    account=await YearTests.open(year,'english','topic.'+index,panel,restart);
+    if(!account)return;
+    const fresh=await acornDraw({kind:'unit',year:String(year),unit:index,seed:account.seed});
+    fresh.test.forEach(q=>q.options.sort());
+    const rows=account.draw(()=>round(shuffle(fresh.test)));
+    account.attach(rows.map(r=>[r.q.text,r.q.answer,r.options]));
+    if(account.saved)account.saved.answers.forEach((v,j)=>{if(v!=null)rows[j].first=rows[j].choice=rows[j].options[v]});
+    submitted=account.complete;
+    if(submitted&&!await acornSubmit(rows.map(r=>r.q),rows.map(r=>r.choice)))return;
+    rows.recorded=submitted;
+    sessions.test=rows;
+    positions.test=submitted?rows.length:account.saved?.position||0;
+  }
+  if(mode==='test')await restore();
+  async function switchTo(next){if(next==="test"&&!account)await restore();
     mode=next;
     const u=new URL(location.href);
     u.searchParams.set('mode',mode);
@@ -59,7 +74,7 @@ window.openEnglishTopic = async function(index,year) {
     draw();
   }
   function jump(i){positions[mode]=i;draw();}
-  function startAgain(){
+  async function startAgain(){if(mode==="test"&&account){await restore(true);draw();return}
     if(mode==='test')submitted=false;
     sessions[mode]=round(mode==='test'?shuffle(unit.test):practice);
     jump(0);
@@ -79,6 +94,7 @@ window.openEnglishTopic = async function(index,year) {
     }
     const items=sessions[mode],i=positions[mode],item=items[i];
     const summary=!item;
+    if(test&&account)account.save(items.map(r=>r.choice===null?null:r.options.indexOf(r.choice)),Math.min(items.length-1,i),submitted?items.filter(correct).length:null);
     const label=learn?'Example':test&&submitted?'Review':'Question';
     make('b',head,summary?'Results':label+' '+(i+1)+' of '+items.length,'e4-count');
     const progress=make('progress',panel);

@@ -645,12 +645,25 @@ const topicFor = u => intro.includes(u.id) || u.id.length === 1 ? 0 :
     }
   }
   // The test changes examples and removes teaching hints until the review.
-  const list=(test||mode==='practice')?await acornDraw({kind:'k-english',topic:unit.id,test}):[];
+  let retryNow=false;
+  try{
+    retryNow=sessionStorage.getItem('year-retry')===location.pathname+location.search;
+    if(retryNow)sessionStorage.removeItem('year-retry');
+  }catch{}
+  const account=test&&!reading?await YearTests.open('K','english','topic.'+unit.id,panel,retryNow):null;
+  const list=(test||mode==='practice')?await acornDraw({kind:'k-english',topic:unit.id,test,seed:account?.seed}):[];
 const mistakes = [];
+  const choicesByItem=account?.draw(()=>list.map(q=>Array.from(q.answers).sort().map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(pair=>pair[1])));
+  account?.attach(list.map((q,j)=>[q.prompt,choicesByItem[j]]));
+  const picks=account?.saved?.answers.slice()||list.map(()=>null);
+  const startAt=account?.saved?.position||0;
+  picks.forEach((v,j)=>{
+    if(v!=null)list[j].pick=choicesByItem[j][v];
+  });
   function question(i) {
     if (i === list.length) return finish();
     const q = list[i],
-      choices = shuffle(q.answers);
+      choices = choicesByItem?.[i]||shuffle(q.answers); account?.save(picks,i);
     let done = false,
       first = true;
     card(
@@ -706,7 +719,7 @@ const mistakes = [];
       }
       b.onclick = async () => {
         if (done) return;
-        q.pick=choices[j];
+        q.pick=choices[j];picks[i]=j;account?.save(picks,i);
         if(!test&&!await acornMark(q,q.pick))return;
         const right = test || choices[j] === q.solution;
         if (first && !right) mistakes.push([q, choices[j]]);
@@ -729,6 +742,7 @@ const mistakes = [];
         find('.ke-next').focus({ preventScroll: true });
       };
     });
+    if(account&&picks[i]!=null)options[picks[i]].click();
   }
   async function finish() {
     if(test){
@@ -736,8 +750,8 @@ const mistakes = [];
       mistakes.length=0;
       for(const q of list)if(q.pick!==q.solution)mistakes.push([q,q.pick]);
     }
-    const score = list.length - mistakes.length;
-    if(window.grammarLesson)window.saveLanguageResult?.(test?'test':'practice',score,list.length);
+    const score = list.length - mistakes.length;account?.save(picks,list.length-1,score);
+    if(!account?.complete&&window.grammarLesson)window.saveLanguageResult?.(test?'test':'practice',score,list.length);
     if (test && !window.saveLanguageResult) {
       saved[unit.id] = Math.max(saved[unit.id] || 0, score);
       try {
@@ -790,7 +804,13 @@ const mistakes = [];
   }
   if (mode === 'explore') window.EnglishExplore.show(panel,'K','english',unit.id,()=>location.assign(url(unit,window.grammarLesson?'practice':'learn')));
   else if (mode === 'learn') learn(0);
-  else question(0);
+  else if(account?.complete){
+    await finish();
+    const retry=panel.querySelector('.ke-controls a[href*="mode=test"]');
+    if(retry)retry.onclick=async e=>{
+      e.preventDefault();sessionStorage.setItem('year-retry',location.pathname+location.search);location.reload();
+    };
+  }else question(startAt);
 })();
 
 

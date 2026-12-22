@@ -102,6 +102,7 @@ function setMode(next){
 let rev=0;async function reset(){const id=++rev;
  if(timer){clearInterval(timer);timer=null}
  index=0;selected=null;score=0;reviewed=new Map();testAnswers=[];seconds=1200;
+ $('startTest').disabled=true;
  const batch=await pickSet(mode==='practice'?10:20,topic);if(id!==rev)return;questions=batch;
  $('score').textContent='0 / 0';
  if(mode==='practice')renderPractice();
@@ -109,6 +110,9 @@ let rev=0;async function reset(){const id=++rev;
   $('testIntro').hidden=false;$('testBody').hidden=true;$('testResult').hidden=true;
   $('timer').textContent='20:00';$('timer').classList.remove('urgent');
   $('testQuestionTotal').textContent=String(questions.length);
+  $('startTest').disabled=false;
+  $('startTest').textContent='Start timed test →';
+  if(!restart)YearTests.label($('startTest'),year,'science',paper());
  }
 }
 // Offer related animated demonstrations only after the question has been marked.
@@ -174,15 +178,35 @@ async function markPractice(){
  $('practiceExplanation').textContent=q.explanation;spaceHelp($('practiceExplanation'),q);$('practiceExplanation').hidden=false;
  $('score').textContent=score+' / '+reviewed.size;$('check').disabled=true;saveProgress();
 }
-function startTest(){
- if(!questions.length)return;
+let account,deadline,loading=false,restart=false;
+const paper=()=>'timed.'+YearTests.hash(topic);
+function checkpoint(mark=null){
+ account?.save(questions.map((q,i)=>testAnswers[i]==null?null:q.options.indexOf(testAnswers[i])),index,mark);
+}
+async function startTest(){
+ if(!questions.length||loading)return;
+ loading=true;
+ const stamp=rev;
+ try{
+  account=await YearTests.open(year,'science',paper(),$('testIntro'),restart);
+  if(account){
+    const rows=await acornDraw({kind:'science-set',year,topic,count:20,test:true,seed:account.seed});
+    if(stamp!==rev)return;
+    questions=rows;
+  }
+  deadline=account?.attach(questions.map(q=>[q.text,q.options,q.answer]),1200000)??Date.now()+1200000;
+  restart=false;
+ }finally{loading=false}
  $('testIntro').hidden=true;$('testBody').hidden=false;$('testResult').hidden=true;
  index=0;seconds=1200;testAnswers=Array(questions.length).fill(null);
+ if(account?.saved){
+   index=account.saved.position;
+   testAnswers=account.saved.answers.map((v,i)=>v==null?null:questions[i].options[v]);
+ }
+ if(account?.complete)return finishTest();
  renderTest();if(timer)clearInterval(timer);
- timer=setInterval(()=>{
-  if(seconds>0)seconds--;updateTimer();
-  if(seconds===0)finishTest();
- },1000);
+ const tick=()=>{seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));updateTimer();if(!seconds)finishTest()};
+ timer=setInterval(tick,1000);tick();
 }
 function updateTimer(){
  const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');
@@ -197,7 +221,7 @@ function renderTest(){
  $('testPrev').disabled=index===0;
  $('testNext').textContent=index===questions.length-1?'Finish test →':'Next →';
 }
-function renderDots(){
+function renderDots(){checkpoint();
  const host=$('dots');host.replaceChildren();
  questions.forEach((q,i)=>{
   const b=document.createElement('button');b.type='button';b.textContent=String(i+1);
@@ -209,11 +233,11 @@ function renderDots(){
 async function finishTest(){
  if($('testBody').hidden)return;clearInterval(timer);
  if(!await acornSubmit(questions,testAnswers))return;
- if(testAnswers.some(v=>v!=null)){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"science"}}));}
+ if(!account?.complete&&testAnswers.some(v=>v!=null)){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"science"}}));}
  if(timer){clearInterval(timer);timer=null}
  score=testAnswers.reduce((n,a,i)=>n+(a===questions[i].answer?1:0),0);
  $('testBody').hidden=true;$('testIntro').hidden=true;$('testResult').hidden=false;
- $('finalMark').textContent=score+' / '+questions.length;
+ checkpoint(score);$('finalMark').textContent=score+' / '+questions.length;
  const pct=Math.round(score/questions.length*100);
  $('finalPct').textContent=pct+'%';
  $('finalMessage').textContent=pct>=80?'Excellent observations!':pct>=50?'Good work. Review the science explanations and practise again.':'Every attempt helps you learn. Review the diagrams and try again.';
@@ -267,7 +291,7 @@ function boot(){
  $('testPrev').onclick=()=>{if(index>0){index--;renderTest()}};
  $('testNext').onclick=()=>{if(index+1<questions.length){index++;renderTest()}else finishTest()};
  $('finishEarly').onclick=finishTest;
- $('again').onclick=reset;
+ $('again').onclick=()=>{restart=true;reset()};
 }
 boot();
 window.SKILLUP_SCIENCE_STUDIO={getState:()=>({year,topic,mode,index,total:questions.length,score,reviewed:reviewed.size}),topics,questionCount:topicName=>all.filter(q=>topicName==='mixed'||q.topic===topicName).length};

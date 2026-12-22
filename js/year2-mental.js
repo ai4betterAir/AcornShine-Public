@@ -157,6 +157,11 @@
     guide?.starter:null;
   if(starter)mode='check';
   let startAt=0;
+  const paper='topic.'+lesson+'.'+YearTests.hash(params.get('op')||'');
+  let account,again=false;
+  function checkpoint(score=null,delay=false){
+    account?.save(test.map(r=>r.picked==null?null:r.typed?r.picked:r.choices.indexOf(r.picked)),at,score,delay);
+  }
   let test=[],at=0,running=false,review=false,deadline=0,timer,timed=false;
   let queue=[],auto=false,muted=false,context,source,version=0;
   const cache=new Map();
@@ -682,7 +687,7 @@
     if(!left&&running)finish();
   }
   async function finish(){clearInterval(timer);if(!await acornSubmit(test.map(item=>item.q),test.map(item=>item.picked)))return;
-    running=false;
+    checkpoint(test.filter(correct).length);running=false;
     clearInterval(timer);
     review=true;
     move('test',0);
@@ -708,7 +713,7 @@
     input.value=item.picked??'';
     item.typed=true;
     input.oninput=()=>{
-      item.picked=input.value.trim()||null;
+      item.picked=input.value.trim()||null;checkpoint(null,true);
       const dot=find('.mm-dots').children[at];
       dot.classList.toggle('answered',item.picked!==null);
       dot.setAttribute('aria-label','Question '+(at+1)+(item.picked===null?' unanswered':' answered'));
@@ -733,16 +738,30 @@
       timerLabel.append(checkbox,' Use a 20-minute timer');
       timing.append(timerLabel);
       line('mm-story','Change any answer before you finish. Then explore the steps for each question.');
-      button(line('yp-buttons'),'Start test','yp-next',async ()=>{
-        test=(await acornDraw({...request,test:true})).map(record);
-        running=true;
-        deadline=Date.now()+count*60000;
-        if(timed)timer=setInterval(clock,1000);
-        move('test',0);
+      const launch=button(line('yp-buttons'),'Start test','yp-next',async ()=>{
+        launch.disabled=true;
+        try{
+          account=await YearTests.open(year,'maths',paper,find('.yp-book'),again);
+          const rows=await acornDraw({...request,test:true,seed:account?.seed});
+          test=account?account.draw(()=>rows.map(q=>record({...q,choices:[...q.choices].sort()}))):rows.map(record);
+          deadline=account?.attach(test.map(t=>[t.q.prompt,t.q.question,t.q.answer,t.choices]),timed?count*60000:0);
+          if(!account)deadline=timed?Date.now()+count*60000:null;
+          timed=!!deadline;
+          if(account?.saved)account.saved.answers.forEach((v,i)=>{
+            if(v==null)return;
+            test[i].typed=typeof v==='string';
+            test[i].picked=test[i].typed?v:test[i].choices[v];
+          });
+          review=!!account?.complete;running=!review;again=false;
+          if(review&&!await acornSubmit(test.map(r=>r.q),test.map(r=>r.picked)))return;
+          if(timed&&running)timer=setInterval(clock,1000);
+          move('test',review?0:account?.saved?.position||0);
+        }finally{launch.disabled=false}
       });
+      if(!again)YearTests.label(launch,year,'maths',paper);
       return;
     }
-    const item=test[at];
+    const item=test[at];if(running)checkpoint();
     stage((review?'Review':'Test')+' · '+(at+1)+' of '+test.length,at+1,test.length);
     showQuestion(item,review);
     if(review){
@@ -758,7 +777,7 @@
       if(extraSet && item.choices.some(c=>c.length>16))choices.classList.add('gx-long');
       item.choices.forEach(v=>{
         const b=button(choices,v,'',()=>{
-          item.picked=v;
+          item.picked=v;checkpoint();
           for(const el of choices.children)el.setAttribute('aria-pressed',String(el===b));
           const dot=find('.mm-dots').children[at];
           dot.classList.add('answered');
@@ -778,7 +797,7 @@
     if(at)button(controls,'← Back','',()=>move('test',at-1));
     if(at+1<test.length)button(controls,'Next →','yp-next',()=>move('test',at+1));
     if(review){
-      button(controls,'New test','',()=>{review=false;move('test',0);});
+      button(controls,'New test','',()=>{again=true;review=false;move('test',0);});
     }else{
       button(controls,'Submit test','',()=>{
         const left=test.filter(r=>r.picked===null).length;

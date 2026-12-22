@@ -1,6 +1,6 @@
 // Guided reading of the local K–6 lesson bank. Keep each hint, sound and
 // follow-up question attached to the same year, subject and lesson.
-(() => {
+(async () => {
   const p=new URLSearchParams(location.search);
   const y=p.get('year'), subject=p.get('subject'), i=Number(p.get('lesson'));
   const key=[y,subject,i].join('-');
@@ -109,8 +109,21 @@
   };
   const term=model.slice(start,start+target.length);
   const alternatives=[[],shuffle(choices),shuffle([term,other])];
+  let account;
+  async function restore(restart=false){
+    account=await YearTests.open(y,'english','check.'+i,board,restart);
+    if(!account)return;
+    alternatives[2]=account.draw(()=>shuffle([term,other]));
+    account.attach([[model,term,alternatives[2]]]);
+    const answer=account.saved?.answers[0];
+    if(answer!=null){
+      const picked=alternatives[2][answer];
+      states[2]={picked,missed:account.saved.score!==1,done:picked===term};
+    }
+  }
   const blank=model.slice(0,start)+'____'+model.slice(start+term.length);
-  function show(n,action='move'){
+  async function show(n,action='move'){
+    if(n===2&&subject==='english'&&!account)await restore();
     if(combined && n===0)n=-1;
     currentStep=n;
     stop();notice.textContent='';board.replaceChildren();
@@ -161,6 +174,7 @@
         const b=button(options,choice,()=>{
           if(combined&&s.picked==null)window.saveLanguageResult?.(n===1?'practice':'test',Number(choice===solution),1);
           s.picked=choice;s.done=choice===solution;
+          if(n===2)account?.save([alternatives[2].indexOf(choice)],0,choice===solution?Number(!s.missed):null);
           if(!s.done)s.missed=true;
           show(n,'answer');
         });
@@ -188,9 +202,9 @@
       if(n===1&&!ok)button(controls,'Help me',()=>{s.missed=true;show(n,'help');},'clue-button');
       else if(n===1)button(controls,'Test →',()=>show(2),'forward');
       else if(ok){
-        button(controls,'Try again',()=>{
+        button(controls,'Try again',async ()=>{
           states[2]={};
-          alternatives[2]=shuffle([term,other]);
+          if(account)await restore(true);else alternatives[2]=shuffle([term,other]);
           show(2);
         });
         const next=nav.lastElementChild;

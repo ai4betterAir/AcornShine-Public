@@ -105,12 +105,12 @@
       circles:['Circumference and area','For a circle with radius 5 cm, use π ≈ 3.14. Distance around the edge is 2 × 3.14 × 5 = 31.40 cm. Area inside is 3.14 × 5 × 5 = 78.50 cm².'],
       surface:['Surface area','A closed box has three pairs of equal faces. For a 3 cm by 4 cm by 5 cm box, add twice each area. 2 × (12 + 15 + 20) = 94 cm².']
     };
-    for(const [id,[title,notes]] of Object.entries(sets))card(list,id,title,[notes],[],()=>acornDraw({kind:'study',year,unit:0,subject,topic:id}));
+    for(const [id,[title,notes]] of Object.entries(sets))card(list,id,title,[notes],[],(test,seed)=>acornDraw({kind:'study',year,unit:0,subject,topic:id,test,seed}));
  }else if(['general-knowledge','science'].includes(subject)){
     const list=section('country','First Nations perspectives','Learn from public accounts of Aboriginal and Torres Strait Islander knowledge. Each story belongs to a particular place and community.');
     for(const [id,topic] of Object.entries(countrySets(subject))){
       const [title,notes,source,rows]=topic;
-      card(list,id,title,notes,source,()=>acornDraw({kind:'study',year,unit:0,subject,topic:id}));}
+      card(list,id,title,notes,source,(test,seed)=>acornDraw({kind:'study',year,unit:0,subject,topic:id,test,seed}));}
   }else return;
   const css=document.createElement('link');
   css.rel='stylesheet';css.href='css/study-sets.css?v=1';document.head.append(css);
@@ -141,12 +141,22 @@
         button('Practice',()=>start(false),row);
         button('Test',()=>start(true),row,'as-quiet');
       }
-      async function start(test){
+      async function start(test,restart=false){
         reset();make('p','Preparing questions…',body);
         let qs;
-        try{qs=shuffle(await bank())}catch(e){reset();make('p','The set could not load. Check your connection and try again.',body);button('Try again',lesson,body);return}
-        let i=0;
+        const account=test?await YearTests.open(year,subject==='general-knowledge'?'knowledge':subject,'workshop.'+YearTests.hash(id),body,restart):null;
+        try{
+          const rows=await bank(test,account?.seed);
+          qs=account?account.draw(()=>shuffle(rows)):shuffle(rows);
+          account?.attach(qs.map(q=>[q.text,q.choices]));
+          account?.saved?.answers.forEach((v,j)=>{if(v!=null)qs[j].pick=qs[j].choices[v]});
+        }catch(e){reset();make('p','The set could not load. Check your connection and try again.',body);button('Try again',lesson,body);return}
+        let i=account?.saved?.position||0;
+        function checkpoint(score=null){
+          account?.save(qs.map(q=>q.pick==null?null:q.choices.indexOf(q.pick)),Math.min(i,qs.length-1),score);
+        }
         function display(){
+          checkpoint();
           reset();
           const q=qs[i];
           make('small',(test?'Test':'Practice')+' · '+(i+1)+' of '+qs.length,body);
@@ -155,7 +165,7 @@
           const feedback=make('p','',body);feedback.setAttribute('role','status');
           const row=make('div','',body,'as-row');
           const action=button(i+1<qs.length?'Next':test?'Submit test':'See results',()=>++i===qs.length?finish():display(),row);
-          action.disabled=true;
+          action.disabled=q.pick==null;
           if(source.length){
             const hint=make('details','',body);
             make('summary','Read the text again',hint);
@@ -164,14 +174,14 @@
           read(body,[q.text,...q.choices].join('. '));
           for(const c of q.choices){
             const b=button(c,async()=>{if(!test&&!await acornMark(q,c))return;
-              q.pick=c;stop();action.disabled=false;
+              q.pick=c;checkpoint();stop();action.disabled=false;
               for(const el of controls.children){
                 el.setAttribute('aria-pressed',String(el===b));
                 if(!test){el.disabled=true;el.classList.toggle('right',el.textContent===q.answer)}
               }
               if(!test)feedback.textContent=(q.pick===q.answer?'Correct. ':'Answer · '+q.answer+'. ')+q.explanation;
             },controls);
-            b.setAttribute('aria-pressed','false');
+            b.setAttribute('aria-pressed',String(q.pick===c));
           }
           if(!test && i%2 && subject==='maths'){
             if(!q.markId)window.ResponseLab?.attach(controls,null,q.answer,q.text,'maths',{values:q.choices});
@@ -182,7 +192,7 @@
           controls.firstChild.focus({preventScroll:true});
         }
         async function finish(){if(test&&!await acornSubmit(qs,qs.map(q=>q.pick)))return;
-          reset();const score=qs.filter(q=>q.pick===q.answer).length;
+          reset();const score=qs.filter(q=>q.pick===q.answer).length;checkpoint(score);if(account)button('New test',()=>start(true,true),body);
           make('h3',score+' out of '+qs.length,body);
           button('Back to lesson',lesson,body);
           for(const q of qs){
@@ -192,7 +202,7 @@
             make('p','Answer · '+q.answer+'. '+q.explanation,review);
           }
         }
-        display();
+        if(account?.complete)await finish();else display();
       }
       lesson();dialog.showModal();
     },list);

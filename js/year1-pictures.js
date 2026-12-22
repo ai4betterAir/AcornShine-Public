@@ -498,7 +498,7 @@
       const b=button(options,choice,'',async()=>{
         if (exam) {
           stop();
-          record.answer=choice;
+          record.answer=choice;checkpoint();
           options.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
           if (n===19) render(false);
           return;
@@ -577,7 +577,14 @@
     if (clockLabel) clockLabel.textContent='Time left '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
     if (!left) finishTest();
   }
-  async function finishTest() {clearInterval(timer);if(!await acornSubmit(unit.questions,test.map(t=>t.answer)))return;
+  let account,again=false;
+  function checkpoint(mark=null){
+    if(account)account.save(testOrder.map(i=>test[i].answer==null?null:test[i].choices.indexOf(test[i].answer)),positions.test,mark);
+  }
+  async function finishTest() {
+    if(!started)return;
+    clearInterval(timer);if(!await acornSubmit(unit.questions,test.map(t=>t.answer)))return;
+    checkpoint(test.filter((r,i)=>r.answer===unit.questions[i].answer).length);
     if(combined)window.saveLanguageResult?.('test',test.filter((r,i)=>r.answer===unit.questions[i].answer).length,test.length);
     clearInterval(timer);
     submitted=true;
@@ -600,21 +607,35 @@
     tick();
   }
   function assessment() {
-    if (started) return question();
+    if (started){checkpoint();return question()}
     if (!submitted) {
       message('Test',0,20);
       draw(pages[0].picture);
       playlist=[audio?.feedback[5]];
       line(box,'20 questions · 20 minutes','yp-question-model');
       line(box,'Review the Learn and Practice questions in a new order. Check your answers before you finish.','yp-question-line');
-      button(controls,'Start test','yp-next',()=>{
-        test=records();
-        testOrder=order([...test.keys()]);
-        started=true;
-        deadline=Date.now()+20*60*1000;
-        timer=setInterval(tick,1000);
-        move('test',0);
+      const launch=button(controls,'Start test','yp-next',async ()=>{
+        launch.disabled=true;
+        try{
+          if(subject==='english')account=await YearTests.open('1','english','topic.'+index,stage,again);
+          const reset=()=>{test=records();testOrder=order([...test.keys()])};
+          if(account){
+            unit.questions=await acornDraw({kind:'picture',year:'1',subject,unit:index,seed:account.seed,test:true});
+            unit.questions.forEach(q=>q.choices.sort());
+            account.draw(reset);
+          }else reset();
+          deadline=account?.attach(testOrder.map(i=>[unit.questions[i].prompt,unit.questions[i].answer,test[i].choices]),1200000)??Date.now()+1200000;
+          account?.saved?.answers.forEach((v,n)=>{
+            if(v!=null){const r=test[testOrder[n]];r.answer=r.choices[v]}
+          });
+          submitted=!!account?.complete;started=!submitted;again=false;
+          if(submitted&&!await acornSubmit(unit.questions,test.map(t=>t.answer)))return;
+          if(started)timer=setInterval(tick,1000);
+          move('test',submitted?0:account?.saved?.position||0);
+          if(started)tick();
+        }finally{launch.disabled=false}
       });
+      if(subject==='english'&&!again)YearTests.label(launch,'1','english','topic.'+index);
       return;
     }
     const n=positions.test, q=current(), idx=currentIndex();
@@ -627,7 +648,7 @@
     playlist=voice?.[1][idx][2]||[];
     if (n) button(controls,'← Back','yp-back',()=>move(mode,n-1));
     if (n<19) button(controls,'Next →','yp-next',()=>move(mode,n+1));
-    button(controls,'New test','yp-replay',()=>{submitted=false;move(mode,0);});
+    button(controls,'New test','yp-replay',()=>{again=true;submitted=false;move(mode,0);});
   }
   function render(speak=true) {
     stop();

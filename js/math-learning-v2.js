@@ -45,15 +45,45 @@ function testSettings() {
   if (['3', '4'].includes(grade)) return {count: 15, minutes: 15};
   return {count: 20, minutes: 20};
 }
-function showTestIntro(){clearInterval(timer);const settings=testSettings();testLength=settings.count;testMinutes=settings.minutes;seconds=testMinutes*60;$('testIntro').hidden=false;$('testBody').hidden=true;$('testResult').hidden=true;$('testTimer').textContent=`${testMinutes}:00`;$('yearTestHeading').textContent=`${testLength}-question ${cfg[grade].label} Test`;$('testQuestionCount').textContent=testLength;$('testDuration').textContent=testMinutes;$('startTestBtn').textContent=`Start ${testLength}-question test →`;if($('testScopeHint'))$('testScopeHint').textContent=testScope==='specific'?'Only questions from the current topic will be used.':'Questions will be mixed across the selected year.'}
-async function buildTest(){const settings=testSettings();testLength=settings.count;testMinutes=settings.minutes;testQs=await acornDraw({kind:'maths',year:grade,topic:testScope==='specific'?topic:'mixed',count:testLength,test:true});testAnswers=Array(testLength).fill(null);testIndex=0;seconds=testMinutes*60}
+let account,deadline,loading=false;
+function paper(){return 'year.'+testSettings().count+'.'+(testScope==='specific'?YearTests.hash(topic):'mixed')}
+function checkpoint(score=null,delay=false){
+ account?.save(testQs.map((q,i)=>q.typed?q.entry||null:testAnswers[i]),testIndex,score,delay);
+}
+function showTestIntro(){queueMicrotask(()=>YearTests.label($('startTestBtn'),grade,'maths',paper()));clearInterval(timer);const settings=testSettings();testLength=settings.count;testMinutes=settings.minutes;seconds=testMinutes*60;$('testIntro').hidden=false;$('testBody').hidden=true;$('testResult').hidden=true;$('testTimer').textContent=`${testMinutes}:00`;$('yearTestHeading').textContent=`${testLength}-question ${cfg[grade].label} Test`;$('testQuestionCount').textContent=testLength;$('testDuration').textContent=testMinutes;$('startTestBtn').textContent=`Start ${testLength}-question test →`;if($('testScopeHint'))$('testScopeHint').textContent=testScope==='specific'?'Only questions from the current topic will be used.':'Questions will be mixed across the selected year.'}
+async function buildTest(){const settings=testSettings();testLength=settings.count;testMinutes=settings.minutes;testQs=await acornDraw({kind:'maths',year:grade,topic:testScope==='specific'?topic:'mixed',count:testLength,test:true,seed:account?.seed});testAnswers=Array(testLength).fill(null);testIndex=0;seconds=testMinutes*60}
 function clock(){const m=Math.floor(seconds/60),s=seconds%60;$('testTimer').textContent=`${m}:${String(s).padStart(2,'0')}`}
-async function startTest(){clearInterval(timer);await buildTest();$('testIntro').hidden=true;$('testResult').hidden=true;$('testBody').hidden=false;renderTest();clock();timer=setInterval(()=>{seconds--;clock();if(seconds<=0)finishTest()},1000)}
-function renderTest(){const q=testQs[testIndex];$('testCount').textContent=`Question ${testIndex+1} of ${testLength}`;$('testQuestion').textContent=q.text;window.SKILLUP_GEOMETRY?.renderImage('testGeometryFigure',q);$('testTopic').textContent=q._name;$('testChoices').innerHTML='';
+async function startTest(restart=false){
+ if(loading)return;
+ loading=true;
+ try{
+  clearInterval(timer);
+  account=await YearTests.open(grade,'maths',paper(),$('testIntro'),restart===true);
+  await buildTest();
+  deadline=account?.attach(testQs.map(q=>[q.text,q.choices,q.answer,q.typed]),seconds*1000)??Date.now()+seconds*1000;
+  if(account?.saved){
+    testIndex=account.saved.position;
+    account.saved.answers.forEach((a,i)=>{
+      if(a==null)return;
+      const q=testQs[i];
+      if(q.typed){
+        q.entry=String(a);
+        testAnswers[i]=-1;
+      }else testAnswers[i]=a;
+    });
+  }
+  $('testIntro').hidden=true;$('testResult').hidden=true;$('testBody').hidden=false;
+  if(account?.complete)return finishTest();
+  renderTest();
+  const tick=()=>{seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));clock();if(!seconds)finishTest()};
+  timer=setInterval(tick,1000);tick();
+ }finally{loading=false}
+}
+function renderTest(){checkpoint();const q=testQs[testIndex];$('testCount').textContent=`Question ${testIndex+1} of ${testLength}`;$('testQuestion').textContent=q.text;window.SKILLUP_GEOMETRY?.renderImage('testGeometryFigure',q);$('testTopic').textContent=q._name;$('testChoices').innerHTML='';
 if(q.typed){
   const position=testIndex;
   MathsResponse.mount($('testChoices'),q,q.entry,value=>{
-    q.entry=value;
+    q.entry=value;checkpoint(null,true);
     testAnswers[position]=!value.trim()?null:-1;
     $('testDots').children[position].classList.toggle('answered',testAnswers[position]!==null);
   });
@@ -65,7 +95,7 @@ function responseText(q,i){
 }
 async function finishTest(){if($('testBody').hidden)return;clearInterval(timer);
  if(!await acornSubmit(testQs,testQs.map((q,i)=>q.typed?q.entry?.trim()||null:q.choices[testAnswers[i]])))return;
- testQs.forEach((q,i)=>{if(q.typed&&testAnswers[i]!=null)testAnswers[i]=q.markOK?q.choices.findIndex(v=>String(v)===String(q.answer)):-1});if(testAnswers.some(v=>v!=null)){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"maths"}}));}let total=0;const by={},wrong=[];testQs.forEach((q,i)=>{const ci=q.choices.findIndex(v=>String(v)===String(q.answer)),ok=testAnswers[i]===ci;total+=ok?1:0;by[q._name]??={right:0,total:0,id:q._topic};by[q._name].total++;if(ok)by[q._name].right++;else wrong.push({q:q.text,a:q.answer,name:q._name,chosen:responseText(q,i)})});const pct=Math.round(total/testQs.length*100);$('testBody').hidden=true;$('testIntro').hidden=true;$('testResult').hidden=false;$('finalMark').textContent=`${total}/${testQs.length}`;$('finalPct').textContent=`${pct}%`;$('finalMessage').textContent=pct>=85?'Excellent result. Review any mistakes, then try a new challenge.':pct>=70?'Strong result. A short review of weaker topics will help.':pct>=50?'Good effort. Review the weak topics before another test.':'Return to Learn and Practice for the topics below, then try again.';$('testBreakdown').innerHTML=Object.entries(by).sort((a,b)=>(a[1].right/a[1].total)-(b[1].right/b[1].total)).map(([n,v])=>`<div><span>${n}</span><b>${v.right}/${v.total}</b><i style="--p:${Math.round(v.right/v.total*100)}%"></i></div>`).join('');$('answerReview').innerHTML=testQs.map((q,i)=>{const ci=q.choices.findIndex(v=>String(v)===String(q.answer));const chosen=responseText(q,i);const ok=testAnswers[i]===ci;return `<details class="answer-row ${ok?'is-correct':'is-wrong'}"><summary>${i+1}. ${q._name} — ${ok?'Correct':'Review answer'}</summary><p>${q.text}</p><p>Your answer: <b>${chosen}</b></p><p>Correct answer: <b>${q.choices[ci]}</b></p></details>`}).join('');
+ testQs.forEach((q,i)=>{if(q.typed&&testAnswers[i]!=null)testAnswers[i]=q.markOK?q.choices.findIndex(v=>String(v)===String(q.answer)):-1});if(!account?.complete&&testAnswers.some(v=>v!=null)){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"maths"}}));}let total=0;const by={},wrong=[];testQs.forEach((q,i)=>{const ci=q.choices.findIndex(v=>String(v)===String(q.answer)),ok=testAnswers[i]===ci;total+=ok?1:0;by[q._name]??={right:0,total:0,id:q._topic};by[q._name].total++;if(ok)by[q._name].right++;else wrong.push({q:q.text,a:q.answer,name:q._name,chosen:responseText(q,i)})});checkpoint(total);const pct=Math.round(total/testQs.length*100);$('testBody').hidden=true;$('testIntro').hidden=true;$('testResult').hidden=false;$('finalMark').textContent=`${total}/${testQs.length}`;$('finalPct').textContent=`${pct}%`;$('finalMessage').textContent=pct>=85?'Excellent result. Review any mistakes, then try a new challenge.':pct>=70?'Strong result. A short review of weaker topics will help.':pct>=50?'Good effort. Review the weak topics before another test.':'Return to Learn and Practice for the topics below, then try again.';$('testBreakdown').innerHTML=Object.entries(by).sort((a,b)=>(a[1].right/a[1].total)-(b[1].right/b[1].total)).map(([n,v])=>`<div><span>${n}</span><b>${v.right}/${v.total}</b><i style="--p:${Math.round(v.right/v.total*100)}%"></i></div>`).join('');$('answerReview').innerHTML=testQs.map((q,i)=>{const ci=q.choices.findIndex(v=>String(v)===String(q.answer));const chosen=responseText(q,i);const ok=testAnswers[i]===ci;return `<details class="answer-row ${ok?'is-correct':'is-wrong'}"><summary>${i+1}. ${q._name} — ${ok?'Correct':'Review answer'}</summary><p>${q.text}</p><p>Your answer: <b>${chosen}</b></p><p>Correct answer: <b>${q.choices[ci]}</b></p></details>`}).join('');
 if(window.SKILLUP_GEOMETRY){
  const details=$('answerReview').querySelectorAll('details');
  testQs.forEach((q,i)=>{
@@ -85,9 +115,14 @@ if(window.SKILLUP_GEOMETRY){
    }
  });
 }
-$('mistakeReview').innerHTML=wrong.length?wrong.map((x,i)=>`<details><summary>${i+1}. ${x.name}: ${x.q}</summary><p>Your answer: <b>${x.chosen}</b></p><p>Correct answer: <b>${x.a}</b></p></details>`).join(''):'<p class="perfect">✓ No mistakes — excellent work!</p>';const weakest=Object.values(by).sort((a,b)=>(a.right/a.total)-(b.right/b.total))[0];$('reviewWeakBtn').onclick=()=>{topic=weakest?.id||topic;buildTopics();buildSet();guide();switchMode('learn');pinLearn()};localStorage.setItem(`skillup-math-mark-${grade}`,JSON.stringify({score:total,total:testQs.length,pct,date:new Date().toISOString()}));updateMark()}
-function updateMark(){let d;try{d=JSON.parse(localStorage.getItem(`skillup-math-mark-${grade}`)||localStorage.getItem(`tyMark-${grade}`))}catch(e){}$('cornerMark').textContent=d?`${d.score}/${d.total||20} · ${d.pct}%`:'No test yet'}
-$('startTestBtn').onclick=startTest;$('restartTest').onclick=startTest;$('testScope').onchange=e=>{testScope=e.target.value;showTestIntro()};$('testPrev').onclick=()=>{if(testIndex){testIndex--;renderTest()}};$('testNext').onclick=()=>{if(testIndex===testQs.length-1)finishTest();else{testIndex++;renderTest()}};
+$('mistakeReview').innerHTML=wrong.length?wrong.map((x,i)=>`<details><summary>${i+1}. ${x.name}: ${x.q}</summary><p>Your answer: <b>${x.chosen}</b></p><p>Correct answer: <b>${x.a}</b></p></details>`).join(''):'<p class="perfect">✓ No mistakes — excellent work!</p>';const weakest=Object.values(by).sort((a,b)=>(a.right/a.total)-(b.right/b.total))[0];$('reviewWeakBtn').onclick=()=>{topic=weakest?.id||topic;buildTopics();buildSet();guide();switchMode('learn');pinLearn()};localStorage.setItem(YearTests.key(`skillup-math-mark-${grade}`),JSON.stringify({score:total,total:testQs.length,pct,date:new Date().toISOString()}));updateMark()}
+function updateMark(){let d;try{d=JSON.parse(localStorage.getItem(YearTests.key(`skillup-math-mark-${grade}`))||localStorage.getItem(YearTests.key(`tyMark-${grade}`)))}catch(e){}$('cornerMark').textContent=d?`${d.score}/${d.total||20} · ${d.pct}%`:'No test yet';
+  const target=$('cornerMark'),y=grade;
+  YearTests.latest(y).then(row=>{
+    if(y===grade && row)target.textContent=row.score+'/'+row.answers.length+' · '+Math.round(100*row.score/row.answers.length)+'%';
+  });
+}
+$('startTestBtn').onclick=startTest;$('restartTest').onclick=()=>startTest(true);$('testScope').onchange=e=>{testScope=e.target.value;showTestIntro()};$('testPrev').onclick=()=>{if(testIndex){testIndex--;renderTest()}};$('testNext').onclick=()=>{if(testIndex===testQs.length-1)finishTest();else{testIndex++;renderTest()}};
 document.querySelectorAll('.mode-tab').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));$('startPractice').onclick=()=>switchMode('practice');$('tryGuidedAgain').onclick=buildGuided;
 $('menuToggle').onclick=()=>{$('practiceNav').classList.toggle('open')};
 function resolveRequestedTopic(requested){

@@ -178,7 +178,8 @@ function diagram({p,side}){
 }
 
 // Additional revision is optional and never changes a student's test score.
-const fetchRound=async()=>{const set=await acornDraw({kind:'science',year,unit:number,test:mode==='test'});for(const q of set.items)q.ex.p=pairs[q.ex.p];return set};
+let account=mode==='test'?await YearTests.open(year,'science','unit.'+number,area):null;
+const fetchRound=async()=>{const set=await acornDraw({kind:'science',year,unit:number,test:mode==='test',seed:account?.seed});for(const q of set.items)q.ex.p=pairs[q.ex.p];return set};
  const batch=await fetchRound(),extra=batch.extra;
  const notebook=number+'.response';
 // Also retain the longer original investigations and the animated space player.
@@ -376,7 +377,21 @@ const testing=mode==='test';
 let questions=batch.items,at=0,submitted=false;
 const score=()=>questions.filter(q=>q.pick===q.correct).length;
 if(!testing)area.classList.add('sc-apply');
+function restoreTest(){
+  if(!account)return;
+  account.attach(questions.map(q=>[q.cue,q.choices,q.correct]));
+  const row=account.saved;
+  if(!row)return;
+  at=row.position;
+  row.answers.forEach((v,i)=>{if(v!=null)questions[i].pick=questions[i].choices[v]});
+  submitted=account.complete;
+}
+function checkpoint(score=null){
+  account?.save(questions.map(q=>q.pick==null?null:q.choices.indexOf(q.pick)),at,score);
+}
+restoreTest();
 function quiz(speak=true){
+  if(!submitted)checkpoint();
   const q=questions[at],done=q.pick!==undefined,review=submitted||(!testing&&done);
   const ids=review?[testing?(q.pick===q.correct?7:6):(q.pick===q.correct?'Correct':'Check the evidence'),...q.ex.steps]:[...q.cue,...q.choices];
   const remaining=questions.filter(s=>s.pick===undefined).length;
@@ -397,10 +412,10 @@ function quiz(speak=true){
 }
 async function finish(){
   if(questions.some(q=>q.pick===undefined))return;
-  if(testing&&!submitted){if(!await acornSubmit(questions,questions.map(q=>q.pick)))return;for(const q of questions)if(typeof q.ex.p==='number')q.ex.p=pairs[q.ex.p]}
-  const n=score();
+  if(testing){if(!await acornSubmit(questions,questions.map(q=>q.pick)))return;for(const q of questions)if(typeof q.ex.p==='number')q.ex.p=pairs[q.ex.p]}
+  const n=score();if(!submitted)checkpoint(n);
   submitted=true;
-  const stored=testing&&save(number+'.best',Math.max(Number(get(number+'.best'))||0,n));
+  const stored=testing&&!account&&save(number+'.best',Math.max(Number(get(number+'.best'))||0,n));
   if(testing)$('[data-do="sheet"]').hidden=false;
   show('<small>'+(testing?'TEST':'PRACTICE')+' COMPLETE</small><h2>'+n+' out of 20</h2>'+
     (stored?'<p>Best test on this device · '+html(get(number+'.best'))+'/20</p>':'')+
@@ -492,7 +507,7 @@ main.addEventListener('click',async e=>{
     case 'continue':quiz();break;
     case 'missing':at=questions.findIndex(q=>q.pick===undefined);quiz();break;
     case 'finish':finish();break;
-    case 'again':if(testing)$('[data-do="sheet"]').hidden=true;questions=(await fetchRound()).items;submitted=false;at=0;quiz();break;
+    case 'again':if(account)account=await YearTests.open(year,'science','unit.'+number,area,true);if(testing)$('[data-do="sheet"]').hidden=true;questions=(await fetchRound()).items;submitted=false;at=0;restoreTest();if(submitted)finish();else quiz();break;
   }
   const replacement=area.querySelector('[data-do="'+target.dataset.do+'"]');
   if(replacement&&!replacement.disabled)replacement.focus({preventScroll:true});
@@ -504,7 +519,7 @@ main.addEventListener('click',async e=>{
 });
 if(mode==='explore')investigate();
 else if(mode==='learn')learn();
-else quiz();
+else if(submitted)finish();else quiz();
 })();
 
 

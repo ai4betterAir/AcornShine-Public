@@ -294,8 +294,19 @@ function card(){
 }
 
 // The two rounds use independent clue sets. Tests vary the direction, choice set and order.
-const build=test=>acornDraw({kind:'knowledge',year,unit:number,test});let items=await build(testing),position=0,submitted=false;
+let account=testing?await YearTests.open(year,'knowledge','unit.'+number,area):null;
+const build=test=>acornDraw({kind:'knowledge',year,unit:number,test,seed:account?.seed});let items=await build(testing),position=0,submitted=false;
+function restoreTest(){
+  if(!account)return;
+  account.attach(items.map(q=>[q.i,q.round,q.stem,q.choices,q.correct]));
+  if(!account.saved)return;
+  position=account.saved.position;
+  items.forEach((q,i)=>q.pick=account.saved.answers[i]);
+  submitted=account.complete;
+}
+restoreTest();
 function quiz(read=true){
+ if(!submitted)account?.save(items.map(q=>q.pick),position);
  const item=items[position],done=item.pick!==null,right=item.pick===item.correct;
  const review=submitted||(!testing&&done),missing=items.filter(q=>q.pick===null).length;
  const row=facts[item.i];
@@ -319,12 +330,12 @@ function quiz(read=true){
 }
 async function finish(){
  if(items.some(q=>q.pick===null))return;
- if(testing&&!submitted&&!await acornSubmit(items,items.map(t=>t.choices[t.pick])))return;
+ if(testing&&!await acornSubmit(items,items.map(t=>t.choices[t.pick])))return;
  if(!submitted){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:testing?'test':'practice',subject:"knowledge"}}));}
  if(testing&&!submitted)session.record(items.map(t=>[session.factId(number-1,t.i,t.round),t.pick===t.correct]));
  submitted=true;
- const score=items.filter(q=>q.pick===q.correct).length;
- const saved=testing&&save(number+'.best30',Math.max(Number(get(number+'.best30'))||0,score));
+ const score=items.filter(q=>q.pick===q.correct).length;account?.save(items.map(q=>q.pick),position,score);
+ const saved=testing&&!account&&save(number+'.best30',Math.max(Number(get(number+'.best30'))||0,score));
  $('[data-do="sheet"]').hidden=false;
  show('<small>'+(testing?'TEST':'PRACTICE')+' COMPLETE</small><h2>'+score+' out of 30</h2>'+
   (saved?'<p>Best test on this device · '+html(get(number+'.best30'))+'/30</p>':'')+
@@ -408,7 +419,7 @@ main.addEventListener('click',async e=>{
   case 'continue':quiz();break;
   case 'missing':position=items.findIndex(q=>q.pick===null);quiz();break;
   case 'finish':finish();break;
-  case 'restart':items=await build(testing);position=0;submitted=false;$('[data-do="sheet"]').hidden=testing;quiz();break;
+  case 'restart':if(account)account=await YearTests.open(year,'knowledge','unit.'+number,area,true);items=await build(testing);position=0;submitted=false;restoreTest();if(submitted){finish();break}$('[data-do="sheet"]').hidden=testing;quiz();break;
   default:return;
  }
  const replacement=area.querySelector('[data-do="'+target.dataset.do+'"]');
@@ -421,7 +432,7 @@ main.addEventListener('click',async e=>{
 });
 if(mode==='explore')explore();
 else if(mode==='learn')listen();
-else quiz();
+else if(submitted)finish();else quiz();
 }
 })();
 

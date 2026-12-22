@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script src="js/practice-service.js?v=marks1"></script><style>
+<head><script src="js/practice-service.js?v=marks1"></script><script src="js/year-tests.js?v=yt1"></script><style>
 html.preparing-section body{visibility:hidden!important}
 html.preparing-section::before{content:"Loading…";position:fixed;top:1.25rem;left:clamp(1rem,4vw,4rem);color:#355545;font:600 1rem system-ui}
 </style><script>
@@ -137,7 +137,7 @@ if (document.body.dataset.mathsYear==='6' && ['english','reading','maths'].inclu
   style.href = 'css/k-english.css?v=6';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=practice-7d09400cbd';
+  course.src = 'js/k-english.js?v=yt1';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     document.body.append(course);
@@ -168,7 +168,7 @@ if (document.body.dataset.mathsYear==='6' && ['english','reading','maths'].inclu
   ]).then(async()=>{
  const index=hub?0:Number(q.get('lesson')),row=window.YearOneQuestions[subject+index];
  if(row)row.questions=await acornDraw({kind:'picture',year:'1',subject,unit:index});
- return load('js/year1-pictures.js?v=practice-7d09400cbd')
+ return load('js/year1-pictures.js?v=yt1')
  });
 })();
 </script>
@@ -192,5 +192,5 @@ if (document.body.dataset.mathsYear==='6' && ['english','reading','maths'].inclu
   Promise.all(waiting).then(()=>root.classList.remove('preparing-section'));
 })();
 </script><script type="module">if(["reading","vocabulary"].includes(new URLSearchParams(location.search).get("subject")))import("./js/reading-studio.js?v=formats4")</script>
-<script src="js/study-sets.js?v=practice-7d09400cbd"></script>
+<script src="js/study-sets.js?v=yt1"></script>
 </body></html>
