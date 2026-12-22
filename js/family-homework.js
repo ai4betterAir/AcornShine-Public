@@ -1,12 +1,28 @@
-import {draftKey,restoreAnswers,completeAnswers,savedResult,validReview} from './homework-session-model.js';
+import {draftKey,completeAnswers,savedResult,validReview} from './homework-session-model.js';
 import {renderHomeworkReview, sampleHomeworkReview} from './homework-review.js?v=nav2';
 import {supabase, requireUser, getProfile, friendlyError, formatDate} from './supabase-client.js?v=profile-setup-fix';
 const host=document.getElementById('homeworkApp');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let writingStore;
+import {openChoices} from './homework-choices.js?v=1';
+let writingStore,choiceStore,draftNotice;
+function showDraft(text,retry,blocked=false){
+  draftNotice={text,retry,blocked};
+  const out=document.getElementById('homeworkDraft');
+  if(!out||locked)return;
+  out.textContent=text;
+  if(blocked)host.querySelectorAll('button,input').forEach(node=>node.disabled=true);
+  if(retry){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='secondary-button';
+    button.textContent=blocked?'Reload':'Retry';
+    button.onclick=retry;
+    out.append(' ',button);
+  }
+}
 let work, answers=[],index=0,busy=false,ownerId=null,locked=false;
 function lockHomework(){
- locked=true;answers=[];if(work&&ownerId){try{sessionStorage.removeItem(draftKey(ownerId,work.id));}catch{}}
+ locked=true;choiceStore?.close();answers=[];if(work&&ownerId){try{sessionStorage.removeItem(draftKey(ownerId,work.id));}catch{}}
  work=null;host.textContent='Your homework access could not be confirmed. Return to the dashboard and sign in again.';
  const link=document.createElement('a');link.href='dashboard.html';link.textContent=' Back to dashboard';host.append(link);
 }
@@ -24,7 +40,7 @@ async function readWork(id){
  return data;
 }
 const status=text=>{const out=document.getElementById('homeworkStatus');if(out)out.textContent=text;};
-function saveDraft(){try{sessionStorage.setItem(draftKey(ownerId,work.id),JSON.stringify(answers));}catch{}}
+function saveDraft(){choiceStore?.queue(answers,index)}
 function submissionSaved(item){
   if(item?.subject!=='Writing')return savedResult(item);
   return !!item.submitted_at && item.score==null && typeof item.answers?.[0]==='string' && !!item.answers[0].trim();
@@ -116,6 +132,7 @@ function renderWriting(){
 async function result() {
   if(locked||!submissionSaved(work))return;
   if(work.subject==='Writing')return renderWriting();
+  choiceStore?.close();
   const submitted=work;
   host.innerHTML=`<p>HOMEWORK COMPLETE</p><h1>${esc(work.title)}</h1><p class="homework-score">${work.score} / ${work.questions.length}</p><p>Your result is saved. Loading your question review…</p><p id="homeworkReviewStatus" role="status"></p><button type="button" id="retryHomeworkReview" class="secondary-button" hidden>Load question review</button><a class="primary-button" href="dashboard.html">Back to dashboard</a>`;
   try {
@@ -136,7 +153,7 @@ function render(focus=false) {
   if(work.submitted_at)return result();
   if(work.subject==='Writing')return renderWriting();
   const q=work.questions[index],answered=answers.filter(Number.isInteger).length;
-  host.innerHTML=`<p>${work.teacher_id?'TEACHER HOMEWORK':'FAMILY HOMEWORK'} · ${esc(work.subject)} · ${work.year_level==='K'?'Kindergarten':'Year '+esc(work.year_level)} · ${['OC','Selective'].includes(work.subject)?'Original exam-style practice':(work.topic_ids.length>1?'Mixed topics':'Topic homework')}</p><h1>${esc(work.title)}</h1>${work.instructions?`<p class="homework-notice">${esc(work.instructions)}</p>`:''}<div class="homework-progress"><span>Question ${index+1} of ${work.questions.length} · ${answered} answered</span><span>Due ${esc(formatDate(work.due_at,true))}</span></div>${q.passage?`<p class="homework-passage">${esc(q.passage)}</p>`:''}${['OC','Selective'].includes(work.subject)?`<p class="homework-section-tag">${esc(({reading:'Reading',maths:'Mathematical reasoning',thinking:'Thinking skills'})[q.topic]||q.topic)}</p>`:''}<h2 class="homework-question" tabindex="-1">${esc(q.text)}</h2><fieldset style="border:0;padding:0;margin:0"><legend class="panel-subtitle">Choose one answer</legend><div class="homework-answers">${q.choices.map((choice,i)=>`<label class="homework-answer"><input type="radio" name="answer" value="${i}" ${answers[index]===i?'checked':''}><span>${esc(choice)}</span></label>`).join('')}</div></fieldset><div class="homework-actions">${q.hint?'<button type="button" class="secondary-button" id="homeworkHint">Show hint</button>':''}<button class="secondary-button" id="homeworkPrevious" type="button" ${index===0?'disabled':''}>Previous</button><button class="primary-button" id="homeworkNext" type="button" ${index===work.questions.length-1?'disabled':''}>Next question</button></div><p id="homeworkHintText" class="homework-hint" hidden>${esc(q.hint)}</p><nav class="homework-nav" aria-label="Homework questions">${work.questions.map((_,i)=>`<button type="button" data-question="${i}" class="${Number.isInteger(answers[i])?'answered':''}" aria-current="${index===i}" aria-label="Question ${i+1}${Number.isInteger(answers[i])?', answered':''}">${i+1}</button>`).join('')}</nav><button type="button" class="primary-button" id="homeworkSubmit">Submit homework</button><p id="homeworkStatus" role="status"></p><p class="panel-subtitle">You can move between questions. Your answers are saved in this tab during this session, not across devices. Closing the tab may discard your draft.</p>`;
+  host.innerHTML=`<p>${work.teacher_id?'TEACHER HOMEWORK':'FAMILY HOMEWORK'} · ${esc(work.subject)} · ${work.year_level==='K'?'Kindergarten':'Year '+esc(work.year_level)} · ${['OC','Selective'].includes(work.subject)?'Original exam-style practice':(work.topic_ids.length>1?'Mixed topics':'Topic homework')}</p><h1>${esc(work.title)}</h1>${work.instructions?`<p class="homework-notice">${esc(work.instructions)}</p>`:''}<div class="homework-progress"><span>Question ${index+1} of ${work.questions.length} · ${answered} answered</span><span>Due ${esc(formatDate(work.due_at,true))}</span></div>${q.passage?`<p class="homework-passage">${esc(q.passage)}</p>`:''}${['OC','Selective'].includes(work.subject)?`<p class="homework-section-tag">${esc(({reading:'Reading',maths:'Mathematical reasoning',thinking:'Thinking skills'})[q.topic]||q.topic)}</p>`:''}<h2 class="homework-question" tabindex="-1">${esc(q.text)}</h2><fieldset style="border:0;padding:0;margin:0"><legend class="panel-subtitle">Choose one answer</legend><div class="homework-answers">${q.choices.map((choice,i)=>`<label class="homework-answer"><input type="radio" name="answer" value="${i}" ${answers[index]===i?'checked':''}><span>${esc(choice)}</span></label>`).join('')}</div></fieldset><div class="homework-actions">${q.hint?'<button type="button" class="secondary-button" id="homeworkHint">Show hint</button>':''}<button class="secondary-button" id="homeworkPrevious" type="button" ${index===0?'disabled':''}>Previous</button><button class="primary-button" id="homeworkNext" type="button" ${index===work.questions.length-1?'disabled':''}>Next question</button></div><p id="homeworkHintText" class="homework-hint" hidden>${esc(q.hint)}</p><nav class="homework-nav" aria-label="Homework questions">${work.questions.map((_,i)=>`<button type="button" data-question="${i}" class="${Number.isInteger(answers[i])?'answered':''}" aria-current="${index===i}" aria-label="Question ${i+1}${Number.isInteger(answers[i])?', answered':''}">${i+1}</button>`).join('')}</nav><button type="button" class="primary-button" id="homeworkSubmit">Submit homework</button><p id="homeworkStatus" role="status"></p><p class="panel-subtitle" role="status" id="homeworkDraft"></p>`;
   host.querySelectorAll('[name="answer"]').forEach(input=>input.onchange=()=>{
     answers[index]=Number(input.value);saveDraft();
     const nav=host.querySelector(`[data-question="${index}"]`);nav.classList.add('answered');nav.setAttribute('aria-label','Question '+(index+1)+', answered');
@@ -147,6 +164,8 @@ function render(focus=false) {
   document.getElementById('homeworkNext').onclick=()=>{index++;render(true);};
   const hint=document.getElementById('homeworkHint');if(hint)hint.onclick=()=>{const text=document.getElementById('homeworkHintText');text.hidden=!text.hidden;hint.textContent=text.hidden?'Show hint':'Hide hint';};
   document.getElementById('homeworkSubmit').onclick=submit;
+  if(focus)saveDraft();
+  if(draftNotice)showDraft(draftNotice.text,draftNotice.retry,draftNotice.blocked);
   if(focus)host.querySelector('.homework-question').focus();
 }
 async function submit() {
@@ -156,8 +175,10 @@ async function submit() {
   const id=work.id;
   try{
     await verifyOwner();
-    const {error}=await supabase.rpc('submit_family_homework',{homework_input:id,answers_input:[...answers]});
-    if(error)throw error;
+    if(work.subject==='Writing'){
+      const {error}=await supabase.rpc('submit_family_homework',{homework_input:id,answers_input:[...answers]});
+      if(error)throw error;
+    }else await choiceStore.submit(answers.slice());
     work=await readWork(id);
     if(!submissionSaved(work))throw new Error('Saved result could not be confirmed.');
     try{localStorage.setItem('acorn-assignment-updated',String(Date.now()));sessionStorage.removeItem(draftKey(ownerId,id));}catch{}
@@ -193,9 +214,19 @@ async function init(){
   try{
     const draft=JSON.parse(sessionStorage.getItem(draftKey(ownerId,work.id)));
     if(writing)answers=[typeof draft?.[0]==='string'?draft[0]:''];
-    else answers=restoreAnswers(work.questions,draft);
+
   }catch{}
   if (writing && !work.submitted_at) await openHomeworkDraft();
+  if (!writing && !work.submitted_at) {
+    choiceStore=await openChoices(supabase,ownerId,work,showDraft);
+    if(choiceStore){
+      answers=choiceStore.choices;
+      index=choiceStore.position;
+    }else{
+      work=await readWork(id);
+      if(!submissionSaved(work))throw Error('Reload to check this homework.');
+    }
+  }
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==ownerId))lockHomework();});
   window.addEventListener('focus',async()=>{if(locked||busy)return;try{const latest=await readWork(id);if(locked)return;if(latest.submitted_at){work=latest;await result();}}catch{lockHomework();}});
   render();
