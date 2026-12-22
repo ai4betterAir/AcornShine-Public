@@ -61,6 +61,12 @@ footer .shell{padding-block:.7em;flex-wrap:wrap;gap:.5em}
 footer nav{gap:1.7em}
 footer a{display:flex;align-items:center;min-height:44px}
 footer a:focus-visible{outline-color:#ffc043}
+/* Make room for the account actions during a mobile-to-desktop resize and with enlarged text. */
+@media(min-width:861px){
+ .nav-shell .nav-menu{min-width:0}
+ .nav-shell .main-nav{flex-wrap:wrap;row-gap:0}
+ .nav-shell .nav-actions{flex:none}
+}
 @media(min-width:861px) and (max-width:1060px){
  .nav-shell{gap:1.5vw}.main-nav{gap:1.55vw}.brand{width:18%}
  .card{padding:20px}.direct{margin-left:0;font-size:15px}.identity{gap:12px}
