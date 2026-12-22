@@ -6,7 +6,7 @@ import {mountRegion,regionValues} from './education-region.js';
 import {reminderSummary,profileChanges} from './dashboard-finish-model.js';
 import {progressAnalytics,recommendations,scoreValid,subjectName} from './learning-analytics.js';
 import {teacherGroups,teacherScope,groupLearners,teacherScopeSignature,assignmentGroup} from './teacher-dashboard-model.js?v=scope2';
-import {parentScope,parentReportRecords,sameChildScope} from './parent-dashboard-model.js';
+import {parentScope,parentReportRecords,sameChildScope} from './parent-dashboard-model.js?v=homework2';
 import {studentWorkSummary,studentWorkState,studentAssignmentHref,studentRows} from './student-dashboard-model.js';
 import {summarizeReport} from './progress-report.js?v=20261212';
 import {initAvatarEditor} from './profile-avatar.js';
@@ -497,7 +497,7 @@ function configureParentScope(){
  if(parentSelected!=='all'&&!children.some(c=>c.id===parentSelected))parentSelected='all';
  select.replaceChildren(new Option('All linked children','all'),...children.map(c=>new Option(c.full_name||'Learner',c.id)));
  select.value=parentSelected;select.disabled=!children.length;
- $('parentScopeStatus').textContent=children.length?'This filter covers practice, tests and family writing. Class submissions include all linked children.':'No active approved child connections yet.';
+ $('parentScopeStatus').textContent=children.length?'Choose a child to see their homework, scores, practice and tests. Choose all linked children for family totals.':'No active approved child connections yet.';
  select.onchange=()=>{parentSelected=select.value;
    document.dispatchEvent(new CustomEvent('parent-scope-changed',{detail:{childId:parentSelected}}));
    renderParent();renderProgress();applyAssignmentBoardSummary();renderReminders();
@@ -522,7 +522,7 @@ function configureTeacherScope(){
  }
  group.onchange=()=>{teacherSelected=group.value;teacherLearner='all';populateLearners();changed();};
  learner.onchange=()=>{teacherLearner=learner.value;changed();};populateLearners();
- $('teacherScopeStatus').textContent='Writing and connections include all learners.';
+ $('teacherScopeStatus').textContent='Choose a group or learner to filter homework and scores. Writing and connections include all learners.';
 }
 function scopedTeacherRows(){
  if(!assignmentBoardRows)return null;
@@ -694,7 +694,16 @@ function subjectProgress(list) {
 function scoreSummary(list) {
   const scored = list.filter(item => item.submitted_at && item.score != null && Number.isFinite(Number(item.score)) && Number.isFinite(Number(item.max_score)) && Number(item.max_score)>0 && Number(item.score)>=0 && Number(item.score)<=Number(item.max_score)).sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at)).slice(0,6);
   if (!scored.length) return empty('No scored assignments yet','Accuracy and progress will appear after a scored submission.');
-  return `<div class="task-list">${scored.map(item=>{const pct=Math.round(Number(item.score)/Number(item.max_score)*100);return `<div><div class="panel-heading"><span class="item-title">${formatDate(item.submitted_at)}</span><strong>${pct}%</strong></div><div class="progress-bar"><span style="width:${pct}%"></span></div></div>`}).join('')}</div>`;
+  return `<div class="task-list">${scored.map(item => {
+    const pct = Math.round(Number(item.score) / Number(item.max_score) * 100);
+    const learner = profile.role === 'student' ? '' : (item.student_name || 'Learner');
+    const label = [learner, item.title || item.subject || 'Assignment'].filter(Boolean).join(' · ');
+    return `<div class="recent-assignment">
+      <div class="panel-heading"><span class="item-title">${esc(label)}</span><strong>${Number(item.score)} / ${Number(item.max_score)} · ${pct}%</strong></div>
+      <div class="progress-bar"><span style="width:${pct}%"></span></div>
+      <small>${esc(formatDate(item.submitted_at, true))}</small>
+    </div>`;
+  }).join('')}</div>`;
 }
 
 async function refreshActivityManagement(){
@@ -831,7 +840,7 @@ function renderProgress(){
   renderAdultReports();return;
  }
  const records=parentReportRecords(rows),all=progressAnalytics(records),work=studentWorkSummary(rows);
- host.innerHTML='<div class="panel-heading"><div><h2>Assignment history</h2><p class="panel-subtitle">Teacher and family assignments · recorded results</p></div><label>Reporting period<select id="learningHistoryPeriod"><option value="0">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div><div id="learningAnalyticsContent"></div><p class="panel-subtitle">Current workload: '+work.actionable.length+' to do · '+work.overdue+' overdue · '+work.scheduled+' scheduled · '+work.closed+' closed. Workload is not restricted by the history period.</p>'+ (profile.role==='student'?learningMilestones(all.rows):'')+'<p class="panel-subtitle">Latest recorded submission per learner and assignment within the period. Scores are not independently verified; practice history is separate. Different topics and task difficulty limit comparisons over time.</p>';
+ host.innerHTML='<div class="panel-heading"><div><h2>Assignment history</h2><p class="panel-subtitle">'+(profile.role==='teacher'?'Recorded results for your class assignments':'Recorded results for teacher and family assignments')+'</p></div><label>Reporting period<select id="learningHistoryPeriod"><option value="0">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div><div id="learningAnalyticsContent"></div><p class="panel-subtitle">Current workload: '+work.actionable.length+' to do · '+work.overdue+' overdue · '+work.scheduled+' scheduled · '+work.closed+' closed. Workload is not restricted by the history period.</p>'+ (profile.role==='student'?learningMilestones(all.rows):'')+'<p class="panel-subtitle">Latest recorded submission per learner and assignment within the period. Scores are not independently verified; practice history is separate. Different topics and task difficulty limit comparisons over time.</p>';
  const select=$('learningHistoryPeriod');select.value=String(analyticsPeriod);
  const draw=()=>{
   const result=progressAnalytics(records,analyticsPeriod);
