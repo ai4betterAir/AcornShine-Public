@@ -3,3 +3,20 @@ body[data-stream=reading] .reading-passage{white-space:pre-wrap;background:#eff8
 body[data-stream=reading] .reading-passage[hidden]{display:none!important}
 body[data-stream=reading] .quiz h2{font-size:clamp(21px,2.4vw,29px);line-height:1.5}
 @media(min-width:1000px){body[data-stream=reading] .practice-dialog .quiz{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 28px;align-items:start}body[data-stream=reading] .practice-dialog .quiz>.qtop{grid-column:1/-1}body[data-stream=reading] .practice-dialog .quiz>.reading-passage:not([hidden]){grid-column:1;grid-row:2/span 9;max-height:70vh;overflow:auto;position:sticky;top:0;margin-top:18px}body[data-stream=reading] .practice-dialog .quiz>:not(.qtop):not(.reading-passage){grid-column:2}body[data-stream=reading] .practice-dialog .quiz>.actions{flex-wrap:wrap}body[data-stream=reading] .practice-dialog .answers{grid-template-columns:1fr}}
+
+/* Selective Reading has four activities; keep them equally sized on one row. */
+body.rs-active.rc-active .rs-app .rs-title .rs-tabs:has(> a[href*="view=full"]){
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  flex-shrink:0;
+}
+body.rs-active.rc-active .rs-app .rs-title .rs-tabs:has(> a[href*="view=full"]) > a{
+  min-width:0!important;
+  min-height:44px!important;
+  white-space:nowrap;
+}
+@media(max-width:390px){
+  body.rs-active.rc-active .rs-app .rs-title .rs-tabs:has(> a[href*="view=full"]) > a{
+    padding-inline:2px!important;
+    font-size:clamp(12px,3.6vw,14px)!important;
+  }
+}
