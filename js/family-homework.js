@@ -22,13 +22,19 @@ function showDraft(text,retry,blocked=false){
 }
 let classLabel='';
 async function loadClassLabel(item){
-  if(!item.class_id || !item.teacher_id)return;
+  if(!item.parent_id && !item.teacher_id)return;
   // Read only the authorised assignment and class. Labels never control access.
   const [group,activity]=await Promise.all([
-    supabase.from('classes').select('name').eq('id',item.class_id).eq('teacher_id',item.teacher_id).maybeSingle(),
+    item.class_id && item.teacher_id
+      ? supabase.from('classes').select('name').eq('id',item.class_id).eq('teacher_id',item.teacher_id).maybeSingle()
+      : null,
     supabase.rpc('get_homework_activity').select('sender_name').eq('id',item.id).maybeSingle()
   ]);
-  if(!locked)classLabel=[activity.data?.sender_name,group.data?.name].filter(Boolean).join(' · ');
+  if(locked)return;
+  const sender=activity.data?.sender_name;
+  classLabel=item.parent_id
+    ? (sender ? 'From '+sender : 'Family homework')
+    : [sender,group?.data?.name].filter(Boolean).join(' · ');
 }
 function showClassLabel(){
   const heading=host.querySelector('h1');

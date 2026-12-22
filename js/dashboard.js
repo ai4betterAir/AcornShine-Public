@@ -497,7 +497,7 @@ function configureParentScope(){
  if(parentSelected!=='all'&&!children.some(c=>c.id===parentSelected))parentSelected='all';
  select.replaceChildren(new Option('All linked children','all'),...children.map(c=>new Option(c.full_name||'Learner',c.id)));
  select.value=parentSelected;select.disabled=!children.length;
- $('parentScopeStatus').textContent=children.length?'Choose a child to see their homework, scores, practice and tests. Choose all linked children for family totals.':'No active approved child connections yet.';
+ $('parentScopeStatus').textContent=children.length?'Choose a child or view all linked children. Homework totals include classwork and tasks you assigned. Tasks set by another guardian stay private.':'No active approved child connections yet.';
  select.onchange=()=>{parentSelected=select.value;
    document.dispatchEvent(new CustomEvent('parent-scope-changed',{detail:{childId:parentSelected}}));
    renderParent();renderProgress();applyAssignmentBoardSummary();renderReminders();
@@ -841,7 +841,7 @@ function renderProgress(){
   renderAdultReports();return;
  }
  const records=parentReportRecords(rows),all=progressAnalytics(records),work=studentWorkSummary(rows);
- host.innerHTML='<div class="panel-heading"><div><h2>Assignment history</h2><p class="panel-subtitle">'+(profile.role==='teacher'?'Recorded results for your class assignments':'Recorded results for teacher and family assignments')+'</p></div><label>Reporting period<select id="learningHistoryPeriod"><option value="0">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div><div id="learningAnalyticsContent"></div><p class="panel-subtitle">Current workload: '+work.actionable.length+' to do · '+work.overdue+' overdue · '+work.scheduled+' scheduled · '+work.closed+' closed. Workload is not restricted by the history period.</p>'+ (profile.role==='student'?learningMilestones(all.rows):'')+'<p class="panel-subtitle">Latest recorded submission per learner and assignment within the period. Scores are not independently verified; practice history is separate. Different topics and task difficulty limit comparisons over time.</p>';
+ host.innerHTML='<div class="panel-heading"><div><h2>Assignment history</h2><p class="panel-subtitle">'+(profile.role==='teacher'?'Recorded results for your class assignments':profile.role==='parent'?'Class assignments and homework you assigned':'Recorded results for teacher and family assignments')+'</p></div><label>Reporting period<select id="learningHistoryPeriod"><option value="0">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div><div id="learningAnalyticsContent"></div><p class="panel-subtitle">Current workload: '+work.actionable.length+' to do · '+work.overdue+' overdue · '+work.scheduled+' scheduled · '+work.closed+' closed. Workload is not restricted by the history period.</p>'+ (profile.role==='student'?learningMilestones(all.rows):'')+'<p class="panel-subtitle">Latest recorded submission per learner and assignment within the period. Scores are not independently verified; practice history is separate. Different topics and task difficulty limit comparisons over time.</p>';
  const select=$('learningHistoryPeriod');select.value=String(analyticsPeriod);
  const draw=()=>{
   const result=progressAnalytics(records,analyticsPeriod);

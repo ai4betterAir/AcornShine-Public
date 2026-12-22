@@ -265,7 +265,15 @@ async function publish(event) {
   if (!topicIds.length || topicIds.length > count) return out.textContent='Choose 1 to '+count+' topics.';
   if ($('homeworkMode').value==='mixed' && topicIds.length<2) return out.textContent='Choose at least two topics for mixed homework.';
   if (!Number.isFinite(due.getTime()) || due<=new Date()) return out.textContent='Choose a future due date.';
-  if(!assignmentPreview&&!window.confirm('Assign '+(writing?'one writing task':count+' questions')+' to '+(isTeacher()?students.length+' selected learner(s)':child.full_name||'this learner')+'? Check the recipients and due date before publishing.'))return;
+  // Make it possible to check the actual recipients when switching classes.
+  const names = isTeacher()
+    ? students.map(id=>children.find(c=>c.id===id)?.full_name || 'Learner')
+    : [];
+  const recipients = isTeacher()
+    ? child.name+' · '+students.length+' selected '+(students.length===1?'student':'students')
+      +' ('+names.slice(0,4).join(', ')+(names.length>4?' and '+(names.length-4)+' more':'')+')'
+    : child.full_name || 'this learner';
+  if(!assignmentPreview&&!window.confirm('Assign '+(writing?'one writing task':count+' questions')+' to '+recipients+'? Due '+formatDate(due,true)+'.'))return;
   busy=true; $('homeworkPublish').disabled=true; out.textContent='Preparing homework…';
   try {
     const subject=writing?'Writing':isExam()?$('homeworkProgramme').value:$('homeworkSubject').value;
@@ -291,7 +299,7 @@ async function publish(event) {
     $('familyHomeworkForm').hidden=true;
     $('familyHomeworkModal').querySelector('.homework-builder-intro').hidden=true;
     $('homeworkReceiptText').textContent=isTeacher()
-      ? 'Assigned to '+students.length+' selected '+(students.length===1?'student.':'students.')
+      ? 'Assigned to '+recipients+'.'
       : 'This homework is now on '+(child.full_name||'your child')+'’s dashboard.';
     $('homeworkReceipt').hidden=false;
     $('homeworkReceipt').closest('.modal-card').scrollTop=0;
