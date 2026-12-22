@@ -1,0 +1,6 @@
+
+/* Dynamic student performance and badge styles */
+.lb-badge-pill{display:inline-flex;align-items:center;width:max-content;padding:3px 8px;border-radius:999px;font-size:.67rem;font-weight:900;line-height:1.2;white-space:nowrap}
+.lb-badge-pill.bronze{background:#f9e4d3;color:#9a5a28}.lb-badge-pill.silver{background:#e9edf4;color:#5f6d82}.lb-badge-pill.gold{background:#fff0bc;color:#8c6410}.lb-badge-pill.platinum{background:#e5e1ff;color:#5543a3}
+.lb-row .who>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lb-podium-badge{margin-top:5px}.lb-empty{margin:0;padding:25px;text-align:center;color:#72819a;font-weight:800}

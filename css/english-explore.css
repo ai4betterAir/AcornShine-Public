@@ -1,0 +1,62 @@
+.ex-card,.ex-library {
+  --ex-ink:#142f52;--ex-green:#006453;
+  color:var(--ex-ink);font:700 clamp(17px,1.6vw,20px)/1.45 Nunito,Arial,sans-serif;
+  width:100%;max-width:1000px;margin:12px auto;text-align:left;overflow-wrap:anywhere;
+  box-sizing:border-box;letter-spacing:normal;white-space:normal
+}
+.ex-card *,.ex-library * {box-sizing:border-box;min-width:0}
+.ex-card [hidden],.ex-library[hidden] {display:none!important}
+.ex-card .ex-intro,.ex-library .ex-intro {
+  display:grid;grid-template-columns: minmax(0, 39fr) minmax(0,61fr);align-items:center;
+  gap:clamp(14px,2.3vw,32px);background:#fff4de;border:1px solid #f2dbad;border-radius:22px;padding:clamp(12px,1.7vw,20px)
+}
+:is(.ex-card,.ex-library) .ex-intro img.ex-photo {
+  display:block;width:100%;height:auto;max-width:100%;min-height:0;max-height:none;border-radius:15px;
+  aspect-ratio:376/248;object-fit:cover;position:static;transform:none;box-shadow:0 3px 12px #67340a18
+}
+.ex-card .ex-tag,.ex-library .ex-tag {font-size:.76em;letter-spacing:.09em;text-transform:uppercase;font-weight:900;color:#8d4915}
+.ex-card .ex-model,.ex-library .ex-model {font:800 clamp(21px,2vw,28px)/1.32 Georgia,serif;margin:.25em 0 .48em;color:var(--ex-ink)}
+.ex-young .ex-model {font:900 clamp(24px,2.4vw,34px)/1.25 Nunito,Arial,sans-serif}
+.ex-hint {font-weight:700}
+.ex-task {padding:20px 3px 12px}
+.ex-task .ex-tag {color:var(--ex-green)}
+.ex-question {font-size:1.15em;line-height:1.28;font-weight:900;margin:5px 0 14px}
+.ex-options {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex-card :is(.ex-options,.ex-actions) button {
+  display:block;box-shadow:none;min-height:48px;height:auto;width:auto;max-width:100%;
+  text-align:center;white-space:normal;overflow-wrap:anywhere;font:900 1em/1.35 Nunito,Arial,sans-serif;
+  background:white;color:var(--ex-ink);border:2px solid #b7d6d5;border-radius:15px;cursor:pointer;
+  margin:0;padding:11px 15px;transition:background-color .15s
+}
+.ex-card .ex-options button:hover,.ex-card .ex-options button.ex-right {background:#dcf6eb;color:#074f3e;border-color:#00775e}
+.ex-card .ex-options button.ex-again {background:#fff1d9;color:#80420a;border-color:#c07d24}
+.ex-card .ex-feedback:not(:empty) {margin:14px 0 6px}
+.ex-card .ex-reason {background:#eaf8f4;color:#104c44;border-radius:16px;padding:15px 18px;margin-top:12px}
+.ex-try {margin-top:10px;color:var(--ex-ink);font-weight:900}
+.ex-actions {display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:4px}
+.ex-card .ex-actions button {font-size:.92em}
+.ex-card .ex-actions .ex-go {background:var(--ex-green);color:white;border-color:var(--ex-green)}
+.ex-card button:focus-visible,.ex-library summary:focus-visible {outline:3px solid #3169b2;outline-offset:2px}
+#lesson .guide-frame:has(.ex-card) {background:white;border:1px solid #d3e0e2;padding:clamp(14px,2vw,28px)}
+#lesson .guide-frame:has(.ex-card) :is(.guide-track,.guide-toolbar,.guide-status),
+#lesson .guide-frame:has(.ex-card)::before {display:none}
+#lesson .guide-frame:has(.ex-card) h1 {font-size:clamp(25px,2.7vw,36px);text-align:left;margin:0 auto;max-width:1000px}
+#lesson .yp-book:has(.ex-card) {background:white;padding:clamp(12px,2vw,25px);height:auto;min-height:0}
+#lesson .yp-book:has(.ex-card) .yp-scene {display:none}
+.ex-library summary {cursor:pointer;font-size:1em;font-weight:900;color:var(--ex-green);padding:13px 16px;border-radius:14px;background:#e5f6ee}
+.ex-library[open] summary {margin-bottom:10px}
+.ex-library .ex-try {font-size:.92em}
+@media(max-width:660px){
+  .ex-card .ex-intro,.ex-library .ex-intro {grid-template-columns:minmax(0,1fr);gap:12px}
+  :is(.ex-card,.ex-library) .ex-intro img.ex-photo {width:min(100%,280px);justify-self:center}
+  .ex-card:not(.ex-young) .ex-options {grid-template-columns:1fr}
+  .ex-card .ex-actions button {flex:1 1 auto;padding:10px}
+  .ex-card .ex-options button {padding:10px 6px}
+}
+@media(max-width:540px){
+  #lesson .as-view-switch:has(.ex-mode),#lesson .as-view-switch:has(.ex-mode):has(.as-sing) {
+    display:grid;grid-template-columns:1fr .85fr 1fr .69fr;gap:2px;width:100%;border-radius:18px
+  }
+  #lesson .as-view-switch:has(.ex-mode) :is(a,button) {padding:5px 1px;font-size:clamp(13px,3.8vw,16px)}
+  #lesson .as-view-switch:has(.ex-mode) .as-sing {grid-column:1/-1;min-height:40px}
+}

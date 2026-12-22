@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en-AU">
+<head><script src="js/practice-service.js?v=1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Choose a school year | Acorn &amp; Shine</title>
+  <script>
+    const year = new URLSearchParams(location.search).get('year');
+    location.replace(/^[K1-6]$/.test(year) ? 'learn.html?year=' + year : 'index.html#grades');
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=index.html#grades"></noscript>
+</head>
+<body><main><a href="index.html#grades">Choose a school year to start learning</a></main></body>
+</html>

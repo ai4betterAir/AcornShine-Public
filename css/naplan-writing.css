@@ -1,0 +1,45 @@
+.sel-brand img{width:150px;height:auto}
+.nw-heading,.nw-row{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+.nw-heading{margin:12px 0 18px}
+.nw-heading .sl-title{margin:0;font-size:clamp(1.85rem,3vw,2.7rem)}
+.nw-heading nav{display:flex;gap:8px}
+.nw-heading a{border-radius:10px;color:#164c3b;font-weight:750;text-decoration:none;padding:8px 16px;border:1px solid #b1c9bf}
+.nw-heading a[aria-current]{background:#12344a;color:white;border-color:#12344a}
+.nw-row{font-weight:750;font-variant-numeric:tabular-nums}
+#nw-index{background:#e2f2ea;border-radius:22px;padding:4px 14px;color:#15593f}
+#nw-elapsed,#nw-words{color:#184861}
+#nw-skill{margin:18px 0 10px;font-size:clamp(1.5rem,2.25vw,2rem);outline:none;box-shadow:none}
+#nw-question{font-size:clamp(1.05rem,1.42vw,1.2rem);margin:0 0 22px}
+#nw-tip{background:#fff8e7;border-left:4px solid #d49b2b;padding:12px 15px;border-radius:0 8px 8px 0}
+#nw-text{margin-top:8px;min-height:220px;height:29vh;resize:vertical;font-size:1.08rem}
+.nw-note,#nw-status{font-size:.94rem;color:#465e56;margin:6px 0 14px}
+#nw-status:empty{margin:0}
+.nw-English{display:inline-block;color:#15593f;text-decoration:underline;text-underline-offset:4px;font-weight:700;margin-top:17px}
+.sl-list button{background:white;color:#14223a;width:100%;border:none;border-bottom:1px solid #e4ebe7;display:block;padding:11px 12px;text-align:left;font-weight:700}
+.sl-list button:hover{background:#f1f7f4}
+.sl-list [aria-pressed=true]{color:#104c34;background:#e4f3eb;border-radius:8px;box-shadow:inset 4px 0 #15593f}
+.sl-list button:focus-visible{outline-offset:-3px}
+.sl-picker summary{color:#15593f}
+#sw-ready p:first-child{color:#174c3b;font-weight:650}
+@media(max-width:740px){
+  .sl-tools button{flex:auto}
+  .nw-heading nav{gap:6px}
+  .nw-heading a{padding:7px 16px}
+  .sl-picker h2{display:none}
+  .sl-list{max-height:220px}
+  .nw-row{font-size:.94rem}
+  .sl-card{scroll-margin-top:8px}
+}
+@media print{
+  @page{size:A4;margin:17mm}
+  .sel-header,.sl-crumb,.nw-heading nav,.sw-tabs,.sw-bank,#sw-work,#sw-ready,.sw-stats,.sw-sr,.as-core-skip{display:none!important}
+  body.selective-layout .sel-header{display:none!important}
+  .selective-layout .sl-wrap,.sw-pad{padding:0!important}
+  #sw-test:not([hidden]),.nw-heading{display:block}
+  .sw-paper{border:0}
+  .nw-heading h1{font-size:20pt}
+  .sw-label:before{content:"Acorn & Shine    /    Writing practice"}
+  #sw-test #sw-task{background:white;border-color:#444}
+  .sw-paper:after{content:"Plan your ideas, write your response and check your work on paper.";display:block;border-top:1px solid #777;margin-top:20px;padding-top:16px}
+  .nw-heading:after{content:attr(data-duration);display:block;margin-top:6px}
+}

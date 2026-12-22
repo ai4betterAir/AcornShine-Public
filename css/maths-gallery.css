@@ -1,0 +1,143 @@
+/* Maths gallery, scoped to the subject index. */
+body.mt-home.maths-homepage {
+  --deep:#103c56; --ink:#12374a; --teal:#00675d; --gold:#ffdf81;
+  margin:0; color:var(--ink); background:#f5f9f8;
+}
+body.mt-home[data-maths-year="K"] {--deep:#134551}
+body.mt-home[data-maths-year="1"] {--deep:#1b4939}
+body.mt-home[data-maths-year="2"] {--deep:#073e4b}
+body.mt-home[data-maths-year="3"] {--deep:#133a68}
+body.mt-home[data-maths-year="4"] {--deep:#163451}
+body.mt-home[data-maths-year="5"] {--deep:#32431e}
+body.mt-home[data-maths-year="6"] {--deep:#142c4a}
+html body.mt-home main.mt-ready {width:min(93%,1360px)!important;max-width:1360px!important;margin:20px auto 0;padding:0 0 24px}
+.mt-home .maths-header {padding-inline:max(3.5%,(100% - 1360px)/2)}
+.mt-home .maths-header nav {font-size:17px}
+.mt-home .maths-brand img {max-width:205px}
+.mt-home :is(a,button,select,summary):focus-visible {outline:3px solid #1878b0;outline-offset:3px}
+.mt-banner {position:relative;isolation:isolate;background:var(--deep);overflow:hidden;color:white;border-radius:25px}
+.mt-banner .mt-scene {position:absolute;right:0;top:0;width:57%;height:100%;object-fit:cover;object-position:58% center;z-index:-2}
+.mt-banner:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--deep) 46%,transparent 61%);z-index:-1}
+.mt-copy {padding:clamp(25px,2.3vw,34px) 0 clamp(25px,2.3vw,34px) 3.35%;width:51%}
+.mt-crumb {color:#dcf1ea;font:800 15px/1.4 Nunito,Arial,sans-serif;word-spacing:4px}
+.mt-crumb a {word-spacing:normal}
+.mt-crumb a:hover {text-decoration:underline}
+.mt-home .mt-copy h1 {font:900 clamp(38px,3.65vw,55px)/1.08 Nunito,Arial,sans-serif;letter-spacing:-.04em;margin:11px 0;color:white}
+.mt-copy h1 span {color:var(--gold)}
+.mt-copy p {font:700 clamp(18px,1.41vw,21px)/1.38 Nunito,Arial,sans-serif;max-width:42ch;margin:0 0 20px;text-wrap:pretty}
+.mt-start,.mt-start a,.mt-heading,.mt-modes,.mt-arrow,.mt-tool {display:flex;align-items:center}
+.mt-start {gap:12px;flex-wrap:wrap}
+.mt-home .mt-start :is(a,select) {border-radius:12px;cursor:pointer;font:900 18px/1.2 Nunito,Arial,sans-serif;min-height:47px;padding:9px 18px}
+.mt-home .mt-start a {background:var(--gold);color:#122e38;gap:12px;justify-content:center}
+.mt-home .mt-start a:hover {background:#ffebae}
+.mt-start select {color:white;background:var(--deep);border:1px solid #ffffffaf}
+.mt-home .mt-banner :focus-visible {outline-color:white}
+.mt-tools {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0 27px}
+.mt-tool {border:1px solid #d3e4e0;border-radius:17px;background:white;gap:14px;padding:8px 15px 8px 8px;font:900 clamp(16px,1.32vw,20px)/1.15 Nunito,Arial,sans-serif}
+.mt-tool img {width:32%;height:clamp(56px,4.6vw,72px);object-fit:cover;border-radius:11px}
+.mt-tool strong {font-weight:900}
+.mt-tool svg {margin-left:auto;color:var(--teal);flex:none}
+.mt-tool:hover {border-color:var(--teal);color:var(--teal)}
+.mt-home .maths-library {padding:0}
+.mt-home :is(#topics,#more-skills,#year6-course,.mt-heading h2) {scroll-margin-top:90px}
+.mt-heading {gap:12px 22px;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.mt-heading h2 {font:900 clamp(26px,2.25vw,34px)/1.18 Nunito,Arial,sans-serif;letter-spacing:-.035em;color:var(--ink);margin:0}
+.mt-home .mt-modes {gap:5px;margin:0}
+.mt-home #topics a.maths-topic {
+  display:flex;position:relative;flex-direction:column;align-items:stretch;background:white;border-radius:20px;
+  padding:0 0 20px;border:1px solid #d8e8e3;box-shadow:0 4px 14px #17383909;min-width:0;
+}
+.mt-home #topics a.maths-topic:hover {border-color:#439e8b;box-shadow:0 7px 15px #17383914}
+.mt-home #topics a.maths-topic .mt-photo {width:100%;height:auto;aspect-ratio:1.54;object-fit:cover;display:block}
+.mt-home #topics .maths-topic h3 {font:900 clamp(20px,1.5vw,23px)/1.17 Nunito,Arial,sans-serif;letter-spacing:-.028em;margin:16px 16px 6px 17px;overflow-wrap:break-word}
+.mt-home .mt-question {margin:0 54px 0 18px;color:#425e6b;font:700 16px/1.35 Nunito,Arial,sans-serif;text-wrap:pretty}
+.mt-number {position:absolute;top:13px;left:13px;font:900 14px/1.25 Nunito,Arial,sans-serif;background:#0a3741f2;border:1px solid #ffffff70;color:white;padding:5px 11px;border-radius:9px}
+.mt-home .maths-topic .mt-arrow {bottom:16px;right:13px;color:var(--teal);background:#e1f5ef;height:34px;width:34px;justify-content:center;border-radius:50%}
+.mt-home .maths-topic:hover .mt-arrow {background:var(--teal);color:white}
+.mt-home #year6-course {width:100%;margin:26px auto}
+@media(max-width:1110px) {
+  .mt-tool {gap:9px;padding-right:8px}
+  .mt-tools {gap:9px}
+  .mt-tool svg {width:17px}
+  .mt-copy {width:53%}
+  .mt-banner:after {background:linear-gradient(90deg,var(--deep) 51%,transparent 65%)}
+  .mt-home .mt-ready #topics .maths-topics {gap:15px}
+}
+@media(max-width:960px) {
+  .mt-tools {grid-template-columns:1fr 1fr}
+  .mt-tool img {width:83px}
+  .mt-tool {font-size:17px;gap:14px}
+  .mt-copy {width:54%}
+  .mt-home .mt-start :is(a,select) {font-size:16px;padding:8px 11px}
+  .mt-banner .mt-scene {width:50%}
+  .mt-banner:after {background:linear-gradient(90deg,var(--deep) 53%,transparent 65%)}
+}
+@media(max-width:720px) {
+  html body.mt-home main.mt-ready {width:calc(100% - 28px)!important;margin-top:14px}
+  .mt-banner {border-radius:19px}
+  .mt-banner .mt-scene {display:block;position:static;width:100%;height:auto;aspect-ratio:2.85;object-position:center}
+  .mt-banner:after {display:none}
+  .mt-copy {padding:15px 18px 18px;width:100%}
+  .mt-crumb {font-size:13px;word-spacing:1px}
+  .mt-home .mt-copy h1 {font-size:clamp(26px,7.1vw,36px);margin:7px 0}
+  .mt-copy p {font-size:16px;line-height:1.34;margin-bottom:14px;max-width:none}
+  .mt-start {gap:7px}
+  .mt-home .mt-start :is(a,select) {flex:1 1 auto;gap:6px;min-height:44px;font-size:15px;padding:7px 9px}
+  .mt-tools {margin:13px 0 21px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mt-tool {font-size:15px;gap:9px;padding:6px;border-radius:13px}
+  .mt-tool img {width:35%;height:51px;border-radius:9px}
+  .mt-tool svg {display:none}
+  .mt-home .mt-heading {margin-bottom:12px;gap:10px}
+  .mt-home .mt-ready #topics .maths-topics {gap:13px}
+}
+@media(max-width:370px) {
+  .mt-tool {gap:6px;font-size:14px}
+  .mt-tool img {width:32%;height:46px}
+  .mt-home .mt-start :is(a,select) {font-size:14px;padding:6px}
+}
+@media(prefers-reduced-motion:reduce) {.mt-home #topics .maths-topic:hover {transform:none}}
+@media print {.mt-home:has(#year6-course) :is(.mt-banner,.mt-tools) {display:none}}
+
+/* The page keeps the original lesson links, including the two extension groups. */
+.mt-home .mt-banner.maths-hero {display:block;background:var(--deep);border:0}
+.mt-home .mt-heading .maths-practice {display:block;padding:0;margin:0;background:none}
+.mt-home .mt-heading .mt-modes {display:flex;flex-wrap:nowrap;gap:6px}
+.mt-home .mt-modes .maths-button {width:auto;border:1px solid #c3ddd5;background:white;color:#12594e;font:900 16px/1.2 Nunito,Arial,sans-serif;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer}
+.mt-home .mt-modes .maths-button:hover {background:#e2f3ee}
+.mt-home .mt-modes .maths-button[aria-pressed=true] {background:var(--teal);color:white;border-color:var(--teal)}
+.mt-home .mt-heading .sg-course-note {text-align:left;margin:5px 0 0;color:#48616d;font:700 16px/1.4 Nunito,Arial,sans-serif}
+.mt-home .mt-ready #topics .maths-topics {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:19px;margin:0 0 30px}
+.mt-home #topics a.maths-topic {grid-column:span 3}
+.mt-home #topics a.mt-wide {grid-column:span 4}
+.mt-home #more-skills {grid-column:1/-1;font:900 clamp(25px,2vw,32px)/1.2 Nunito,Arial,sans-serif;letter-spacing:-.028em;margin:15px 0 0}
+@media(min-width:561px) {
+  .mt-home #topics a.mt-feature {grid-column:1/-1;display:grid;grid-template-columns:30% 1fr;grid-template-rows:auto auto;padding:0;background:#e8f6f1}
+  .mt-home #topics a.mt-feature .mt-photo {grid-row:1/3;height:145px;aspect-ratio:auto}
+  .mt-home #topics .mt-feature h3 {align-self:end;margin:15px 22px 6px}
+  .mt-home #topics .mt-feature p {margin:0 62px 18px 22px;font-size:18px}
+  .mt-home #topics .mt-feature .mt-arrow {right:19px;bottom:calc(50% - 18px);background:var(--teal);color:white}
+}
+@media(max-width:1110px){
+  .mt-home .mt-ready #topics .maths-topics {gap:15px}
+  .mt-home #topics a.maths-topic:not(.mt-feature) {grid-column:span 4}
+  .mt-home .mt-modes .maths-button {padding-inline:14px}
+  .mt-home .mt-heading .sg-course-note {font-size:15px}
+}
+@media(max-width:880px){
+  .mt-home #topics a.maths-topic:not(.mt-feature) {grid-column:span 6}
+  .mt-home #topics a.mt-wide:last-child {grid-column:4/span 6}
+  .mt-home .mt-heading .maths-practice {width:100%}
+  .mt-home .mt-modes .maths-button {flex:1;padding:9px}
+  .mt-home #topics a.mt-feature .mt-photo {height:100%;min-height:145px}
+}
+@media(max-width:560px){
+  .mt-home .mt-ready #topics .maths-topics {display:flex;flex-direction:column;gap:14px}
+  .mt-home #topics a.maths-topic .mt-photo {aspect-ratio:1.6}
+  .mt-home .mt-heading .mt-modes {gap:4px}
+  .mt-home .mt-modes .maths-button {flex:1 1 auto;padding:7px 4px;font-size:15px}
+  .mt-home .mt-heading .sg-course-note {font-size:14px}
+}
+@media(max-width:365px) {
+  .mt-home .mt-modes .maths-button {font-size:14px;padding-inline:3px}
+  .mt-home .mt-heading .mt-modes {gap:3px}
+}

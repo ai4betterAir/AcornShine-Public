@@ -1,0 +1,21 @@
+#privateWriting .panel-heading {flex-wrap:wrap;gap:12px}
+#privateWriting .primary-link {display:inline-flex;align-items:center;padding:10px 15px;color:white;background:var(--green);border-radius:12px;font-weight:700}
+#privateWriting .writing-list {max-height:19rem;overflow:auto;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#privateWriting .writing-list > * {display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-weight:700;overflow-wrap:anywhere}
+#privateWriting .writing-list a:hover {background:var(--tint)}
+#privateWriting .writing-list small {display:block;margin-top:4px;font-weight:500}
+#writingAssignments:not(:empty) {margin:12px 0;background:#f2f8ff}
+#privateWriting #coachHistory {margin:14px 0}
+#privateWriting > p:last-child a {display:inline-grid;place-items:center;font-weight:bold}
+#privateWriting > p {margin:12px 0;color:var(--muted)}
+
+.coach-permissions{border-top:4px solid #008578;margin-bottom:16px;overflow-wrap:anywhere}
+.coach-permissions>p{line-height:1.5;margin:8px 0 12px}
+.coach-permissions a{color:#00665e;text-decoration:underline}
+.coach-permissions .coach-child{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;background:#f3faf9;border-radius:14px;margin-top:8px}
+.coach-permissions .coach-child[hidden]{display:none!important}
+.coach-child h3,.coach-child p{margin:0}
+.coach-child p{font-size:.92rem;font-weight:700}
+.coach-child .allowed{color:#006456}
+.coach-child button{white-space:normal;min-height:44px}
+@media(max-width:950px){.coach-permissions .coach-child{grid-template-columns:minmax(0,1fr);gap:8px}}

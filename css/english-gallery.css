@@ -1,0 +1,145 @@
+/* English gallery, scoped to the subject index. */
+body.eg-home.maths-homepage {
+  --deep:#103c56; --ink:#12374a; --teal:#00675d; --gold:#ffdf81;
+  margin:0; color:var(--ink); background:#f5f9f8;
+}
+body.eg-home[data-maths-year="K"] {--deep:#18483d}
+body.eg-home[data-maths-year="1"] {--deep:#124c4a}
+body.eg-home[data-maths-year="2"] {--deep:#093d5d}
+body.eg-home[data-maths-year="3"] {--deep:#224731}
+body.eg-home[data-maths-year="4"] {--deep:#14434a}
+body.eg-home[data-maths-year="5"] {--deep:#363456}
+body.eg-home[data-maths-year="6"] {--deep:#142c4a}
+html body.eg-home main.eg-ready {width:min(93%,1360px)!important;max-width:1360px!important;margin:20px auto 0;padding:0 0 24px}
+.eg-home .maths-header {padding-inline:max(3.5%,(100% - 1360px)/2)}
+.eg-home .maths-header nav {font-size:17px}
+.eg-home .maths-brand img {max-width:205px}
+.eg-home :is(a,button,select,summary):focus-visible {outline:3px solid #1878b0;outline-offset:3px}
+.eg-banner {position:relative;isolation:isolate;background:var(--deep);overflow:hidden;color:white;border-radius:25px}
+.eg-banner .eg-scene {position:absolute;right:0;top:0;width:57%;height:100%;object-fit:cover;object-position:58% center;z-index:-2}
+.eg-banner:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--deep) 46%,transparent 61%);z-index:-1}
+.eg-copy {padding:clamp(25px,2.3vw,34px) 0 clamp(25px,2.3vw,34px) 3.35%;width:51%}
+.eg-crumb {color:#dcf1ea;font:800 15px/1.4 Nunito,Arial,sans-serif;word-spacing:4px}
+.eg-crumb a {word-spacing:normal}
+.eg-crumb a:hover {text-decoration:underline}
+.eg-home .eg-copy h1 {font:900 clamp(38px,3.65vw,55px)/1.08 Nunito,Arial,sans-serif;letter-spacing:-.04em;margin:11px 0;color:white}
+.eg-copy h1 span {color:var(--gold)}
+.eg-copy p {font:700 clamp(18px,1.41vw,21px)/1.38 Nunito,Arial,sans-serif;max-width:42ch;margin:0 0 20px;text-wrap:pretty}
+.eg-start,.eg-start a,.eg-heading,.eg-modes,.eg-arrow,.eg-extra,.eg-tool {display:flex;align-items:center}
+.eg-start {gap:12px;flex-wrap:wrap}
+.eg-home .eg-start :is(a,select) {border-radius:12px;cursor:pointer;font:900 18px/1.2 Nunito,Arial,sans-serif;min-height:47px;padding:9px 18px}
+.eg-home .eg-start a {background:var(--gold);color:#122e38;gap:12px;justify-content:center}
+.eg-home .eg-start a:hover {background:#ffebae}
+.eg-start select {color:white;background:var(--deep);border:1px solid #ffffffaf}
+.eg-home .eg-banner :focus-visible {outline-color:white}
+.eg-tools {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0 27px}
+.eg-tool {border:1px solid #d3e4e0;border-radius:17px;background:white;gap:14px;padding:8px 15px 8px 8px;font:900 clamp(16px,1.32vw,20px)/1.15 Nunito,Arial,sans-serif}
+.eg-tool img {width:32%;height:clamp(56px,4.6vw,72px);object-fit:cover;border-radius:11px}
+body.eg-home .eg-tools #english-reading.eg-tool {display:flex;grid-column:auto}
+.eg-tool strong {font-weight:900}
+.eg-tool svg {margin-left:auto;color:var(--teal);flex:none}
+.eg-tool:hover,.eg-home .eg-extra a:hover {border-color:var(--teal);color:var(--teal)}
+.eg-home .maths-library {padding:0}
+.eg-home :is(#topics,#lessons,#activity,#year6-course,#english-reading) {scroll-margin-top:90px}
+.eg-heading {gap:12px 22px;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.eg-heading h2,.eg-home .eg-example {font:900 clamp(26px,2.25vw,34px)/1.18 Nunito,Arial,sans-serif;letter-spacing:-.035em;color:var(--ink);margin:0}
+.eg-home .eg-modes {gap:5px;margin:0}
+.eg-modes button,.eg-home .maths-practice .maths-button,.eg-extra a {
+  padding:9px 22px;border:1px solid #bedbd4;border-radius:12px;min-height:44px;
+  font:900 17px/1.15 Nunito,Arial,sans-serif;background:white;color:#15554e;cursor:pointer;
+}
+.eg-home .eg-modes button:hover {background:#e2f3ee}
+.eg-home .eg-modes button[aria-pressed=true],.eg-home .maths-practice .maths-button:hover {background:var(--teal);color:white;border-color:var(--teal)}
+.eg-home .eg-ready #topics .maths-topics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:21px;margin:0 0 26px}
+.eg-home .eg-ready #topics .eg-expanded {grid-template-columns:repeat(4,minmax(0,1fr))}
+.eg-home #topics a.maths-topic {
+  display:flex;position:relative;flex-direction:column;align-items:stretch;background:white;border-radius:20px;
+  padding:0 0 20px;border:1px solid #d8e8e3;box-shadow:0 4px 14px #17383909;min-width:0;
+}
+.eg-home #topics a.maths-topic:hover {border-color:#439e8b;box-shadow:0 7px 15px #17383914}
+.eg-home #topics a.maths-topic .eg-photo {width:100%;height:auto;aspect-ratio:1.84;object-fit:cover;display:block}
+.eg-home #topics .eg-expanded a.maths-topic .eg-photo {aspect-ratio:1.55}
+.eg-home #topics .maths-topic h3 {font:900 clamp(21px,1.65vw,25px)/1.17 Nunito,Arial,sans-serif;letter-spacing:-.028em;margin:16px 48px 6px 18px;overflow-wrap:break-word}
+.eg-home #topics .eg-expanded h3 {font-size:clamp(20px,1.48vw,23px);margin-right:16px}
+.eg-home .eg-question {margin:0 54px 0 18px;color:#425e6b;font:700 clamp(16px,1.21vw,18px)/1.35 Nunito,Arial,sans-serif;text-wrap:pretty}
+.eg-home .eg-expanded .eg-question {font-size:16px}
+.eg-number {position:absolute;top:13px;left:13px;font:900 14px/1.25 Nunito,Arial,sans-serif;background:#0a3741f2;border:1px solid #ffffff70;color:white;padding:5px 11px;border-radius:9px}
+.eg-home .maths-topic .eg-arrow {bottom:16px;right:13px;color:var(--teal);background:#e1f5ef;height:34px;width:34px;justify-content:center;border-radius:50%}
+.eg-home .maths-topic:hover .eg-arrow {background:var(--teal);color:white}
+.eg-extra {gap:10px;flex-wrap:wrap}
+.eg-extra a {display:flex;align-items:center}
+.eg-home .maths-practice {background:#e2efec;color:var(--ink);gap:12px;padding:16px 20px;margin:17px 0;flex-wrap:wrap;border-radius:16px}
+.eg-home .maths-practice h2 {font-size:21px}
+.eg-home #year6-course,.eg-home .ke-library {width:100%;margin:26px auto}
+.eg-home .ke-library .ke-grid {grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr))}
+.eg-home .ke-library .ke-grid a {background:white;border:1px solid #d3e4df;border-radius:15px;color:var(--ink);overflow:hidden;justify-content:flex-start;padding:0 0 12px}
+.eg-home .ke-library .ke-grid a:hover {border-color:var(--teal)}
+.eg-home .ke-grid .eg-small {width:100%;height:clamp(102px,10vw,153px);object-fit:cover;order:-1;margin-bottom:4px}
+.eg-home .ke-grid a :is(strong,small) {padding-inline:7px}
+.eg-home .yp-host.maths-hero {border-radius:22px;padding:24px 3%;background:#e3f2ef}
+.eg-home .yp-host .yp-book:has(.yp-board[aria-label="A white rabbit"]) {--yp-art:none!important}
+.eg-home .yp-host .yp-board[aria-label="A white rabbit"] {background:url(../assets/english-gallery/rabbit.webp) center 50%/cover}
+.eg-home .yp-host .yp-board[aria-label="A white rabbit"] img {visibility:hidden}
+@media(max-width:1110px) {
+  .eg-home .eg-ready #topics .eg-expanded {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .eg-tool {gap:9px;padding-right:8px}
+  .eg-tools {gap:9px}
+  .eg-tool svg {width:17px}
+  .eg-copy {width:53%}
+  .eg-banner:after {background:linear-gradient(90deg,var(--deep) 51%,transparent 65%)}
+  .eg-home .eg-ready #topics .maths-topics {gap:15px}
+}
+@media(max-width:960px) {
+  .eg-tools {grid-template-columns:1fr 1fr}
+  .eg-tool img {width:83px}
+  .eg-tool {font-size:17px;gap:14px}
+  .eg-home .eg-ready #topics :is(.maths-topics,.eg-expanded) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eg-copy {width:54%}
+  .eg-home .eg-start :is(a,select) {font-size:16px;padding:8px 11px}
+  .eg-banner .eg-scene {width:50%}
+  .eg-banner:after {background:linear-gradient(90deg,var(--deep) 53%,transparent 65%)}
+}
+@media(max-width:720px) {
+  html body.eg-home main.eg-ready {width:calc(100% - 28px)!important;margin-top:14px}
+  .eg-banner {border-radius:19px}
+  .eg-banner .eg-scene {display:block;position:static;width:100%;height:auto;aspect-ratio:2.85;object-position:center}
+  .eg-banner:after {display:none}
+  .eg-copy {padding:15px 18px 18px;width:100%}
+  .eg-crumb {font-size:13px;word-spacing:1px}
+  .eg-home .eg-copy h1 {font-size:clamp(26px,7.1vw,36px);margin:7px 0}
+  .eg-copy p {font-size:16px;line-height:1.34;margin-bottom:14px;max-width:none}
+  .eg-start {gap:7px}
+  .eg-home .eg-start :is(a,select) {flex:1 1 auto;gap:6px;min-height:44px;font-size:15px;padding:7px 9px}
+  .eg-tools {margin:13px 0 21px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eg-tool {font-size:15px;gap:9px;padding:6px;border-radius:13px}
+  .eg-tool img {width:35%;height:51px;border-radius:9px}
+  .eg-tool svg {display:none}
+  .eg-home .eg-heading {margin-bottom:12px;gap:10px}
+  .eg-home .eg-modes,.eg-home .maths-practice .maths-actions {width:100%;gap:6px}
+  .eg-home .eg-modes button,.eg-home .maths-practice .maths-button {flex:1 1 auto;padding:8px;font-size:16px}
+  .eg-home .eg-ready #topics .maths-topics {gap:13px}
+  .eg-home .maths-practice {padding:15px}
+  .eg-home .eg-extra a {flex:auto;justify-content:center;font-size:16px;padding:10px}
+  .eg-home .ke-library .ke-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media(max-width:550px) {
+  .eg-home .eg-ready #topics :is(.maths-topics,.eg-expanded) {grid-template-columns:1fr}
+  .eg-home #topics a.maths-topic .eg-photo,.eg-home #topics .eg-expanded a.maths-topic .eg-photo {aspect-ratio:1.72}
+}
+@media(max-width:370px) {
+  .eg-tool {gap:6px;font-size:14px}
+  .eg-tool img {width:32%;height:46px}
+  .eg-home .eg-start :is(a,select) {font-size:14px;padding:6px}
+}
+@media(prefers-reduced-motion:reduce) {.eg-home #topics .maths-topic:hover {transform:none}}
+@media print {.eg-home:has(#year6-course) :is(.eg-banner,.eg-tools) {display:none}}
+.eg-home[data-maths-year="K"] #topics .maths-topic img.eg-photo {aspect-ratio:1.6}
+.eg-home .ke-library .ke-grid a:nth-child(even) {background:white;border:1px solid #d3e4df;color:var(--ink)}
+.eg-home .ke-library .ke-grid img.eg-small {aspect-ratio:1.6;height:auto;max-height:180px}
+.eg-home .eg-ready #activity {scroll-margin-top:155px}
+
+@media(max-width:540px){
+  .eg-home .eg-modes {display:grid;grid-template-columns:1fr .85fr 1fr .7fr;gap:3px}
+  .eg-home .eg-modes button {min-width:0;padding:8px 1px;font-size:clamp(13px,3.8vw,16px)}
+  .eg-home .yp-modes {flex-wrap:wrap}
+}

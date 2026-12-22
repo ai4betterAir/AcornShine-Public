@@ -1,0 +1,93 @@
+/* Picture cards and spelling interactions share the English studio frame. */
+body.ss-active .rs-app .rs-story .rs-text,body.ss-active .rs-app .rs-story .ex-model{font-family:var(--rs-type);font-weight:700}
+body.ss-active .rs-app .rs-story img.rs-photo{height:auto!important;aspect-ratio:2;object-position:center}
+body.ss-active .rs-app .rs-story .rs-row h2.ss-word{font-size:clamp(32px,3.65vw,49px);letter-spacing:-.03em;overflow-wrap:anywhere}
+body.ss-active .rs-app mark{background:#ffe795;border-radius:5px;color:inherit;padding:0}
+body.ss-active .rs-app .ss-word mark{background:linear-gradient(transparent 23%,#ffe795 23% 96%,transparent 96%)}
+body.ss-active .rs-app .ss-related{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--rs-green);padding-top:20px;border-top:1px solid #e6ece5;margin-top:26px;font-size:17px}
+body.ss-active .ss-related span{padding:6px 11px;background:#f5f8f4;color:var(--rs-ink);border-radius:8px;font-size:19px}
+body.ss-active .ss-related span mark{background:#fff0ae}
+body.ss-active .rs-app .ss-tiles{display:flex;justify-content:center;gap:9px;margin:8px 0}
+body.ss-active .rs-app .ss-tiles span{display:grid;place-items:center;border:1px solid #cddbd2;flex:0 1 72px;min-width:0;height:78px;background:#f7f9f6;box-shadow:0 3px 0 #dfe5df;border-radius:13px;font:900 clamp(26px,3vw,41px) var(--rs-type)}
+body.ss-active .rs-app .ss-tiles .ss-gap{flex-basis:90px;border:2px dashed #ce8e1e;background:#fff5cd;box-shadow:0 3px 0 #fff0bb}
+body.ss-active .rs-app .rs-choices.ss-pairs{grid-template-columns:repeat(3,1fr)!important}
+body.ss-active .rs-app .ss-pairs button{justify-content:center;font-size:29px;min-height:59px}
+body.ss-active .rs-app .ss-pairs button:before{display:none}
+body.ss-active .ss-sounds,body.ss-active .ss-think{display:flex;align-items:center;gap:10px;color:var(--rs-green);font-size:18px;font-weight:900}
+body.ss-active .ss-think svg{color:#c97b09}
+body.ss-active .ss-sounds b{margin-left:auto;color:var(--rs-ink);font-size:22px}
+body.ss-active .rs-app .ss-check{margin-top:auto}
+body.ss-active .rs-app .ss-result{border-radius:12px;color:#164831;background:#ebf7ed;font-size:18px;padding:13px 16px}
+body.ss-active .rs-app .ss-result ol{padding-left:23px;margin:5px auto}
+body.ss-active .rs-app .ss-input{background:white;width:100%;min-height:62px;outline-offset:3px;border-radius:11px;border:2px solid #437e66;padding:12px 17px;color:var(--rs-ink);font:800 23px/1.3 var(--rs-type)}
+body.ss-active .rs-app .ss-input::placeholder{color:#586e65;font-size:18px}
+body.ss-active .rs-app .ss-input.ss-good,body.ss-active .rs-app .rs-choices button.ss-good{background:#ddfae6!important;border-color:#10824c!important;opacity:1}
+body.ss-active .rs-app .ss-input.ss-miss,body.ss-active .rs-app .rs-choices button.ss-miss{background:#fff2e2!important;border-color:#ca6636!important;opacity:1}
+body.ss-active .rs-app .rs-question .ss-repeat{background:#eef8f1;padding:19px;font-size:19px;justify-content:start}
+body.ss-active .rs-app .rs-question .ss-repeat:after{content:"";margin-left:auto;width:35%;height:30px;background:repeating-linear-gradient(90deg,#15835b 0 3px,transparent 3px 6px);clip-path:polygon(0 44%,12% 14%,23% 34%,31% 0,42% 30%,48% 14%,62% 35%,70% 22%,78% 0,89% 35%,94% 23%,100% 45%,100% 55%,94% 77%,89% 65%,78% 100%,70% 78%,62% 65%,48% 86%,42% 70%,31% 100%,23% 66%,12% 86%,0 56%)}
+body.ss-active .ss-workshop{background:white;border:1px solid var(--rs-line);border-radius:18px;padding:16px;margin-bottom:14px}
+body.ss-active .ss-workshop summary{font:900 19px/1.4 var(--rs-type);color:var(--rs-green);cursor:pointer}
+body.ss-active .rs-app .ss-workshop p{margin-block:12px}
+body.ss-active .rs-app .ss-workshop .question-card{padding:15px;border-radius:15px}
+body.ss-active .rs-app .ss-workshop .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px}
+body.ss-active .rs-app .ss-workshop .answers button{justify-content:flex-start}
+body.ss-active .rs-app .ss-workshop .answers button[aria-pressed=true]{background:#e4f5e9;border-color:#087348}
+body.ss-active .rs-app .ss-workshop .answers button.correct{background:#d6f5df;border-color:#087348}
+body.ss-active .rs-app .ss-workshop .answers button.wrong{background:#ffebdf;border-color:#b14b17}
+body.ss-active .rs-app .ss-workshop .question-card>button{margin-top:12px;background:var(--rs-green);color:white}
+body.ss-active .rs-app .ss-workshop input:not([type=checkbox]){max-width:100%}
+body.ss-active .rs-app .ex-library img{max-height:255px;object-fit:cover}
+body.ss-active .rs-top .rs-crumbs+.rs-menu-toggle{margin-left:auto}
+@media(max-width:760px){
+ body.ss-active .rs-app .ss-related{display:none}
+ body.ss-active .rs-app .rs-story .rs-text{font-size:calc(1.06 * var(--read-size));line-height:1.35;margin-top:6px}
+ body.ss-active .rs-app .ss-sounds b{font-size:17px}
+ body.ss-active .rs-app .rs-story .rs-copy{padding:11px}
+ body.ss-active .rs-app .rs-tag{font-size:12px}
+ body.ss-active .rs-app .ss-tiles{margin:2px 0;gap:6px}
+ body.ss-active .rs-app .ss-tiles span{height:54px;flex-basis:51px;font-size:25px}
+ body.ss-active .rs-app .ss-tiles .ss-gap{flex-basis:64px}
+ body.ss-active .rs-app .ss-pairs button{min-height:46px;font-size:22px;padding:6px}
+ body.ss-active .rs-app .ss-result{font-size:16px;padding:10px 12px}
+ body.ss-active .rs-app .ss-input{font-size:20px;min-height:49px}
+ body.ss-active .rs-app .rs-question .ss-repeat{padding:10px;font-size:16px}
+ body.ss-active .rs-app .rs-grid:has(.ss-task) .rs-story{display:contents!important}
+ body.ss-active .rs-app .rs-grid:has(.ss-task) .rs-photo{grid-row:1;border-radius:14px 14px 0 0!important}
+ body.ss-active .rs-app .rs-grid:has(.ss-task){gap:0!important}
+ body.ss-active .rs-app .rs-grid:has(.ss-task) .rs-copy{grid-row:2;background:white;border-radius:0 0 14px 14px;border:1px solid #e1e2da;border-top:0;margin-bottom:10px}
+ body.ss-active .rs-app .rs-grid:has(.ss-task) .rs-foot{grid-row:4;border:0;padding-inline:0}
+ body.ss-active .rs-app .rs-grid .ss-task{grid-row:3;gap:11px}
+ body.ss-active .rs-app .rs-foot button{font-size:14px;padding:4px}
+ body.ss-active .rs-app .rs-question h3{font-size:20px}
+ body.ss-active .rs-app .rs-question .rs-row h2{font-size:19px}
+ body.ss-active .rs-app .ss-task .rs-choices:not(.ss-pairs) button{padding:8px 10px;min-height:44px}
+ body.ss-active .rs-app .ss-workshop{padding:10px}
+}
+body.ss-active.rs-active #lesson .rs-app .rs-grid.gs-discovery{display:block!important}
+body.ss-active #lesson .rs-app .gs-discovery>.rs-story,
+body.ss-active #lesson .rs-app .gs-discovery .e4-titlebar,
+body.ss-active #lesson .e4-head,body.ss-active #lesson main>.early-hero:has(.ke-head){display:none!important}
+body.ss-active #lesson .rs-app .gs-discovery>.gs-lesson{display:block!important;padding:0!important;border:none!important;background:none!important;box-shadow:none;min-height:0}
+body.ss-active #lesson .rs-app .gs-lesson #activity{font-family:var(--rs-type)}
+body.ss-active #lesson .rs-app .gs-lesson .e4-options{grid-template-columns:1fr}
+body.ss-active #lesson .rs-app .gs-lesson :is(.e4-actions,.e4-titlebar){flex-wrap:wrap;gap:8px}
+body.ss-active #lesson .rs-app .gs-lesson :is(.e4-actions,.e4-titlebar)>*{max-width:100%}
+body.ss-active #lesson .rs-app .rs-grid .ex-options{display:grid;grid-template-columns:1fr}
+body.ss-active #lesson .rs-app .rs-grid .ex-options button{white-space:normal}
+body.ss-active #lesson .rs-app .ex-actions>*{flex:1 1 165px}
+body.ss-active #lesson .rs-app .rs-story .ex-text{padding:16px}
+@media(max-width:660px){
+ body.ss-active #lesson .rs-app .gs-lesson .e4-actions>*{width:100%}
+ body.ss-active #lesson .rs-app .gs-lesson .e4-stimulus{overflow-wrap:anywhere}
+}
+body.ss-active .rs-top .rs-crumbs+.rs-menu-toggle{margin-left:auto}
+
+body.ss-active .rs-app .sn-page .sn-focus{font:800 1.6em var(--rs-type);margin:0 0 6px}
+body.ss-active .sn-page .sn-focus button{margin-left:12px;vertical-align:middle}
+body.ss-active .rs-app .sn-page .words button{font:700 1em var(--rs-type);overflow-wrap:anywhere;max-width:100%}
+body.ss-active .sn-page .sentence{overflow-wrap:anywhere}
+body.ss-active .sn-page .gn-card .example{margin:16px 0}
+body.ss-active .rs-app .sn-page .gn-card .example .sentence{font-size:1.29em}
+body.ss-active .rs-app .ss-steps{display:flex;flex-wrap:wrap;gap:6px}
+body.ss-active .rs-app .ss-steps button{flex:1;min-height:44px;font-size:15px;padding:7px 9px}
+body.ss-active .rs-app .ss-steps [aria-pressed=true]{background:#e1f3eb;color:#084f3a;border-color:#388459}

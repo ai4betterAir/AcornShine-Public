@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head><script src="js/practice-service.js?v=1"></script>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Administrator sign-in | Acorn &amp; Shine</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
+  <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/accessibility.css?v=1">
+  <link rel="stylesheet" href="css/admin-login.css?v=qr1">
+  <script type="module" src="js/accessibility-core.js"></script>
+</head>
+<body class="portal-public as-accessible admin-access">
+  <a class="as-skip-link" href="#as-main-content">Skip to main content</a>
+  <header class="portal-header">
+    <a class="portal-brand" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=89f3b1d5" alt="Acorn &amp; Shine"></a>
+    <a class="help-link" href="support.html">Get help</a>
+  </header>
+  <main id="as-main-content" tabindex="-1">
+    <section class="access-card" aria-labelledby="accessTitle">
+      <div class="access-heading">
+        <span class="shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.2c2.8 2 5.3 2.9 8 3.5v5.6c0 5.1-3.2 8.3-8 10.5-4.8-2.2-8-5.4-8-10.5V5.7c2.7-.6 5.2-1.5 8-3.5Z"/>
+            <path d="m8.5 11.6 2.4 2.5 4.9-5"/>
+          </svg>
+        </span>
+        <div><span class="access-kicker">Admin portal</span><h1 id="accessTitle">Administrator sign-in</h1></div>
+      </div>
+      <form id="adminLogin" method="post" data-auth-form>
+        <label>Email address<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <a class="forgot" href="forgot-password.html">Forgot password?</a>
+        <button class="primary" type="submit" disabled>Sign in</button>
+        <p id="status" role="status">Connecting to the account service…</p>
+      </form>
+      <section id="adminMfa" hidden aria-labelledby="accessTitle">
+        <div id="mfaSetup" hidden>
+          <p id="setupIntro">Use an authenticator app to add a second check when you sign in.</p>
+          <button type="button" class="primary" id="mfaEnroll">Set up authenticator</button>
+          <button type="button" class="text-action" id="mfaContinue">Continue without MFA (temporary)</button>
+        </div>
+        <div id="mfaChallenge" hidden>
+          <div id="mfaSecretHelp" hidden>
+            <div class="methods" role="group" aria-label="Setup method">
+              <button type="button" id="scanMode" aria-pressed="true" aria-controls="scanPanel">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 11v4h3v3m3-7v3m-7 4h1m5 0h2"/></svg>
+                Scan QR code
+              </button>
+              <button type="button" id="manualMode" aria-pressed="false" aria-controls="manualPanel">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="10" r="4.5"/><path d="M10.5 10H19m-2 0v4m-3-4v3"/></svg>
+                Manual setup
+              </button>
+            </div>
+            <div id="scanPanel" class="setup-panel">
+              <p>In your authenticator app, add an account and choose <strong>Scan a QR code</strong>.</p>
+              <div class="qr-frame"><img id="mfaQr" width="192" height="192" alt="Scan this private QR code with your authenticator app" draggable="false" referrerpolicy="no-referrer"></div>
+            </div>
+            <div id="manualPanel" class="setup-panel" hidden>
+              <p>In your app, choose <strong>Enter a setup key</strong>. Name it Acorn &amp; Shine and select <strong>Time based</strong>.</p>
+              <div class="key-box"><small>Private setup key</small><code id="mfaSecret"></code>
+                <button id="copyKey" type="button" class="text-action">Copy key</button>
+              </div>
+              <small id="copyNotice" role="status"></small>
+            </div>
+            <p class="privacy-hint">Keep your QR code and setup key private.</p>
+          </div>
+          <label id="factorLabel">Authenticator<select id="mfaFactor"></select></label>
+          <label class="code-label">Six-digit code
+            <input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-describedby="codeHelp" required>
+          </label>
+          <small id="codeHelp">Enter the current code from your authenticator app.</small>
+          <button type="button" class="primary" id="mfaVerify">Verify and open dashboard</button>
+        </div>
+        <p id="mfaStatus" role="status" aria-live="polite"></p>
+        <button type="button" class="text-action" id="mfaCancel">Sign out</button>
+      </section>
+    </section>
+  </main>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/auth-form-guard.js?v=20261212-e10"></script>
+  <script type="module" src="js/admin-login.js?v=qr1"></script>
+</body>
+</html>

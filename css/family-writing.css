@@ -1,0 +1,131 @@
+.family-dialog, #familyWriting {
+  color: #122f43;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.family-dialog {
+  box-sizing: border-box;
+  width: min(540px, 94vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
+  padding: clamp(16px, 4vw, 28px);
+  background: white;
+  border: 1px solid #c7ded5;
+  border-radius: 18px;
+  box-shadow: 0 16px 80px #09283c36;
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+.family-dialog::backdrop { background: #071e33a6; }
+.family-dialog h2 { margin: 0 0 14px; font-size: 1.38rem; line-height: 1.25; }
+.family-dialog p:empty, .family-line:empty, button.family-send[hidden] { display: none !important; }
+.family-dialog .family-meta, #familyWriting .family-meta { color: #486375; font-size: .93rem; margin: 4px 0; }
+.family-text {
+  padding: 14px;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: #f3f8f6;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  user-select: text;
+}
+.family-preview { max-height: 23vh; overflow: auto; }
+.family-dialog fieldset { border: none; padding: 0; margin: 14px 0; min-width: 0; }
+.family-dialog legend { padding: 0; font-weight: bold; margin-bottom: 6px; }
+.family-dialog label {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  gap: 10px;
+  border: 1px solid #ccddd6;
+  border-radius: 10px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+.family-dialog label:has(:checked) { background: #effaf4; border-color: #116347; }
+.family-dialog input[type=checkbox] { accent-color: #106044; width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; }
+.family-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+}
+.family-line button, .family-dialog a, .actions button.family-send, #writeSave button.family-send {
+  box-sizing: border-box;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 44px;
+  background: #f2faf6;
+  border: 1px solid #9fc6b5;
+  font: inherit;
+  font-weight: 700;
+  color: #11553f;
+  cursor: pointer;
+}
+.family-line button.family-primary, .family-line button:hover, .actions button.family-send:hover {
+  background: #125c44;
+  color: white;
+}
+.family-line button:disabled { opacity: .55; cursor: default; }
+#familyWriting { margin-block: 16px; }
+#familyWriting h2 { margin: 0; }
+.family-row { border-top: 1px solid #dbe8e2; }
+.family-row > div { flex: 1 1 145px; min-width: 0; }
+@media print { .family-send, #familyWriting, .family-dialog { display: none !important; } }
+
+.family-dialog [hidden], #familyWriting .family-badge[hidden] { display: none !important; }
+#familyWriting .family-badge {
+  display: inline-block;
+  margin: 4px 0;
+  padding: 4px 10px;
+  color: #07543a;
+  background: #dcf4e8;
+  border-radius: 9px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.family-dialog .family-essay { max-height: 30dvh; overflow: auto; }
+.family-dialog h3 { margin: 12px 0 4px; font-size: 1.06rem; }
+.family-dialog .family-reply {
+  padding: 12px 16px;
+  margin: 12px 0 16px;
+  background: #fff7df;
+  border-left: 4px solid #d89522;
+  border-radius: 8px;
+}
+.family-dialog .family-reply h3 { margin: 0; color: #633d05; }
+.family-dialog .family-comment { margin: 10px 0 0; white-space: pre-wrap; line-height: 1.65; }
+.family-dialog .family-editor label {
+  display: block;
+  padding: 0;
+  border: none;
+  margin: 16px 0 0;
+  font-weight: 800;
+  cursor: text;
+}
+.family-dialog .family-editor textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 9px 0;
+  border: 1px solid #8aab9d;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  font-size: max(1rem,16px);
+  background: white;
+  color: #122f43;
+  resize: vertical;
+}
+.family-dialog .family-editor textarea:focus { outline: 2px solid #137152; outline-offset: 1px; }
+.family-editor div.family-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.family-editor .family-meta span:last-child { margin-left: auto; }
+.family-dialog [role=status] { font-weight: 650; }
+@media (max-width: 430px) {
+  .family-dialog .family-line button { flex: auto; white-space: normal; }
+}

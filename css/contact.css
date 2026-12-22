@@ -1,0 +1,95 @@
+:root{--ink:#004d52;--orange:#f58400;--cream:#fff8f1;--unit:clamp(15px,1.45vw,22px)}
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;min-height:100vh;color:var(--ink);background:var(--cream);font:700 var(--unit)/1.3 Nunito,"Trebuchet MS",Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.22em}
+:focus-visible{outline:3px solid #008078;outline-offset:3px}
+.skip-link{position:absolute;left:12px;top:-10em;background:white;z-index:1000;padding:12px}
+.skip-link:focus{top:8px}
+.shell{width:min(94%,1410px);margin-inline:auto}
+.site-header{background:white;position:relative;z-index:3}
+.nav-shell,.nav-menu,.main-nav,.nav-actions,footer .shell,footer nav,.direct,h2,button,.safety{display:flex;align-items:center}
+.nav-shell,.nav-menu,footer .shell{justify-content:space-between}
+.nav-shell{font-size:clamp(14px,1.52vw,23px);font-weight:800;letter-spacing:-.02em;gap:2.5vw;min-height:68px}
+.brand{width:min(20%,290px);flex:none}
+.brand img{display:block;width:100%;height:auto}
+.nav-menu{flex:1;gap:1.3vw}
+.main-nav{gap:min(2.36vw,36px)}
+.nav-actions{gap:min(1.76vw,27px)}
+.nav-shell:has(.account-dropdown) .main-nav{gap:1.25vw}
+.nav-shell .account-identity{max-width:9vw}
+.nav-shell .nav-menu a{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.main-nav [aria-current]{font-weight:1000;text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:.5em;text-decoration-thickness:4px}
+.signup{color:white;background:var(--ink);padding:.4em 1em;border-radius:2em}
+main.shell{flex:1;display:grid;grid-template-columns:40.8% 56.8%;grid-template-rows:auto auto auto;align-content:center;justify-content:space-between;padding:clamp(30px,3.1vw,48px) 0 clamp(22px,2.1vw,34px)}
+.welcome{align-self:end}
+h1,h2,p{margin:0}
+h1,h2,button,label,.direct strong{font-weight:1000;letter-spacing:-.035em}
+h1{font-size:clamp(48px,6.69vw,100px);line-height:1.12;letter-spacing:-.05em}
+h1 span{position:relative;color:var(--orange)}
+h1 svg{position:absolute;left:-4%;top:0;width:128%;height:100%;overflow:visible;pointer-events:none}
+p{margin-top:.78em;font-size:clamp(21px,2.42vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.mailbox{display:block;align-self:center;width:110%;height:auto;margin:0 0 0 -7.8%;mask-image:linear-gradient(to bottom,transparent,#000 2%,#000 96%,transparent)}
+.direct{width:fit-content;margin-left:3%;align-self:start;gap:1em;font-size:clamp(16px,1.55vw,23px);font-weight:800;line-height:1.14}
+.direct strong{display:block;font-size:1.42em;overflow-wrap:anywhere}
+.round{display:grid;place-items:center;width:3.95em;aspect-ratio:1;flex:none;background:#cbf3df;border-radius:50%}
+.round svg{width:58%}
+.card{grid-area:1/2/4/3;align-self:center;min-width:0;padding:clamp(22px,2.55vw,39px);background:white;box-shadow:0 9px 20px #81542f1e,0 2px 5px #81542f15;border:2px solid #f1dfc9;border-radius:clamp(23px,2.4vw,36px)}
+h2{font-size:clamp(28px,3.35vw,50px);line-height:1.12;gap:.36em;margin-bottom:.67em}
+h2 svg{width:1.35em;flex:none}
+form{display:grid;gap:clamp(16px,1.55vw,23px);grid-template-columns:minmax(0,1fr)}
+.identity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%}
+label{display:block;min-width:0;font-size:1.12em}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{display:block;width:100%;min-width:0;color:#162e34;background:white;padding:.57em .85em;margin-top:.26em;font-weight:600;font-size:max(16px,.92em);letter-spacing:0;border:1.7px solid #879795;border-radius:.6em;min-height:46px}
+select{padding-right:1.6em;text-overflow:ellipsis}
+::placeholder,select:invalid{color:#51595e;opacity:1}
+textarea{height:clamp(145px,13.5vw,205px);resize:vertical}
+.safety{gap:.72em;color:#283639;font-size:.94em;font-weight:600;letter-spacing:-.01em}
+.safety svg{flex:none;width:1.5em;color:#007453}
+.trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button[type=submit]{color:white;background:var(--ink);cursor:pointer;border:0;justify-content:center;gap:.55em;border-radius:.9em;padding:.55em 1em;font-size:1.42em;font-weight:900;min-height:52px}
+button[type=submit] svg{width:1.26em}
+button[type=submit]:hover,.signup:hover{background:#00656b}
+button:disabled{opacity:.65;cursor:wait}
+#result:empty{display:none}
+#result{font-size:.9em}
+#result a,noscript a{text-decoration:underline;overflow-wrap:anywhere}
+#result[data-error]{color:#933114}
+footer{background:var(--ink);color:white;font-size:.98em}
+footer .shell{padding-block:.7em;flex-wrap:wrap;gap:.5em}
+footer nav{gap:1.7em}
+footer a{display:flex;align-items:center;min-height:44px}
+footer a:focus-visible{outline-color:#ffc043}
+@media(min-width:861px) and (max-width:1060px){
+ .nav-shell{gap:1.5vw}.main-nav{gap:1.55vw}.brand{width:18%}
+ .card{padding:20px}.direct{margin-left:0;font-size:15px}.identity{gap:12px}
+}
+@media(max-width:860px){
+ .brand{width:min(60%,214px)}.nav-menu{display:none}
+ .nav-actions{display:flex;flex-wrap:wrap;gap:12px}.nav-shell .account-identity{max-width:48vw}
+ .nav-shell{font-size:17px}.main-nav [aria-current]{background:#eef9f6;border-radius:8px;text-decoration:none}
+ main.shell{width:min(91%,685px);grid-template-columns:55% 45%;grid-template-rows:auto auto auto;row-gap:20px;padding:18px 0 22px;align-content:start}
+ .welcome{align-self:center}h1{font-size:clamp(36px,7.5vw,58px)}p{font-size:clamp(17px,2.8vw,22px)}
+ .mailbox{width:100%;margin:0}
+ .card{grid-area:2/1/3/3;padding:clamp(18px,4vw,30px)}
+ .direct{grid-column:1/-1;justify-self:center;margin:0;font-size:16px}
+ h2{font-size:clamp(24px,4.8vw,34px)}
+ .identity{gap:16px}
+}
+@media(max-width:560px){
+ main.shell{row-gap:16px;padding-top:20px}
+ .welcome{grid-column:1/-1;grid-row:1}
+ h1{font-size:9vw}p{font-size:3.7vw;line-height:1.36}
+ .mailbox{grid-area:1/2/2/3;width:95%;justify-self:end}
+ .card{padding:18px 15px;border-radius:22px}
+ h2{font-size:clamp(20px,6.25vw,29px)}
+ .identity{grid-template-columns:1fr;gap:14px}
+ form{gap:14px}textarea{height:130px}
+ .direct{font-size:clamp(13px,3.8vw,16px);gap:.65em}
+ .direct strong{font-size:1.32em}
+ footer .shell{flex-direction:column;gap:0;padding:15px 0 6px}
+}
+.delivery:not([hidden]){font-size:.78em;display:block;text-align:center;font-weight:700;margin-top:-.6em;color:#385957}
+#result a{display:inline-block;font-weight:900;min-height:44px;padding:12px 0}
+#result:focus{outline-offset:5px}

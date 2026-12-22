@@ -1,0 +1,26 @@
+.as-level{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin:10px 0;font:700 15px/1.35 system-ui,sans-serif}
+.as-level a,.as-level button,.as-challenge button,.as-challenge-link{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:10px 16px;min-height:44px;min-width:0;border-radius:12px;border:1px solid #abcfc8;background:#fff;color:#134f48;font:inherit;line-height:1.3;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}
+.as-level a[aria-current],.as-challenge .go{color:white;background:#08654f;border-color:#08654f}
+.as-level :is(a,button):last-child:not([aria-current]),.as-challenge-link{background:#fff2cc;color:#573806;border-color:#efcb68;font-weight:800}
+.as-challenge{font:500 17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere;color:#162f47;text-align:left;background:white;max-width:100%;box-sizing:border-box}
+.as-challenge h3{font-size:clamp(19px,2.2vw,24px);line-height:1.38;color:#102e43;margin:10px 0}
+.as-challenge .eyebrow{font-weight:800;color:#09624f;font-size:14px}
+.as-challenge .problem{margin:12px 0;padding:13px 16px;background:#f0f7fb;border-radius:12px;white-space:pre-line}
+.as-challenge .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:9px;margin:14px 0}
+.as-challenge .options button{justify-content:flex-start;text-align:left;gap:10px;white-space:pre-line;width:100%;font-size:16px;font-weight:700}
+.as-challenge .options b{color:#0d5549;flex:none}
+.as-challenge button:hover:not(:disabled,.go){background:#e3f4f0}
+.as-challenge button:disabled{cursor:default;opacity:1}
+.as-challenge button.good{background:#daf5e8;border-color:#14864c;color:#0e5135}
+.as-challenge button.bad{background:#fff2ec;border-color:#ba5237;color:#8d2f21}
+.as-challenge .working{background:#ebf7f2;padding:14px;border-radius:12px;margin-block:12px}
+.as-challenge .working p{margin:5px 0}
+.as-challenge details{border-bottom:1px solid #dfe6eb;padding:12px 0}
+.as-challenge summary{font-weight:750;cursor:pointer}
+.as-challenge svg,.as-challenge img{max-width:100%;height:auto;max-height:200px}
+dialog.as-trail{border:0;border-radius:22px;background:white;padding:clamp(14px,3vw,26px);width:min(94vw,710px);max-height:88dvh;box-sizing:border-box;overscroll-behavior:contain}
+dialog.as-trail::backdrop{background:#0c273b99}
+body:has(dialog.as-trail[open]){overflow:hidden}
+.as-trail .as-level{position:sticky;top:0;background:white;margin:0;z-index:1}
+.as-level :focus-visible,.as-challenge :focus-visible,.as-number-response input:focus-visible{outline:3px solid #bb7600;outline-offset:3px}
+@media(max-width:530px){.as-level a,.as-level button{flex:1 1 auto;padding:10px}.as-challenge .options{grid-template-columns:1fr}.as-challenge{font-size:16px}}

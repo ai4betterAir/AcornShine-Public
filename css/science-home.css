@@ -1,0 +1,176 @@
+/* Only the two Science landing pages use these rules. */
+body.science-home {
+  --field-width:min(93%,1360px); --field-ink:#103748; --field-green:#00675c;
+  --forest:#06443f; --light:#fdde84;
+  color:var(--field-ink); background:#f5f9f8;
+  font-family:Nunito,Arial,sans-serif;
+}
+.science-home[data-science-year="K"]{--forest:#164731}
+.science-home[data-science-year="2"]{--forest:#063c51}
+.science-home[data-science-year="3"]{--forest:#142d48}
+.science-home[data-science-year="4"]{--forest:#104039}
+.science-home[data-science-year="5"]{--forest:#15224d}
+.science-home[data-science-year="6"]{--forest:#003955}
+.science-home :is(.field-banner,.field-tools,.field-heading) a{text-decoration:none}
+html body.science-home .studio-container, html body.science-home .maths-main,
+html body.science-home > :is(.field-banner,.field-tools) {
+  width:var(--field-width)!important;max-width:1360px!important; margin-inline:auto!important;
+}
+html body.science-home .maths-main {padding:0 0 34px}
+.science-home .maths-header {padding-inline:max(3.5%,(100% - 1360px)/2)}
+.science-home .maths-header nav{font-size:17px}
+.science-home .maths-brand img{max-width:205px}
+.science-home #work,.science-home .maths-library{margin-top:0;padding-top:0}
+.science-home .sc-index {margin:0 auto 40px}
+.science-home .field-banner {
+  margin:21px 0 0; isolation:isolate; position:relative; overflow:hidden;
+  background:var(--forest); color:white; border-radius:25px;
+}
+.field-scene{position:absolute;inset:0 0 0 auto;width:57%;height:100%;object-fit:cover;object-position:50% 50%;z-index:-2}
+.field-banner::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--forest) 43%,transparent 62%)}
+.field-copy{padding:clamp(24px,2.15vw,34px) 0 clamp(26px,2.45vw,36px) 3.4%;width:52%}
+.field-crumb{font-size:15px;line-height:1.4;font-weight:800;color:#ceeee7;word-spacing:4px}
+.field-crumb a{color:inherit;word-spacing:normal}
+.science-home .field-crumb a:hover{text-decoration:underline}
+.science-home #heroTitle{color:white;margin:12px 0 9px;font:900 clamp(34px,3.75vw,56px)/1.06 Nunito,Arial,sans-serif;letter-spacing:-.035em;text-wrap:balance}
+.science-home #heroTitle span{color:var(--light);display:inline}
+.science-home #heroCopy{color:#f0fffc;max-width:46ch;margin:0 0 21px;font:700 clamp(17px,1.4vw,20px)/1.38 Nunito,Arial,sans-serif;text-wrap:pretty}
+.field-actions,.field-actions a,.field-tool,.field-tool i,.field-arrow,.field-heading,.field-jump,.field-jump a{display:flex;align-items:center;justify-content:center}
+.field-actions{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+.science-home .field-actions :is(a,select){border-radius:12px;min-height:46px;padding:9px 16px;font:900 17px/1.25 Nunito,Arial,sans-serif;cursor:pointer;max-width:100%;margin:0}
+.science-home .field-actions a{background:var(--light);color:#102f37;gap:12px}
+.science-home .field-actions a:hover{background:white}
+.science-home .field-actions select{border:1px solid #c3e3df;background:var(--forest);color:white;width:auto;appearance:auto}
+.field-actions option{color:#112e45;background:white}
+.science-home .field-banner :focus-visible{outline:3px solid white;outline-offset:3px}
+.field-actions svg,.field-tools svg,.field-unit .field-arrow svg{width:21px;height:21px;flex:none}
+.science-home .field-tools {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;
+  margin:16px 0 26px;padding:9px;background:white;border:1px solid #d9e7e3;border-radius:18px;
+}
+.field-tools:has(a:nth-child(7)){grid-template-columns:repeat(7,minmax(0,1fr))}
+.field-tool{justify-content:center;gap:9px;color:var(--field-ink);font:900 clamp(15px,1.12vw,17px)/1.22 Nunito,Arial,sans-serif;min-height:51px;padding:6px;border-radius:12px}
+.field-tool:hover{color:var(--field-green);background:#f1f8f6}
+.field-tool i{width:36px;height:36px;border-radius:12px;flex:none;background:#dcf6eb;color:#026858}
+.field-tool .field-dictionary{background:#ede8fc;color:#7041af}
+.field-tool .field-review{background:#fff1d5;color:#925203}
+.field-tool .field-field{background:#e3f0ff;color:#265e9c}
+.field-tool .field-exam{background:#ffe7e6;color:#ab4141}
+.field-tool .field-challenge{background:#fff4cb;color:#774500}
+.field-tool .field-project{background:#dbf5fa;color:#076183}
+.science-home .field-heading{justify-content:space-between;gap:10px 20px;flex-wrap:wrap;margin:0 0 8px}
+.science-home .field-heading h2{margin:0;font:900 clamp(26px,2.4vw,35px)/1.18 Nunito,Arial,sans-serif;letter-spacing:-.035em;color:var(--field-ink);scroll-margin-top:100px}
+.field-jump{gap:16px;flex-wrap:wrap}
+.field-jump a{min-height:44px;color:var(--field-green);font:900 16px/1.25 Nunito,Arial,sans-serif}
+.field-jump a:hover{text-decoration:underline}
+.science-home .sg-course-note{margin:4px 0 14px}
+.science-home .maths-practice{margin:0 0 16px}
+.science-home .sc-index .field-section,.science-home .maths-library .field-section{
+  color:#21485a;font:900 clamp(20px,1.65vw,24px)/1.25 Nunito,Arial,sans-serif;letter-spacing:-.015em;
+  display:flex;align-items:center;gap:11px;scroll-margin-top:95px;margin:0;
+}
+.field-section::before{content:'';width:5px;height:1em;border-radius:4px;background:#139579;flex:none}
+.field-section:is(#hazards,#s4-unit-9)::before{background:#f19b21}
+.field-section:is(#discovery,#s4-unit-15)::before{background:#3885bf}
+.science-home .sc-index .sc-grid, body.science-home.s4 .maths-library .maths-topics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:16px 0 32px;
+}
+.science-home .maths-topics .field-section:not(:first-child){margin-top:12px}
+body.science-home.s4 .sc-grid .field-unit,body.science-home.s4 .maths-topics .field-unit{
+  position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;
+  border:1px solid #dbe7e3;box-shadow:0 4px 13px #0d343808;background:white;
+  color:var(--field-ink);border-radius:19px;overflow:hidden;text-decoration:none;
+  padding:0 0 19px;transition:border-color .2s,box-shadow .2s;
+}
+body.science-home.s4 .field-unit:hover{border-color:#349487;box-shadow:0 6px 16px #13463e1c}
+body.science-home.s4 .field-unit img.s4-image{
+  display:block;aspect-ratio:1.58;width:100%;height:auto;object-fit:cover;
+  border-radius:0;margin:0;background:#dfefec;max-width:none;
+}
+body.science-home.s4 .field-unit small{
+  position:absolute;left:12px;top:12px;border:1px solid #ffffff64;background:#073a3fed;color:white;
+  border-radius:9px;font:900 14px/1.25 Nunito,Arial,sans-serif;letter-spacing:.015em;padding:5px 10px;
+}
+body.science-home.s4 .field-unit h3{
+  margin:15px 16px 6px;line-height:1.2;font:900 clamp(20px,1.5vw,23px)/1.18 Nunito,Arial,sans-serif;
+  letter-spacing:-.024em;color:var(--field-ink);overflow-wrap:anywhere;
+}
+body.science-home.s4 .field-unit .field-question{margin:0 51px 0 16px;color:#44616e;font:700 16px/1.39 Nunito,Arial,sans-serif}
+body.science-home.s4 .field-unit .field-arrow{
+  width:32px;height:32px;border-radius:50%;color:var(--field-green);background:#e1f5ef;
+  position:absolute;bottom:16px;right:13px;line-height:1;margin:0;
+}
+body.science-home.s4 .field-unit:hover .field-arrow{background:var(--field-green);color:white}
+body.science-home.s4 .field-unit .field-score{color:var(--field-green);margin:10px 50px 0 16px;font-size:15px;font-weight:900}
+.science-home .field-more{display:inline-block;font-weight:900;margin-top:20px;color:var(--field-green)}
+.science-home #project{scroll-margin-top:95px}
+.science-home #scienceTopicGrid .topic-card-visual{aspect-ratio:1.65;height:auto}
+.science-home #scienceTopicGrid .topic-card-visual img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:1120px){
+  .science-home .sc-index .sc-grid,body.science-home.s4 .maths-library .maths-topics{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .field-tool{flex-direction:column;text-align:center;gap:5px;font-size:15px}
+  .field-copy{width:56%}
+  .field-scene{width:53%}
+  .field-banner::after{background:linear-gradient(90deg,var(--forest) 47%,transparent 64%)}
+}
+@media(max-width:860px){
+  .science-home .sc-index .sc-grid,body.science-home.s4 .maths-library .maths-topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .science-home .field-tools:has(a:nth-child(7)){grid-template-columns:repeat(4,1fr)}
+  .field-tool{font-size:14px}
+  .science-home .field-actions :is(a,select){font-size:16px;padding:8px 11px}
+  .field-copy{width:60%}
+  .field-scene{width:47%}
+  .field-banner::after{background:linear-gradient(90deg,var(--forest) 53%,transparent 67%)}
+}
+@media(max-width:700px){
+  body.science-home{--field-width:calc(100% - 30px)}
+  .science-home .field-banner{border-radius:19px;margin-top:14px}
+  .field-scene{position:static;display:block;width:100%;height:auto;aspect-ratio:2.8}
+  .field-banner::after{display:none}
+  .field-copy{width:100%;padding:16px 18px 18px}
+  .field-crumb{display:none}
+  .science-home #heroTitle{font-size:clamp(26px,7.2vw,37px);margin:0 0 7px;text-wrap:wrap}
+  .science-home #heroCopy{font-size:16px;line-height:1.32;margin:0 0 14px}
+  .field-actions{gap:8px}
+  .field-actions svg{width:17px}
+  .science-home .field-actions :is(a,select){flex:1 1 auto;padding:8px;gap:5px;min-height:44px;font-size:15px}
+  .science-home .field-tools,.science-home .field-tools:has(a:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr));padding:6px;gap:3px;margin:12px 0 20px}
+  .field-tool{padding:5px 1px}
+  .field-tool i{width:31px;height:31px}
+  .field-tool svg{width:19px;height:19px}
+  .field-tools:has(a:nth-child(7)) .field-tool:last-child{grid-column:span 3;flex-direction:row;min-height:42px;border-top:1px solid #e0ebe8}
+  .field-heading .field-jump{gap:4px 12px;justify-content:flex-start}
+  .field-jump a{font-size:14px;min-height:38px}
+  .science-home .field-heading{gap:4px}
+  .science-home .sg-course-note{font-size:15px}
+  .science-home .sc-index .sc-grid,body.science-home.s4 .maths-library .maths-topics{gap:13px;margin:12px 0 25px}
+  .science-home .sc-index .field-section,.science-home .maths-library .field-section{font-size:19px}
+}
+@media(max-width:545px){
+  .science-home .sc-index .sc-grid,body.science-home.s4 .maths-library .maths-topics{grid-template-columns:minmax(0,1fr)}
+  body.science-home.s4 .field-unit img.s4-image{aspect-ratio:1.79}
+  .science-home #scienceTopicGrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){body.science-home.s4 .field-unit{transition:none}}
+@media print{.science-home .field-tools,.science-home .field-banner,.science-home .field-heading{display:none}}
+.science-home.s4 .maths-library{padding-top:0}
+.science-home .field-section{text-wrap:balance}
+.science-home #heroTitle span{white-space:nowrap}
+.science-home .nav-signup>span{display:none}
+@media(min-width:1121px){
+  .science-home .sc-index #hazards + .sc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.science-home.s4 .maths-library .maths-topics{grid-template-columns:repeat(12,minmax(0,1fr))}
+  body.science-home .maths-topics .field-unit{grid-column:span 3}
+  body.science-home .maths-topics .field-hazard{grid-column:span 4}
+  body.science-home.s4 .field-hazard img.s4-image{aspect-ratio:1.92}
+}
+@media(max-width:700px){
+  .science-home .field-crumb{display:block;font-size:13px;margin-bottom:7px}
+  .science-home .field-crumb a{padding-block:4px}
+  .science-home .field-jump a{min-height:44px}
+}
+@media(max-width:360px){
+  .science-home .field-jump{gap:8px}
+  .science-home .field-jump a{font-size:13px}
+  .science-home .field-actions :is(a,select){font-size:14px}
+}

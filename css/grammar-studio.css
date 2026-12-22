@@ -1,0 +1,144 @@
+body.gs-active .rs-app .vs-pictures button::before{display:none}
+body.gs-active .rs-app .vs-pictures button{padding:5px 14px 5px 5px!important;gap:17px;align-items:center;font-size:clamp(17px,1.6vw,23px);line-height:1.25}
+body.gs-active .rs-app .vs-pictures button::after{content:"";border:2px solid #788781;width:20px;height:20px;box-sizing:border-box;border-radius:50%;margin-left:auto;flex:none}
+body.gs-active .rs-app .vs-pictures button[aria-pressed=true]::after{border-color:var(--rs-green);background:var(--rs-green);box-shadow:inset 0 0 0 3px white}
+body.gs-active .rs-app img.vs-thumb{width:36%!important;height:clamp(78px,7vw,106px)!important;object-fit:cover;border-radius:10px;flex:none;display:block}
+body.gs-active.rs-course #activityPanel:not([hidden]){border:0;padding:0}
+body.gs-active.rs-course #quizActivity>.batch-question-list{position:relative;display:block;margin:0;padding:0;width:100%;min-width:0}
+body.gs-active.rs-course #quizActivity .question-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto auto;align-content:start;gap:16px;width:100%;min-height:100%;margin:0}
+body.gs-active.rs-course #quizActivity .question-card:not(.rs-current){position:absolute!important;visibility:hidden;inset:0;pointer-events:none;height:100%;overflow:hidden}
+body.gs-active.rs-course #quizActivity .question-card>*{grid-column:1/-1}
+body.gs-active.rs-course #quizActivity .question-card .rs-actions{grid-column:1}
+body.gs-active.rs-course #quizActivity .question-card[data-answered] .rs-actions{grid-column:1/-1}
+body.gs-active.rs-course #quizActivity .question-card>button{grid-column:2;width:auto;margin:0}
+body.gs-active.rs-course #quizActivity .question-card .feedback{font:800 17px/1.5 var(--rs-type);padding:12px;background:var(--rs-pale);color:#0f522e}
+body.gs-active.rs-course #quizActivity .question-card[data-result=incorrect] .feedback{background:#fff4e2;color:#803518}
+body.gs-active.rs-course #quizActivity :is(.batch-summary,.y6-response,.batch-next){grid-column:1/-1;margin:0}
+body.gs-active .gs-side{position:relative;align-self:start;min-width:0}
+body.gs-active #quizActivity.gs-waiting{position:absolute;visibility:hidden;inset:0;width:100%;height:1px;overflow:hidden;pointer-events:none}
+body.gs-active .rs-app .gs-side .rs-question{position:relative;top:auto}
+body.gs-active .rs-app .gs-example>.rs-primary{margin-top:auto}
+body.gs-active .rs-app .gs-example h3 .rs-listen{margin-right:10px}
+body.gs-active .rs-app .gs-think{display:flex;align-items:center;gap:9px;color:var(--rs-green)}
+body.gs-active .rs-app .gs-think svg{color:#db7900}
+body.gs-active .rs-app .gs-skip{display:block;margin:12px auto;background:none;border:0}
+body.gs-active .rs-app .gs-rule{font-size:.9em;font-weight:700;margin-bottom:6px}
+body.gs-active .rs-app .gs-feedback{background:#ecf8ed;border-radius:10px;padding:12px 16px}
+body.gs-active .rs-app .gs-feedback ol{padding-left:22px;margin:5px 0}
+body.gs-active .rs-app .rs-choices button.gs-correct{background:#d9f8e4!important;border-color:#02814a!important;opacity:1}
+body.gs-active .rs-app .rs-choices button.gs-wrong{background:#fff1e8!important;border-color:#c96733!important;opacity:1}
+body.gs-active .rs-app .rs-text u{text-decoration:underline 3px #038755;text-underline-offset:5px}
+body.gs-active .rs-app .gs-legend{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:20px;font-size:15px;font-weight:800}
+body.gs-active .gs-legend span:before{content:'';display:inline-block;background:#ffea9e;height:12px;width:26px;margin-right:7px}
+body.gs-active .gs-legend span+span:before{background:#038755;height:3px;vertical-align:middle}
+body.gs-active .rs-app .rs-text mark{border-radius:4px;font-weight:900}
+body.gs-active .rs-app .gs-score{text-align:center}
+body.gs-active .rs-app .ex-library img{max-height:240px;object-fit:cover}
+@media(max-width:660px){
+ body.gs-active .rs-app .vs-pictures button{gap:10px}
+ body.gs-active .rs-app img.vs-thumb{height:63px!important;width:31%!important}
+ body.gs-active .rs-app .vs-pictures button::after{width:17px;height:17px}
+ body.gs-active.rs-course #quizActivity .question-card>button{grid-column:1/-1;width:100%}
+ body.gs-active.rs-course #quizActivity .question-card .rs-actions{grid-column:1/-1}
+ body.gs-active .rs-app .gs-example h3 .rs-listen span{display:none}
+}
+body.gs-active .rs-app .rs-story :is(.rs-text,.ex-model){font-family:var(--rs-type);font-weight:700}
+body.gs-active .rs-app .rs-story img.rs-photo{height:auto!important;aspect-ratio:2.06;object-position:center}
+body.gs-active.rs-active #lesson .rs-app .rs-grid.gs-discovery{display:block!important}
+body.gs-active #lesson .rs-app .gs-discovery>.rs-story,
+body.gs-active #lesson .rs-app .gs-discovery .e4-titlebar,
+body.gs-active #lesson .e4-head,body.gs-active #lesson main>.early-hero:has(.ke-head){display:none!important}
+body.gs-active #lesson .rs-app .gs-discovery>.gs-lesson{display:block!important;padding:0!important;border:none!important;background:none!important;box-shadow:none;min-height:0}
+body.gs-active #lesson .rs-app .gs-lesson #activity{font-family:var(--rs-type)}
+body.gs-active #lesson .rs-app .gs-lesson .e4-options{grid-template-columns:1fr}
+body.gs-active #lesson .rs-app .gs-lesson :is(.e4-actions,.e4-titlebar){flex-wrap:wrap;gap:8px}
+body.gs-active #lesson .rs-app .gs-lesson :is(.e4-actions,.e4-titlebar)>*{max-width:100%}
+body.gs-active #lesson .rs-app .rs-grid .ex-options{display:grid;grid-template-columns:1fr}
+body.gs-active #lesson .rs-app .rs-grid .ex-options button{white-space:normal}
+body.gs-active #lesson .rs-app .ex-actions>*{flex:1 1 165px}
+body.gs-active #lesson .rs-app .rs-story .ex-text{padding:16px}
+@media(max-width:660px){
+ body.gs-active #lesson .rs-app .gs-lesson .e4-actions>*{width:100%}
+ body.gs-active #lesson .rs-app .gs-lesson .e4-stimulus{overflow-wrap:anywhere}
+}
+body.gs-active .rs-top .rs-crumbs+.rs-menu-toggle{margin-left:auto}
+
+/* Grammar notebook. The early lesson players keep their own quiz controls and state. */
+body:is(.gs-active,.ss-active,.vs-active,.rc-active).rs-active .rs-app .rs-title .rs-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app:has(.gn-page){width:min(1240px,93%)}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) #lesson .rs-panel:has(>.gn-page)>:not(.gn-page){display:none!important}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-page{
+  --line:#e2e5dc;--mint:#def3e8;--gold:#ffebc3;--blue:#e0efff;
+  font:500 17px/1.5 var(--rs-type);color:#102445;min-width:0;text-align:left
+}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-nav{display:flex;gap:25px;position:relative;overflow:auto;margin-bottom:20px;border-bottom:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#a4c6b8 transparent}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-nav button{flex:none;background:transparent;border:0;border-radius:0;color:#526174;padding:3px 0 10px;border-bottom:3px solid transparent;outline-offset:-3px;font-size:16px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-nav button[aria-current]{color:var(--rs-green);border-color:currentColor}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-content{font-size:var(--read-size)}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-grid{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.15fr);gap:20px;align-items:start}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card{display:block;padding:clamp(20px,2.5vw,32px);background:white;border:1px solid #e7e3d9;border-radius:22px;box-shadow:0 4px 14px #6a451c08;text-align:left}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card h2{font-size:1.62em}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card h3{font-size:1.2em;line-height:1.32}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card.left{padding:8px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card .gn-photo{display:block;width:100%!important;height:auto!important;max-height:355px;object-fit:cover;border-radius:15px;margin:0}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .notes{padding:18px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .label{font-size:13px;letter-spacing:1.5px;font-weight:800;color:var(--rs-green);text-transform:uppercase}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .tools,body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-actions,body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .words{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 13px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .tools .label{margin-right:auto}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-actions{justify-content:space-between;margin:20px 0 10px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card .intro{margin:10px 0 15px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .note{border-top:1px solid var(--line);padding:14px 0 0;margin-top:14px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card :is(.note,.example,details) p{margin-top:6px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card :is(.tag,.sentence span){border-radius:6px;padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .sentence .piece{padding-inline:1px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .a{color:#00523c;background:var(--mint)}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .b{color:#784500;background:var(--gold)}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .c{color:#114a85;background:var(--blue)}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .sentence{font:1.42em/1.72 Georgia,serif;margin:15px 0}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card small{font-size:.92em;color:#40526b}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card ol{padding-left:24px;margin:12px 0 18px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card li{padding-left:3px;margin-bottom:9px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card li::marker{font-weight:bold;color:var(--rs-green)}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .examples{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .example{margin:14px 0}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .example .sentence{font-size:1.23em;margin:0 0 5px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card :is(.tip,#meaning){background:#f0f7f1;border-radius:13px;padding:14px 17px;margin-top:18px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .tip b{color:var(--rs-green)}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .words{margin:15px 0}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card .words button{color:var(--rs-ink);font:1.22em Georgia,serif;padding:6px 9px;border-color:#d4dfda;min-height:44px}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card .words button[aria-pressed=true]{color:var(--rs-green);background:var(--mint);border-color:var(--rs-green)}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card details{border:0;border-top:1px solid var(--line);padding:11px 0;background:none}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card summary{font-weight:bold;color:var(--rs-green);cursor:pointer}
+body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card summary span{color:var(--rs-ink);float:right;font-weight:500}
+@media(max-width:920px){
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-grid{grid-template-columns:minmax(0,1fr)}
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-page{font-size:16px}
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card .gn-photo{max-height:285px}
+}
+@media(max-width:550px){
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .notes{padding:11px 8px}
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .tools{gap:4px}
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .tools .label{font-size:11px;letter-spacing:1px}
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-card .tools button{padding:6px 8px;min-height:42px}
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card .sentence{font-size:1.3em}
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .gn-card summary span{float:none;display:block}
+ body:is(.gs-active,.ss-active,.vs-active,.rc-active) .rs-app .gn-actions button{flex:auto}
+}
+
+/* Account results stay visible as the exercise and test panels change. */
+.gs-record{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:9px 14px;margin:0 0 14px;border-radius:14px;background:#edf6f1;color:#184d40;font-size:.92rem;line-height:1.5}
+.gs-record .gs-sync{margin-left:auto;font-size:.86rem}
+.gs-record button{font:inherit;font-weight:700;background:white;border:1px solid #558879;border-radius:12px;color:#104d40;padding:9px 14px;cursor:pointer}
+
+body.rc-active .gn-card{min-width:0;overflow-wrap:anywhere}
+body.rc-active .gn-card .example small{display:block;line-height:1.55}
+body.rc-active .gn-card .example+.example{border-top:1px solid var(--line);padding-top:15px}
+body.rc-active .gn-card .rc-passage{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+body.rc-active .gn-card .rc-passage .rs-text{font:1.08em/1.68 Georgia,serif;white-space:pre-line;max-height:28em;overflow:auto;padding-right:6px}
+body.rc-active .gn-card .rc-passage .rs-row{margin-bottom:10px}
+body.rc-active .gn-card .sentence{white-space:pre-line}
+body.rc-active .rs-app .gn-card .tools .label{font-size:12px}
+body.rc-active .rs-app .gn-card .example .sentence{font-size:1.14em;line-height:1.54}
+body.rc-active .rs-app .gn-page{margin-bottom:24px}
+body.rc-active .rs-app .rc-guide{margin:20px 0}
+body.rc-active .rs-app .rc-guide>summary{cursor:pointer;color:var(--rs-green);font-weight:bold;padding:16px;border-radius:16px;background:white}

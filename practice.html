@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-AU">
+<head><script src="js/practice-service.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice by Year and Subject | Acorn &amp; Shine</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Choose Maths, English, Science or General Knowledge from Kindergarten to Year 6. Practise a single topic or mix several together.">
+<script src="js/practice-router.js?v=sets1"></script>
+<link rel="modulepreload" href="js/supabase-client.js?v=20260927">
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+
+
+<link rel="stylesheet" href="css/home-oak.css?v=oak3">
+
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#005E64">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<meta name="apple-mobile-web-app-title" content="Acorn Shine">
+
+<link rel="stylesheet" href="css/mobile-navigation.css?v=responsive3">
+<script defer src="js/mobile-navigation.js?v=responsive3"></script>
+<link rel="stylesheet" href="css/practice-oak.css?v=sync5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Practice by Year and Subject | Acorn &amp; Shine">
+<meta property="og:description" content="Choose Maths, English, Science or General Knowledge from Kindergarten to Year 6. Practise a single topic or mix several together.">
+<meta property="og:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Practice by Year and Subject | Acorn &amp; Shine">
+<meta name="twitter:description" content="Choose Maths, English, Science or General Knowledge from Kindergarten to Year 6. Practise a single topic or mix several together.">
+<meta name="twitter:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+</head>
+<body>
+<a class="as-core-skip" href="#main-content">Skip to content</a>
+<header class="site-header practice-header as-public-header">
+  <div class="shell nav-shell">
+    <a class="brand" href="index.html"><img src="assets/acorn-and-shine-logo-display.webp?v=e78ce868" alt="Acorn &amp; Shine" width="2172" height="724"></a>
+    <button type="button" id="navToggle" class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" id="navMenu">
+      <nav class="main-nav as-public-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="index.html#grades">Learn</a>
+        <a href="practice.html" class="active" aria-current="page">Practice</a>
+        <a href="index.html#pathways">Tests</a>
+        <a href="resources.html" class="resource-link">Resources</a>
+        <a href="contact.html" class="as-contact as-contact-item">Contact Us</a>
+      </nav>
+      <div class="nav-actions"><a class="signin link-signup" href="sign-in.html?next=practice.html">Sign in</a></div>
+    </div>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
+  <p id="practiceGate" role="status">Loading practice…</p>
+  <noscript>Enable JavaScript to practise or <a href="index.html#grades">choose a school year</a>.</noscript>
+  <div id="practiceHub" hidden>
+    <div class="tools">
+      <h1>Practice<svg viewBox="0 0 200 22" aria-hidden="true"><path fill="#ff7900" d="M3 14Q79 -12 199 12Q142 6 123 7Q160 8 195 16Q108 2 33 16L7 22Q0 22 3 14M148 12Q181 15 190 20L155 14"/></svg></h1>
+      <label class="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="m16 16 6 6"/></svg>
+        <input id="topicSearch" aria-label="Search topics" type="search" placeholder="Search topics" autocomplete="off">
+      </label>
+      <select id="hubYear" aria-label="School year"><option value="K">Kindergarten</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select>
+    </div>
+    <a class="advanced-entry" id="advancedEntry" href="advanced-challenge.html?bank=5M" style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin:16px auto;padding:14px 18px;max-width:1160px;border-radius:16px;background:#10483e;color:#fff;font:700 16px/1.45 system-ui;text-decoration:none;box-sizing:border-box"><strong style="color:#fff">Advanced Challenge</strong><span style="color:#ffe29b;font-size:14px">Year 5 · Year 6 · Selective &nbsp; / &nbsp; Maths and logic ↗</span></a>
+    <section id="accountPractice" hidden aria-label="My practice">
+      <div class="account-title"><strong id="practiceGreeting"></strong><a href="dashboard.html">View homework ↗</a><button type="button" id="practiceSignOut" hidden>Sign out</button></div>
+      <div class="sp-top-grid"><section id="continuePractice" class="sp-continue" aria-label="Continue practice"></section><aside class="sp-summary"><span class="sp-eyebrow">YOUR PRACTICE AT A GLANCE</span><div id="practiceStats" class="sp-stat-grid"></div><p id="practiceSaveNote" class="sp-save-note" role="status"></p><button hidden id="clearPracticeDevice" class="sp-outline" type="button">Clear saved practice on this device</button><p class="sp-save-note">This does not delete cloud records. <a href="support.html#account-deletion">Privacy and deletion requests</a>.</p></aside></div>
+    </section>
+    <div class="workspace">
+      <aside>
+        <div class="choices">
+          <div id="practiceSubjects" role="group" aria-label="Subjects">
+            <h2>Subjects</h2>
+            <button type="button" data-subject="Maths" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 9h16M8 13h.1M12 13h.1M16 13v5M8 18h.1M12 18h.1"/></svg>Maths</button>
+            <button type="button" data-subject="English" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 2 1 4V20Q8 18 12 22Q16 18 23 20V4Q16 2 12 6V22"/></svg>English</button>
+            <button type="button" data-subject="Science" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 2h6M10 2v7L3 19q-1 3 2 3h14q3 0 2-3L14 9V2M7 14h10M11 17h.1M15 19h.1"/></svg>Science</button>
+            <button type="button" data-subject="General Knowledge" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.7" ry="10"/><path d="M2 12h20M4 6.5q8 3 16 0M4 17.5q8-3 16 0"/></svg>
+              <span>General Knowledge</span>
+            </button>
+          </div>
+          <nav data-australian-pathways aria-label="Test preparation" class="tests">
+            <h2>Test preparation</h2>
+            <a href="naplan.html">NAPLAN</a>
+            <a href="oc.html">Opportunity Class</a>
+            <a href="selective.html">Selective</a>
+          </nav>
+        </div>
+        <section id="publicPractice">
+          <img src="assets/practice-oak/pencils.webp" width="248" height="237" alt="">
+          <div><h2>Save your progress</h2><p>Guest answers are not saved.</p>
+          <a class="sp-primary" href="sign-in.html?next=practice.html">Sign in →</a></div>
+        </section>
+      </aside>
+      <section class="topics" aria-labelledby="subjectTitle">
+        <h2 id="subjectTitle"></h2>
+        <p>Choose a topic or mix several together.</p>
+        <p id="topicStatus" role="status"></p>
+        <div id="practiceTopicGrid"></div>
+        <button id="showAllPracticeTopics" type="button" aria-controls="practiceTopicGrid" hidden>Show all topics ↓</button>
+      </section>
+      <section class="mix">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h3c5 0 9 14 14 14h3m-3-3 3 3-3 3M2 19h3c5 0 9-14 14-14h3m-3-3 3 3-3 3"/></svg>
+        <div><h2>Mixed practice</h2><p id="mixCount" role="status">Choose 2–10 topics.</p></div>
+        <button id="startMixedPractice" class="sp-primary" type="button" disabled>Start mixed practice →</button>
+      </section>
+    </div>
+    <section id="practiceHistory" hidden><h2>Recent practice</h2><div id="recentPractice"></div></section>
+    <details class="more">
+      <summary>More ways to learn</summary>
+      <div><a id="hubMathsLessons" href="maths-practice.html">Maths lessons ↗</a><a id="hubVocabulary" href="vocabulary.html">Vocabulary ↗</a><a id="hubKnowledge" href="country-capitals.html">General knowledge ↗</a><a href="about.html">About ↗</a></div>
+      <nav aria-label="Practice by school year"><a class="sp-outline" href="learn.html?year=K">Kindergarten</a><a class="sp-outline" href="learn.html?year=1">Year 1</a><a class="sp-outline" href="learn.html?year=2">Year 2</a><a class="sp-outline" href="learn.html?year=3">Year 3</a><a class="sp-outline" href="learn.html?year=4">Year 4</a><a class="sp-outline" href="learn.html?year=5">Year 5</a><a class="sp-outline" href="learn.html?year=6">Year 6</a></nav>
+    </details>
+  </div>
+</main>
+<footer class="as-public-footer">
+  <div class="shell">
+    <a class="footer-brand" href="index.html">Acorn &amp; Shine</a>
+    <a href="support.html">Help centre</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+  </div>
+</footer>
+<script src="js/supabase-config.js?v=sync1"></script>
+<script src="js/site-shell.js?v=menus2"></script>
+<script type="module" src="js/student-practice-hub.js?v=sync5"></script>
+<script defer src="js/fraction-display.js?v=20261118"></script>
+<script>
+ (() => {
+   const link=document.getElementById('advancedEntry');
+   const year=document.getElementById('hubYear');
+   const update=()=>{link.href='advanced-challenge.html?bank='+(year.value==='6'?'6M':'5M')};
+   year.addEventListener('change',update);
+   link.addEventListener('click',update);
+   new MutationObserver(update).observe(document.getElementById('practiceHub'),{attributes:true,attributeFilter:['hidden']});
+   update();
+ })();
+</script></body>
+</html>

@@ -1,0 +1,180 @@
+/* The three exam hubs share the oak homepage's typography, header and footer. */
+.exam-home { --exam: #0657a8; --light: #0576d2; --wash: #d6efff }
+.exam-home.oc { --exam: #510478; --light: #811aa5; --wash: #f0e0fd }
+.exam-home.selective { --exam: #211a68; --light: #432597; --wash: #cddaff }
+.as-core-skip:not(:focus) { position: fixed; top: -10rem }
+@media (min-width:861px) {
+  .exam-header .nav-shell { min-height: min(7.2vw,100px); gap: min(3.4vw,48px); font-size: min(1.91vw,23px) }
+  .exam-header .main-nav { gap: 1vw; justify-content: space-between }
+  .exam-header .nav-menu { gap: min(3vw,48px) }
+  .exam-header .signin { min-height: 2em; padding: .32em 1em }
+}
+.exam-page { container-type: inline-size; max-width: 1400px; margin: auto }
+.hero {
+  position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at 36% 0,#acd5f7,transparent 18%),
+    radial-gradient(ellipse at 35% 48%,#dce4e9,transparent 20%),
+    linear-gradient(#fff9f2,#fffaf4 70%,#ffe9dc 86%,#efc293);
+}
+.panorama { width: 100% }
+.hero-copy { position: absolute; left: 3.2cqw; top: 3.3cqw; display: flex; flex-direction: column; align-items: flex-start }
+.eyebrow { display: flex; gap: .95cqw; align-items: center; text-transform: uppercase; color: #007370; letter-spacing: .076em; font-weight: 900; font-size: 2.18cqw }
+.eyebrow img { width: 4.9cqw; mix-blend-mode: multiply; filter: brightness(1.08) }
+.hero h1 { margin: .45cqw 0 2.5cqw; color: var(--exam); font-size: 8cqw; line-height: 1.01; font-weight: 600 }
+.hero h1 span { color: inherit; font-size: 1.24em }
+.hero h1::after { left: 2%; width: 94%; bottom: -.23em; height: .26em }
+@supports (background-clip:text) {
+  .hero h1 { background: linear-gradient(145deg,var(--light),var(--exam) 78%); background-clip: text; color: transparent }
+}
+.oc .hero h1 { font-size: 5.92cqw; line-height: .98 }
+.oc .hero h1::after { width: 65%; height: .33em; bottom: -.28em }
+.selective .hero h1 { font-size: 8.05cqw; margin-block: 1.35cqw 4.3cqw }
+.hero-copy p { font: 600 4.12cqw/.97 var(--display); letter-spacing: -.028em }
+.oc .hero-copy p { font-size: 3.59cqw; line-height: 1.06 }
+.selective .hero-copy p { font-size: 3.77cqw }
+.selective .hero-copy .entry { font: 700 2.71cqw/1.12 Nunito,sans-serif; margin-top: .7cqw }
+.year-switch {
+  margin-top: 2.1cqw; display: flex; color: #005660; background: white; border: 2px solid var(--exam);
+  font-size: 2.3cqw; font-weight: 900; border-radius: .6em; overflow: hidden;
+}
+.year-switch a { display: grid; place-items: center; width: 11.9cqw; min-height: max(42px,4.55cqw) }
+.year-switch a[aria-current] { color: white; background: var(--exam) }
+.year-switch a:hover { text-decoration: underline }
+.year-switch a:focus-visible { outline-offset: -5px !important }
+.year-switch a[aria-current]:focus-visible { outline-color: white !important }
+.exam-page .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .38em;
+  min-height: 44px; color: white; background: linear-gradient(104deg,#006e6c,#007f79);
+  font-size: 2.08cqw; font-weight: 900; letter-spacing: -.028em; padding: .39em .88em; border-radius: .56em;
+}
+.exam-page .primary { margin-top: 1.8cqw; font-size: 2.45cqw; padding: .36em 1em }
+.oc .primary, .selective .primary { margin-top: 2.45cqw }
+@media(min-width:701px) and (max-width:850px) {
+  .naplan .hero-copy { top: 2cqw }
+  .naplan .primary, .year-switch { margin-top: 1.25cqw }
+}
+.exam-page .button:hover { background: #00545c }
+.button .arrow { color: white }
+.skills { padding: 0 1.72cqw 1.35cqw }
+.skills > h2 { text-align: center; font-size: 5.3cqw; padding: 1.2cqw 2cqw 2.4cqw }
+.skills > h2 .underline::after { height: .26em; bottom: -.15em }
+.skill-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.42cqw 1.2cqw }
+.oc .skill-grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.skill-card, .extra a, .oc-links a {
+  display: grid; align-items: center; border-radius: 1.48cqw; overflow: hidden;
+  border: 1px solid #d3dfe6; background: white; box-shadow: 0 .27cqw .48cqw #13284520;
+}
+.skill-card { grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto 1fr }
+.skill-card img { grid-column: 1/-1; width: 100%; object-fit: cover }
+.skill-card div { padding: .35cqw 0 1cqw 1.8cqw }
+.skill-card h3 { font: 600 3.04cqw/1 var(--display); margin: 0 0 .22cqw; letter-spacing: -.025em }
+.skill-card p, .test-banner p { font-size: 2.08cqw; letter-spacing: -.025em; line-height: 1.18 }
+.skill-card .arrow { font-size: 3.1cqw; margin: 0 1.22cqw 0 .25cqw }
+.oc .skill-card div { padding: .6cqw 0 1.15cqw 1.32cqw }
+.oc .skill-card h3 { font-size: 2.94cqw }
+.extra, .oc-links {
+  margin-top: 2.15cqw; display: flex; align-items: center; gap: 1.55cqw;
+  padding: 1.23cqw 1.6cqw 1.23cqw 2.5cqw; border-radius: 1.2cqw;
+  background: linear-gradient(115deg,#d9f5f5,#c9efef);
+}
+.extra h2 { font-size: 3.37cqw; line-height: .93; flex: 0 0 17.5cqw; border-right: 1px solid #158686; margin-right: 1.3cqw }
+.naplan .extra { padding-inline: 3cqw; gap: 3cqw }
+.naplan .extra h2 { flex-basis: 33cqw; padding-block: .22em; font-size: 3.65cqw }
+.extra a, .oc-links a {
+  flex: 1 1 auto; grid-template-columns: auto 1fr auto; gap: .52em; min-height: 44px;
+  padding: .46em .7em; font-size: 2.12cqw; font-weight: 900; letter-spacing: -.034em; border-radius: .62em;
+}
+.extra svg, .oc-links svg { width: 1.74em; height: 1.74em; color: var(--teal) }
+.extra a:nth-of-type(2) svg { color: #7d23df }
+.extra a:nth-of-type(3) svg, .selective .extra a:first-of-type svg { color: #f57608 }
+.selective .extra a:nth-of-type(3) svg { color: #358309 }
+.oc-links { background: none; padding: 0; margin-top: 1.45cqw }
+.oc-links a { flex: 1; padding-inline: 2em; text-align: center }
+.exam-page :is(.skill-card,.extra a,.oc-links a):is(:hover,:focus-visible) {
+  border-color: var(--teal); box-shadow: 0 4px 11px #005b673d;
+}
+.test-banner {
+  margin-top: 1.65cqw; display: grid; grid-template-columns: 31.5% 1fr auto;
+  align-items: center; gap: 1.8cqw; background: var(--wash); border-radius: 1.4cqw; overflow: hidden;
+}
+.timer { width: 100%; mask-image: linear-gradient(to right,black 88%,transparent) }
+.test-banner h2 { font-size: 3.65cqw; margin-bottom: .45cqw }
+.test-banner .button { margin-right: 2cqw; justify-self: start }
+.naplan .test-banner div { padding-left: 2cqw; border-left: 1px solid #158686 }
+.naplan .test-banner p { font-size: 1.95cqw }
+.oc .test-banner, .selective .test-banner { grid-template-columns: 49% 51%; gap: .6cqw 0 }
+.oc .test-banner .timer { grid-area: 1 / 2 / 3 / 3; mask-image: linear-gradient(to left,black 85%,transparent) }
+.oc .test-banner > :not(img) { margin-left: 2.35cqw }
+.oc .test-banner h2 { font-size: 4.65cqw }
+.oc .test-banner p { font-size: 2.13cqw }
+.oc .test-banner div, .selective .test-banner div { align-self: end }
+.oc .test-banner .button, .selective .test-banner .button { align-self: start }
+.selective .test-banner { grid-template-columns: 40% 60%; margin-top: 1cqw }
+.selective .timer { grid-row: 1 / 3 }
+.selective .test-banner h2 { font-size: 4cqw; margin: 0 }
+.selective .test-banner .button { padding-block: .24em }
+.exam-more:not([open]) .exam-panel { display: none }
+.exam-more summary { cursor: pointer; padding-block: 12px }
+.exam-more { position: relative }
+.exam-panel {
+  position: absolute; z-index: 4; bottom: 100%; left: 50%; transform: translateX(-50%);
+  width: min(86vw,420px); max-height: 65vh; overflow: auto; padding: 1.15rem;
+  color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 14px;
+  font: 700 1rem/1.36 Nunito,sans-serif; box-shadow: 0 4px 28px #09284431;
+}
+.exam-panel nav { display: flex; gap: 0 16px; flex-wrap: wrap; border-top: 1px solid var(--line) }
+.exam-panel a { display: inline-flex; color: #006962; text-decoration: underline }
+@media(max-width:860px) {
+  .exam-more { position: static }
+  footer { position: relative }
+  .exam-panel { bottom: 98% }
+}
+@media(max-width:700px) {
+  .hero { display: flex; flex-direction: column-reverse; background: #fff9f0 }
+  .hero-copy { position: static; align-items: center; padding: 15px 12px 0; text-align: center }
+  .eyebrow { font-size: 15px; gap: 7px }
+  .eyebrow img { width: 30px }
+  .hero h1, .selective .hero h1 { font-size: min(15.5cqw,80px); margin: 5px 0 28px }
+  .oc .hero h1 { font-size: min(10.8cqw,53px); margin-bottom: 25px }
+  .oc .hero h1::after { left: 17% }
+  .hero-copy p, .oc .hero-copy p, .selective .hero-copy p { font-size: clamp(22px,6.05cqw,31px); line-height: 1.08; text-wrap: balance }
+  .hero-copy p br { display: none }
+  .selective .hero-copy .entry { font-size: clamp(18px,4.8cqw,23px) }
+  .year-switch { font-size: 18px; margin-top: 12px }
+  .year-switch a { width: 108px }
+  .exam-page .button { font-size: 18px; margin: 0; padding-inline: 1.1em }
+  .exam-page .primary { margin-top: 12px }
+  .panorama { width: 145%; max-width: none; margin-left: -45%; mask-image: linear-gradient(transparent,black 12%) }
+  .skills { padding: 0 3.7cqw 18px }
+  .skills > h2 { font-size: min(9.5cqw,45px); padding-block: 16px 21px }
+  .skill-grid, .oc .skill-grid { grid-template-columns: 100%; gap: 15px }
+  .skill-card, .extra a, .oc-links a { border-radius: 14px; box-shadow: 0 2px 6px #13284523 }
+  .skill-card div, .oc .skill-card div { padding: 10px 0 12px 14px }
+  .skill-card h3, .oc .skill-card h3 { font-size: clamp(21px,5.9cqw,28px) }
+  .skill-card p, .test-banner p, .naplan .test-banner p, .oc .test-banner p { font-size: clamp(16px,4.1cqw,20px); margin-top: 4px }
+  .skill-card .arrow { font-size: 26px; margin: 0 10px 0 3px }
+  .oc .skill-card { grid-template-columns: 32% 1fr auto; grid-template-rows: 1fr }
+  .oc .skill-card img { grid-column: 1; height: 100%; min-height: 110px; object-fit: cover }
+  .oc .skill-card div { padding-inline-start: 9px }
+  .oc .skill-card h3 { font-size: clamp(18px,5.1cqw,26px); overflow-wrap: anywhere }
+  .oc .skill-card p { font-size: clamp(15px,3.8cqw,19px) }
+  .extra, .naplan .extra, .oc-links { flex-direction: column; gap: 10px; margin-top: 18px; padding: 14px; border-radius: 14px; align-items: stretch }
+  .oc-links { padding: 0 }
+  .extra h2, .naplan .extra h2 { font-size: 26px; border: none; text-align: center; flex: auto; margin: 0; padding: 3px }
+  .extra a, .oc-links a { font-size: 17px; padding: 8px 12px; gap: 10px; text-align: left }
+  .test-banner, .oc .test-banner, .selective .test-banner {
+    display: flex; flex-direction: column; text-align: center; margin-top: 16px;
+    gap: 10px; border-radius: 14px; padding: 0 12px 18px;
+  }
+  .test-banner .timer, .oc .test-banner .timer { width: calc(100% + 24px); max-width: none; height: auto; object-fit: cover; object-position: center 24%; mask-image: linear-gradient(black 82%,transparent) }
+  .oc .test-banner > :not(img) { margin: 0 }
+  .naplan .test-banner div { padding-left: 0; border: none }
+  .oc .test-banner .button, .selective .test-banner .button { align-self: center }
+  .test-banner h2, .selective .test-banner h2, .oc .test-banner h2 { font-size: clamp(26px,6.7cqw,34px) }
+  footer .shell { flex-wrap: wrap; justify-content: center; gap: 0 1em }
+  .footer-brand { flex-basis: 100%; justify-content: center }
+}
+@media(max-width:380px) {
+  footer .shell { display: grid; grid-template-columns: auto auto; justify-items: center; column-gap: 1.5rem }
+  .footer-brand { grid-column: 1 / -1; margin-inline: auto }
+}

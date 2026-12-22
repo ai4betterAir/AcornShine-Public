@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head><script src="js/practice-service.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Use a private invitation from your teacher, parent or guardian to create your student profile.">
+<link rel="manifest" href="site.webmanifest">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<title>Use a student invitation | Acorn &amp; Shine</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=365d82eb">
+<link rel="stylesheet" href="css/portal.css?v=1">
+<link rel="stylesheet" href="css/student-invitation.css?v=1">
+<script src="js/invitation-code.js"></script>
+<link rel="stylesheet" href="css/mobile-navigation.css?v=20261212">
+<script defer src="js/mobile-navigation.js?v=20261212"></script>
+</head>
+<body class="portal-public signup-page">
+<header class="portal-header">
+  <a class="portal-brand" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=89f3b1d5" alt="Acorn &amp; Shine"></a>
+  <nav aria-label="Main navigation"><a href="index.html">Home</a><a href="sign-in.html">Sign in</a></nav>
+</header>
+<main class="portal-auth invitation-page">
+  <section class="auth-intro">
+    <h1>Let’s get you started.</h1>
+    <p>Use the private invitation your parent, guardian or teacher gave you. Ask them for your student username.</p>
+    <img class="auth-art" alt="" src="assets/portal/signup-desk.webp">
+  </section>
+  <section class="portal-auth-card">
+    <h2 id="stepTitle">Use your invitation</h2>
+    <form id="invitationForm" class="portal-form" method="post" autocomplete="off">
+      <label id="codeLabel">Invitation code<input id="invitationCode" type="text" required maxlength="64" spellcheck="false" autocapitalize="none" autocomplete="off"></label>
+      <label>Student username<input id="invitationUser" required maxlength="24" autocapitalize="none" spellcheck="false" autocomplete="off" pattern="[A-Za-z][A-Za-z0-9_]{3,23}"></label>
+      <button type="submit" class="primary" disabled>Check invitation</button>
+    </form>
+    <form id="choosePassword" class="portal-form" hidden method="post">
+      <p class="as-invite-note" id="invitationSummary"></p>
+      <label>New password<input id="newStudentPassword" type="password" autocomplete="new-password" required minlength="15"><small>Choose a phrase of at least 15 characters. Keep it private.</small></label>
+      <label>Confirm new password<input id="repeatStudentPassword" type="password" autocomplete="new-password" required minlength="15"></label>
+      <label class="check"><input type="checkbox" required id="recogniseIssuer">I recognise this adult and want to connect my new account to their dashboard.</label>
+      <button type="submit" class="primary" disabled>Create my student account</button>
+    </form>
+    <p id="formMessage" role="status" aria-live="polite">Loading your invitation…</p>
+    <p id="inviteSignIn" hidden><a class="primary" href="sign-in.html">Sign in with my username</a></p>
+    <p class="auth-switch"><a href="sign-up.html">Register with a parent, guardian or teacher email</a> · <a href="index.html#grades">Learn as a guest</a></p>
+  </section>
+</main>
+<footer class="portal-footer"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></footer>
+<script src="js/supabase-config.js"></script>
+<script type="module" src="js/student-invitation.js?v=1"></script>
+</body></html>

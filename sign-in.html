@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><script src="js/practice-service.js?v=1"></script>
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Sign in to your Acorn & Shine account."><meta name="robots" content="noindex">
+<title>Sign In | Acorn &amp; Shine</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/portal.css?v=1">
+<link rel="manifest" href="site.webmanifest">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<meta name="apple-mobile-web-app-title" content="Acorn Shine">
+<meta name="theme-color" content="#005E64">
+<link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><script defer src="js/mobile-navigation.js?v=20261212"></script></head><body class="portal-public signin-page"><header class="portal-header"><a class="portal-brand" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=89f3b1d5" alt="Acorn &amp; Shine"></a><nav aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a class="outline" href="sign-up.html">Sign up</a></nav></header>
+<main class="portal-auth">
+<section class="auth-intro"><h1>Welcome back.</h1><p>Your next learning step starts here.</p><img class="auth-art" src="assets/portal/signin-desk.webp" alt="An open book, a seedling and learning materials"></section>
+<section class="portal-auth-card"><h2 id="signInTitle">Sign in to Acorn &amp; Shine</h2><div id="setupNotice" class="notice" hidden></div>
+<form id="signInForm" class="portal-form" method="post" data-auth-form>
+<label>Email or student username<input id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Email or student username" required></label>
+<label>Password<span class="password-field"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" data-toggle-password="password" aria-label="Show password">Show</button></span></label>
+<div class="form-meta"><label class="check"><input type="checkbox" id="rememberMe">Remember sign-in name</label><a href="forgot-password.html">Forgot password?</a></div>
+<button class="primary" type="submit" disabled>Sign In</button><p id="formMessage" role="status" aria-live="polite">Connecting to the account service. If this message remains, reload the page or visit Support.</p>
+</form><p class="auth-switch"><a href="student-invitation.html">Have a student invitation code?</a></p><details class="helper" style="margin-top:20px"><summary style="cursor:pointer;font-weight:800">Parent, guardian or teacher invitation expired?</summary><p>Enter your adult account email above, then request a new link. Open your dashboard to review a student request. If you have no account, <a href="sign-up.html">register as a parent, guardian or teacher</a>.</p><button type="button" class="primary" id="parentMagic" disabled>Email me a sign-in link</button></details><p class="helper">Students who use a username can ask their parent, guardian or teacher to contact <a href="support.html">Support</a> for password help.</p><p class="auth-switch">New here? <a href="sign-up.html">Create an account</a></p><a class="developer-link" href="Master.html">Master Admin access</a><p id="developerNote" class="helper" hidden>Use the dedicated Master Admin sign-in page.</p>
+</section></main><footer class="portal-footer"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></footer><script src="js/portal-forms.js"></script><script src="js/supabase-config.js"></script><script src="js/auth-form-guard.js?v=20261212-e10"></script><script type="module" src="js/auth.js?v=account-sync1"></script><script defer src="js/fraction-display.js?v=20261118"></script>
+</body></html>

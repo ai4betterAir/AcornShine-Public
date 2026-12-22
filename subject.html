@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head><script src="js/practice-service.js?v=1"></script><style>
+html.preparing-section body{visibility:hidden!important}
+html.preparing-section::before{content:"Loading…";position:fixed;top:1.25rem;left:clamp(1rem,4vw,4rem);color:#355545;font:600 1rem system-ui}
+</style><script>
+document.documentElement.classList.add('preparing-section');
+window.addEventListener('load',()=>document.documentElement.classList.remove('preparing-section'),{once:true});
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Choose from Maths, English, Reading, Vocabulary, Science and General Knowledge topics for Kindergarten to Year 6.">
+<title>Primary Subjects by School Year | Acorn &amp; Shine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Manrope:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb"><link rel="stylesheet" href="css/subject.css?v=20260925-premium1">
+<link rel="stylesheet" href="css/site-viewport.css?v=1">
+<link rel="stylesheet" href="css/brand-consistency.css?v=1">
+<link rel="manifest" href="site.webmanifest">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<meta name="apple-mobile-web-app-title" content="Acorn Shine">
+<meta name="theme-color" content="#005E64">
+<link rel="stylesheet" href="css/mobile-navigation.css?v=20261212"><script defer src="js/mobile-navigation.js?v=20261212"></script><script defer src="js/k-art.js"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('subject') === 'science' && q.get('classic') !== '1') {
+    const layout = document.createElement('link');
+    layout.rel = 'stylesheet';
+    layout.href = 'css/science-home.css?v=field1';
+    document.head.append(layout);
+    const script = document.createElement('script');
+    script.src = 'js/science-home.js?v=core3';
+    document.head.append(script);
+  }
+})();
+</script>
+<script>
+{
+  const q=new URLSearchParams(location.search);
+  if(q.get('subject')==='spelling')location.replace('spelling.html?'+q);
+  if(q.get('subject')==='grammar')location.replace('grammar.html?'+q);
+}
+</script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Primary Subjects by School Year | Acorn &amp; Shine">
+<meta property="og:description" content="Choose from Maths, English, Reading, Vocabulary, Science and General Knowledge topics for Kindergarten to Year 6.">
+<meta property="og:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Primary Subjects by School Year | Acorn &amp; Shine">
+<meta name="twitter:description" content="Choose from Maths, English, Reading, Vocabulary, Science and General Knowledge topics for Kindergarten to Year 6.">
+<meta name="twitter:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<script defer src="js/learning-metadata.js?v=1"></script>
+<link rel="stylesheet" href="css/response-lab.css?v=4">
+<script src="js/response-lab.js?v=4"></script>
+<script src="js/maths-response.js?v=formats4"></script>
+<script src="js/method-workshop.js?v=practice-54bffe8fbf"></script>
+</head>
+<body>
+<header class="site-header as-public-header"><div class="header-inner"><a class="brand" href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=89f3b1d5" alt="Acorn &amp; Shine"></a><nav class="as-public-nav"><a href="index.html">Home</a><a href="index.html#grades" class="active" aria-current="page">Learn</a><a href="practice.html">Practice</a><a href="index.html#pathways">Tests</a><a href="about.html">About</a><a href="teachers.html">For Teachers</a><a href="parents.html">For Parents</a></nav><div class="auth"><a class="sign-in" href="sign-in.html">Sign in</a><a class="sign-up" href="sign-up.html">Sign up</a></div></div></header>
+
+<main>
+<section class="hero">
+  <div class="hero-glow hero-glow-a"></div><div class="hero-glow hero-glow-b"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="breadcrumb"><a href="index.html">Home</a><span>•</span><a id="year-link" href="index.html#grades">Learn</a><span>•</span><b id="crumb-label">Year 1 Maths</b></div>
+      <span class="eyebrow" id="eyebrow">YEAR 1 · MATHS</span>
+      <h1><span id="hero-year">Year 1</span><br><em id="hero-subject">Maths</em></h1>
+      <h2 id="hero-tagline">Build strong foundations.</h2>
+      <p id="hero-copy">Choose a topic and work through clear, focused learning activities.</p>
+      <div class="hero-actions"><a class="btn primary" href="#topics">Choose a topic</a><a class="btn secondary" id="back-year" href="learn.html?year=1">Back to Year 1</a></div>
+      <div class="hero-mini-stats"><div><b id="topic-total">0</b><span>topics</span></div><div><b>1</b><span>step at a time</span></div><div><b>∞</b><span>practice</span></div></div>
+    </div>
+    <div class="hero-visual">
+      <div class="subject-dashboard" id="subjectDashboard">
+        <div class="subject-dashboard-head">
+          <div class="dashboard-icon"><svg id="hero-icon" aria-hidden="true"><use href="assets/skillup-icons.svg#maths"/></svg></div>
+          <div><span id="dashboard-kicker">YOUR LEARNING FLOW</span><h3 id="dashboard-title">Start with one topic.</h3></div>
+          <div class="dashboard-live"><i></i>SAMPLE</div>
+        </div>
+        <p class="subject-dashboard-note">Suggested topics are examples and do not show live learner progress.</p>
+        <div class="dashboard-topics">
+          <a class="dashboard-topic is-active" id="preview-1" href="#"><span>01</span><div><small>START HERE</small><b>Topic one</b></div><em>→</em></a>
+          <a class="dashboard-topic" id="preview-2" href="#"><span>02</span><div><small>NEXT</small><b>Topic two</b></div><em>→</em></a>
+          <a class="dashboard-topic" id="preview-3" href="#"><span>03</span><div><small>THEN</small><b>Topic three</b></div><em>→</em></a>
+        </div>
+        <div class="dashboard-progress"><div><span>Learning momentum</span><b>Keep going</b></div><div class="dashboard-progress-track"><i></i></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap path-strip"><div><span>1</span><b>Learn</b></div><div><span>2</span><b>Practice</b></div><div><span>3</span><b>Test</b></div><div><span>4</span><b>Improve</b></div></div>
+
+<section class="wrap section" id="topics"><div class="section-head"><div><span class="eyebrow">TOPIC LIBRARY</span><h2 id="topics-title">Choose a Maths topic</h2></div><p id="topics-copy">Start with one topic and build confidence step by step.</p></div><div class="topic-grid" id="topic-grid"></div></section>
+
+<section class="wrap section"><div class="section-head"><div><span class="eyebrow">KEEP MOVING</span><h2>Make progress one topic at a time</h2></div></div><div class="progress-panel"><div class="next-card"><h3>Recommended approach</h3><p>Choose one topic, complete a short practice session, then return to try the next skill. Regular small sessions are easier to manage than one long session.</p><a class="btn primary" href="#topics">Choose a topic</a></div><div class="tip-card"><h3>For parents and teachers</h3><p>Use the topic list to quickly see what the learner is working on. Keep practice focused and revisit areas that still need confidence.</p></div></div></section>
+
+<section class="wrap return-cta"><div><h2 id="return-title">Continue your Year 1 learning journey</h2><p>Explore another subject when you are ready.</p></div><a class="btn" id="return-link" href="learn.html?year=1">View all subjects</a></section>
+</main>
+
+<footer class="as-public-footer"><div class="wrap footer-grid"><img src="assets/acorn-and-shine-logo-transparent.png?v=89f3b1d5" alt="Acorn &amp; Shine"><nav><a href="index.html">Home</a><a href="index.html#grades">Learn</a><a href="selective.html">Selective</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav></div></footer>
+<script src="js/maths-path.js?v=phase2"></script>
+<script src="js/space-topics.js?v=1"></script>
+<script src="js/science-path.js?v=practice-54bffe8fbf"></script>
+<script src="js/science-hazards.js?v=practice-54bffe8fbf"></script>
+<script src="js/science-discovery.js?v=practice-54bffe8fbf"></script>
+<script src="js/science-illustrations.js?v=1"></script>
+<script src="js/knowledge-path.js?v=audit1"></script>
+<script src="js/science-year4.js?v=core3"></script>
+<script src="js/knowledge-home.js?v=atlas1"></script>
+<script src="js/english-gallery.js?v=sp1"></script>
+<script src="js/maths-gallery.js?v=patterns1"></script>
+<script src="js/maths-homepages.js?v=formats4"></script>
+<script src="js/k-path.js?v=songs1"></script>
+<script src="js/english4-topics.js?v=1"></script>
+<script src="js/english2-topics.js?v=1"></script>
+<script src="js/subject-hub.js?v=yearnav2"></script>
+<script>
+if (document.body.dataset.mathsYear==='6' && ['english','reading','maths'].includes(document.body.dataset.subject)) {
+  const planStyle=document.createElement('link');
+  planStyle.rel='stylesheet';
+  planStyle.href='css/year6-plan.css?v=1';
+  document.head.append(planStyle);
+  window.topicLayoutReady=import('./js/year6-plan.js?v=6');
+}
+</script>
+<script src="js/supabase-config.js"></script><script src="js/site-shell.js?v=menus2"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const english = q.get('subject') === 'english';
+  const firstReading = q.get('subject') === 'reading' && q.get('lesson') === '0' && document.getElementById('lesson');
+  if (q.get('year') !== 'K' || !(english || firstReading)) return;
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = 'css/k-english.css?v=6';
+  document.head.append(style);
+  const course = document.createElement('script');
+  course.src = 'js/k-english.js?v=practice-54bffe8fbf';
+  window.topicLayoutReady = new Promise(resolve => {
+    course.onload = course.onerror = resolve;
+    document.body.append(course);
+  });
+})();
+</script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const hub = !document.getElementById('lesson');
+  const year = hub ? document.body.dataset.mathsYear : q.get('year');
+  const subject = hub ? document.body.dataset.subject : q.get('subject');
+  if (year !== '1' || !['english', 'reading'].includes(subject) || (hub && subject === 'reading')) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'css/year1-pictures.css?v=6';
+  document.head.append(css);
+  const load = src => new Promise(resolve => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = script.onerror = resolve;
+    document.body.append(script);
+  });
+  window.topicLayoutReady = Promise.all([
+    window.topicLayoutReady,
+    load('js/year1-questions.js?v=practice-54bffe8fbf'),
+    load('js/year1-voice.js?v=2')
+  ]).then(async()=>{
+ const index=hub?0:Number(q.get('lesson')),row=window.YearOneQuestions[subject+index];
+ if(row)row.questions=await acornDraw({kind:'picture',year:'1',subject,unit:index});
+ return load('js/year1-pictures.js?v=formats4')
+ });
+})();
+</script>
+<link rel="stylesheet" href="css/first-steps.css?v=1">
+<script defer src="js/fraction-display.js?v=20261118"></script>
+<script>
+(function(){
+  const root=document.documentElement;
+  const styles=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).filter(link=>!link.sheet && link.href.startsWith(location.origin+'/'));
+  const waiting=styles.map(link=>new Promise(resolve=>{
+    link.addEventListener('load',resolve,{once:true});
+    link.addEventListener('error',resolve,{once:true});
+  }));
+  if (document.body.dataset.subject === 'english' && window.EnglishGallery) {
+    window.topicLayoutReady = Promise.resolve(window.topicLayoutReady).then(window.EnglishGallery.render);
+  }
+  if (document.body.dataset.subject === 'maths' && window.MathsGallery) {
+    window.topicLayoutReady = Promise.resolve(window.topicLayoutReady).then(window.MathsGallery.render);
+  }
+  if(window.topicLayoutReady)waiting.push(window.topicLayoutReady);
+  Promise.all(waiting).then(()=>root.classList.remove('preparing-section'));
+})();
+</script><script type="module">if(["reading","vocabulary"].includes(new URLSearchParams(location.search).get("subject")))import("./js/reading-studio.js?v=formats4")</script>
+<script src="js/study-sets.js?v=practice-54bffe8fbf"></script>
+</body></html>

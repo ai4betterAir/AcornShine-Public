@@ -1,0 +1,127 @@
+/* Header buttons inherit their section's type. Keep course controls separate. */
+body .as-site-trigger {
+  display:inline-flex; align-items:center; justify-content:center; gap:.53em;
+  min-width:0; width:auto; min-height:44px; padding:0 .25em; margin:0; flex:none;
+  font:inherit; font-weight:800; color:inherit; letter-spacing:inherit; cursor:pointer;
+  text-decoration:none; text-transform:none; white-space:nowrap;
+  border:none; border-radius:9px; background:transparent; box-shadow:none;
+}
+body .as-site-trigger[data-education-hidden] { display:none !important }
+body .as-site-trigger i {
+  display:block; flex:none; width:.47em; height:.47em; margin:-.2em 0 0;
+  border:solid currentColor; border-width:0 .12em .12em 0; transform:rotate(45deg);
+}
+body .as-site-trigger[aria-expanded=true] i { transform:rotate(225deg); margin-top:.2em }
+body .as-site-trigger:is(:hover,[aria-expanded=true],[aria-current]) { color:#00565b; background:#eaf8f5 }
+body .as-site-trigger:is(.as-compact-learn,.as-rail-learn) {
+  background:#effaf6; color:#00565b; font:800 15px/1.25 Nunito,system-ui,sans-serif;
+  padding:6px 12px; border-radius:12px; box-sizing:border-box;
+}
+body #sidebar .as-rail-learn { width:100%; margin:4px 0; justify-content:space-between }
+body .as-site-trigger:focus-visible,
+body .as-site-flyout :is(a,button):focus-visible,
+body .as-subject-picker :is(a,button):focus-visible { outline:3px solid #087f82; outline-offset:1px }
+@media (max-width:860px) {
+  body > header .as-mobile-panel .as-site-trigger,
+  body > header .rs-menu .as-site-trigger {
+    width:100%; box-sizing:border-box; padding:10px 12px; justify-content:space-between; font-size:1rem;
+  }
+}
+
+/* Top layer avoids clipping by sticky toolbars and scrollable menus. */
+:is(#learn-panel,#tests-panel).as-site-flyout, #subject-year.as-subject-picker {
+  --ink:#031b36; --teal:#007a73; --line:#d3e3e7;
+  position:fixed; inset:auto; margin:0; z-index:10000;
+  width:min(31rem,calc(100vw - 16px)); max-width:none; height:auto;
+  padding:18px; border-radius:18px; background:#fff; color:var(--ink);
+  font:800 16px/1.25 Nunito,"Trebuchet MS",Arial,sans-serif;
+  text-align:left; letter-spacing:-.015em; white-space:normal;
+  box-sizing:border-box; border:1px solid var(--line); box-shadow:0 12px 34px #123b5326;
+  overflow:auto; overscroll-behavior:contain;
+}
+#learn-panel.as-site-flyout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:16px }
+#tests-panel.as-site-flyout { display:grid; gap:4px; width:min(16rem,calc(100vw - 16px)); padding:10px }
+:is(#learn-panel,#tests-panel).as-site-flyout :is(a,button), #subject-year.as-subject-picker a {
+  display:flex !important; align-items:center; justify-content:flex-start;
+  position:static; box-sizing:border-box; width:100%; max-width:none; height:auto;
+  min-height:44px; min-width:0; padding:6px 10px; margin:0; gap:9px;
+  border:0; border-radius:10px; background:transparent; box-shadow:none;
+  text-align:left; white-space:normal; overflow-wrap:anywhere; cursor:pointer;
+  color:var(--ink); text-decoration:none; font:inherit; letter-spacing:inherit; transform:none;
+}
+:is(#learn-panel,#tests-panel).as-site-flyout [data-education-hidden] { display:none !important }
+:is(#learn-panel,#tests-panel).as-site-flyout :is(a,button):is(:hover,:focus-visible) { background:#eaf8f5; color:#00565b }
+#learn-panel.as-site-flyout strong {
+  display:block; font:600 1.16rem/1.2 Fredoka,Nunito,"Trebuchet MS",Arial,sans-serif;
+  color:#00545a; margin-bottom:12px; text-transform:none;
+}
+#learn-panel.as-site-flyout .learn-subjects { display:grid; gap:6px }
+#learn-panel.as-site-flyout .learn-subjects button { padding:4px }
+#learn-panel.as-site-flyout .learn-subjects img { display:block; width:36px; height:36px; object-fit:cover; border-radius:8px; flex:none }
+:is(#learn-panel,#tests-panel).as-site-flyout a.all-years {
+  grid-column:1/-1; justify-content:center; text-align:center; color:var(--teal);
+  border-radius:0; border-top:1px solid var(--line); padding:10px 0 0;
+}
+#learn-panel.as-site-flyout .learn-years, #subject-year.as-subject-picker .subject-years {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+}
+#learn-panel.as-site-flyout .learn-years a, #subject-year.as-subject-picker .subject-years a {
+  justify-content:center; text-align:center; border:1px solid var(--edge); background:var(--bg); color:#042050;
+}
+#learn-panel.as-site-flyout .learn-years a:hover, #subject-year.as-subject-picker .subject-years a:hover { border-color:var(--teal) }
+:is(.as-site-flyout,.as-subject-picker) :is(.learn-years,.subject-years) a:first-child { grid-column:span 2; --bg:#edf8ed; --edge:#ccebd3 }
+:is(.as-site-flyout,.as-subject-picker) :is(.learn-years,.subject-years) a:nth-child(2) { --bg:#e9f5fe; --edge:#c4e6ff }
+:is(.as-site-flyout,.as-subject-picker) :is(.learn-years,.subject-years) a:nth-child(3) { --bg:#f1edfc; --edge:#ded5fb }
+:is(.as-site-flyout,.as-subject-picker) :is(.learn-years,.subject-years) a:nth-child(4) { --bg:#fff5eb; --edge:#ffe2bc }
+:is(.as-site-flyout,.as-subject-picker) :is(.learn-years,.subject-years) a:nth-child(5) { --bg:#ffebf2; --edge:#ffc9db }
+:is(.as-site-flyout,.as-subject-picker) :is(.learn-years,.subject-years) a:nth-child(6) { --bg:#e7f9f9; --edge:#c4eced }
+:is(.as-site-flyout,.as-subject-picker) :is(.learn-years,.subject-years) a:nth-child(7) { --bg:#e6eaff; --edge:#c8d3ff }
+#subject-year.as-subject-picker { inset:0; margin:auto; max-height:calc(100vh - 24px); padding:24px }
+#subject-year.as-subject-picker::backdrop { background:#00203985 }
+#subject-year.as-subject-picker button {
+  position:absolute; top:12px; right:12px; width:44px; height:44px; padding:0;
+  font:700 24px/1 Arial,sans-serif; color:var(--ink); background:#eef5f5; border:none; border-radius:50%; cursor:pointer;
+}
+#subject-year.as-subject-picker h2 { font:800 24px/1.2 Nunito,Arial,sans-serif; text-align:left; margin:0; padding:0 42px 0 0; color:var(--ink) }
+#subject-year.as-subject-picker p { color:var(--teal); margin:14px 0 }
+@media (max-width:560px) {
+  #learn-panel.as-site-flyout { grid-template-columns:minmax(0,1fr); padding:14px; gap:12px }
+  #learn-panel.as-site-flyout .learn-subjects { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #learn-panel.as-site-flyout .learn-subjects button { gap:6px; font-size:.95rem }
+  #learn-panel.as-site-flyout .learn-subjects img { width:30px; height:30px }
+}
+@media (max-width:369px) {
+  #learn-panel.as-site-flyout .learn-subjects img { display:none }
+  #learn-panel.as-site-flyout .learn-subjects button { justify-content:center; text-align:center; background:#eff8f8 }
+}
+@media print {
+  body .as-site-trigger, body .as-site-flyout, body .as-subject-picker { display:none !important }
+}
+@media (min-width:861px) {
+  body.library .nav-shell .nav-menu .main-nav { column-gap:clamp(4px,.7vw,12px); justify-content:center }
+  body.library .nav-shell .nav-menu .main-nav > :is(a,.as-site-trigger) {
+    padding-inline:clamp(4px,.45vw,9px); font-size:clamp(13px,1.15vw,18px);
+  }
+  body.library .nav-shell { height:auto; min-height:clamp(76px,6vw,90px) }
+}
+body .as-site-flyout a::after { content:none !important }
+/* In a compact drawer, push the following links down so they remain tappable. */
+body .rs-menu #learn-panel.as-site-flyout,
+body header.as-menu-open .as-mobile-panel :is(#learn-panel,#tests-panel).as-site-flyout {
+  position:static; width:100%; padding:8px; border:none; box-shadow:none;
+  overflow:visible; max-height:none; flex-shrink:0; background:white;
+}
+/* Reading keeps its narrow menu at every viewport width. */
+body .rs-menu #learn-panel.as-site-flyout {
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  min-width:0;
+}
+body .rs-menu #learn-panel .learn-subjects { grid-template-columns:repeat(2,minmax(0,1fr)) }
+body .rs-menu #learn-panel .learn-subjects img { display:none }
+body .rs-menu #learn-panel .learn-subjects button {
+  justify-content:center;
+  text-align:center;
+  font-size:.95rem;
+  background:#eff8f8;
+}

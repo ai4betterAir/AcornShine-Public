@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-AU">
+<head><script src="js/practice-service.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Practice Books | Acorn &amp; Shine Resources</title>
+<meta name="description" content="Open our combined library of K–6 worksheets and practice books.">
+<link rel="canonical" href="https://acornandshine.com/resources.html">
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:image" content="https://acornandshine.com/assets/homepage/hero.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  const params = new URLSearchParams(location.search);
+  params.set('type', 'books');
+  const target = new URL('resources.html', location.href);
+  target.search = params.toString();
+  target.hash = location.hash;
+  location.replace(target.href);
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=resources.html?type=books"></noscript>
+</head>
+<body><main><h1>Resources</h1><a href="resources.html?type=books">Open worksheets and practice books</a></main>
+<script type="module" src="js/accessibility-core.js"></script></body>
+</html>

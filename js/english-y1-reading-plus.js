@@ -1,0 +1,36 @@
+(function(){
+  const baseCount=lessons.findIndex(x=>x.source==='Vocabulary Story');let filter='all';
+  const oldRender=render;
+  const oldNext=document.getElementById('nextLesson').onclick;
+  function visibleIndexes(){return lessons.map((_,i)=>i).filter(i=>filter==='all'||(filter==='everyday'?i<baseCount:i>=baseCount))}
+  renderButtons=function(){
+    const host=document.getElementById('lessonButtons');
+    const ids=visibleIndexes();
+    host.innerHTML=ids.map(i=>{const x=lessons[i],label=i<baseCount?`${i+1}. ${x.t}`:`V${x.sourceNo}. ${x.t}`;return `<button class="${i===current?'active':''}" data-i="${i}">${label}</button>`}).join('');
+    host.querySelectorAll('button').forEach(b=>b.onclick=()=>{current=+b.dataset.i;render()});
+    document.querySelectorAll('#readingFilters button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+  };
+  function extraChoice(id,items,answer,feedback){
+    const box=document.getElementById(id);box.innerHTML=items.map((x,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${x}</button>`).join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(z=>z.classList.remove('correct','wrong'));if(+b.dataset.i===answer){b.classList.add('correct');document.getElementById(feedback).textContent='✓ Correct! Nice thinking.'}else{b.classList.add('wrong');box.querySelector(`[data-i="${answer}"]`)?.classList.add('correct');document.getElementById(feedback).textContent='Read that part again and look for a clue.'}});
+  }
+  function renderExtras(){
+    const x=lessons[current],sourceBadge=document.getElementById('readingSource');
+    const vocabBlock=document.getElementById('vocabQuestionBlock'),inferBlock=document.getElementById('inferQuestionBlock');
+    if(x.source==='Vocabulary Story'){
+      sourceBadge.hidden=false;sourceBadge.textContent=`VOCABULARY STORY · V${x.sourceNo}`;
+      vocabBlock.hidden=false;inferBlock.hidden=false;
+      const {q,opts}=x.clue;
+      document.getElementById('vocabQuestion').innerHTML=`In this story, what does <strong>${q[0]}</strong> mean?`;
+      document.getElementById('vocabFeedback').textContent='';extraChoice('vocabChoices',opts,opts.indexOf(q[1]),'vocabFeedback');
+      document.getElementById('inferQuestion').textContent=x.infer[0];document.getElementById('inferFeedback').textContent='';extraChoice('inferChoices',x.infer[1],x.infer[2],'inferFeedback');
+    }else{
+      sourceBadge.hidden=true;vocabBlock.hidden=true;inferBlock.hidden=true;
+    }
+    document.getElementById('progress').textContent=`Reading ${current+1} of ${lessons.length}`;
+  }
+  render=function(){oldRender();if(lessons[current].main)renderExtras()};
+  document.querySelectorAll('#readingFilters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;const ids=visibleIndexes();if(!ids.includes(current))current=ids[0]||0;render()});
+  document.getElementById('nextLesson').onclick=()=>{const ids=visibleIndexes(),at=ids.indexOf(current);current=ids[(at+1)%ids.length];render();document.querySelector('.lesson').scrollIntoView({behavior:'smooth',block:'start'})};
+  render();
+})();

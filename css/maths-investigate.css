@@ -1,0 +1,71 @@
+/* Picture investigations share one card across the lesson players. */
+#lesson .mental.exploring :is(.mm-status,.mm-tools), .mi-k-panel[hidden], .mi-card [hidden] {display:none!important}
+#lesson .mental.exploring .yp-book {padding:0;background:white;overflow:visible;border:0}
+#lesson .mental.exploring .yp-scene {background:white;border:0;padding:0;height:auto;min-height:0;overflow:visible}
+.mi-k-panel {margin:12px auto;max-width:1050px}
+.mi-card,.mi-card * {box-sizing:border-box;min-width:0}
+body .mi-card {
+  --deep:#123552;--pine:#006654;
+  width:100%;max-width:1100px;margin:0 auto;padding:clamp(14px,2.3vw,28px);
+  border:1px solid #c4e4db;border-radius:24px;background:white;
+  text-align:left;color:var(--deep);font:700 18px/1.42 Nunito,Arial,sans-serif;
+  overflow-wrap:anywhere;box-shadow:0 5px 16px #1938670c;
+}
+.mi-card .mi-heading {font-size:clamp(23px,3vw,32px);font-weight:950;line-height:1.15;margin:3px 0 16px}
+.mi-card .mi-kicker {color:var(--pine);font-size:14px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
+.mi-card .mi-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(14px,2vw,24px);align-items:center}
+.mi-card .mi-scene .mi-photo {
+  display:block;position:static;width:100%;height:auto;aspect-ratio:374/246;
+  max-width:374px;min-height:0;margin:0 auto 14px;object-fit:cover;border-radius:16px;box-shadow:none;
+}
+.mi-card .mi-question {font-size:clamp(19px,2vw,24px);line-height:1.32;font-weight:900;margin-top:4px;text-wrap:pretty}
+.mi-card .mi-lab {background:#eef6ff;border:1px solid #c4def4;border-radius:20px;padding:clamp(9px,1.3vw,16px);text-align:center}
+.mi-card .mi-caption {color:#1b518b;font-size:18px;font-weight:900}
+.mi-card .mi-art {border-radius:14px;background:white;margin:8px 0;padding:5px}
+.mi-card .mi-art svg {display:block;width:100%;height:auto;max-width:458px;margin:auto;font-family:Arial,sans-serif}
+.mi-card .mi-reading {font-weight:900;line-height:1.3}
+.mi-card .mi-controls {display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;margin-top:10px}
+.mi-card .mi-range {margin:0;width:100%;height:42px;accent-color:#007662;cursor:pointer;padding:0}
+body .mi-card button {
+  position:static;cursor:pointer;border-radius:14px;display:grid;place-items:center;
+  background:white;border:2px solid #b5d3eb;color:#12476f;
+  padding:9px 16px;margin:0;min-height:44px;box-shadow:none;
+  font:900 17px/1.22 Nunito,Arial,sans-serif;white-space:normal;overflow-wrap:anywhere;
+}
+body .mi-card .mi-controls button {min-width:44px;padding:6px 9px;font-size:21px}
+body .mi-card button:disabled {opacity:.5;cursor:default}
+body .mi-card button:enabled:hover {border-color:var(--pine);box-shadow:0 2px 4px #17385122}
+.mi-card :focus-visible {outline:3px solid #925005;outline-offset:3px}
+.mi-card .mi-options {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}
+.mi-card .mi-options button {min-height:52px;font-size:19px;background:#f4f9fe}
+.mi-card .mi-steps button[aria-pressed=true],.mi-card button.mi-go,.mi-card button.mi-yes {background:var(--pine);color:white;border-color:var(--pine)}
+.mi-card button.mi-retry {background:#fff1d8;border-color:#b85e00;color:#743700}
+.mi-card .mi-feedback:not(:empty) {text-align:center;color:#83400e;margin-top:12px}
+.mi-card .mi-feedback.mi-correct {color:var(--pine)}
+.mi-card .mi-reason {margin-top:14px;background:#fff7e3;border-radius:15px;padding:14px}
+.mi-card .mi-steps,.mi-card .mi-actions {display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mi-card .mi-steps button {padding:7px 12px;min-height:42px;font-size:16px}
+.mi-card .mi-explanation {text-align:center;margin-top:10px}
+.mi-card .mi-actions {margin-top:16px}
+.mi-card button.mi-detail {background:#ffdf86;border-color:#ffcf58;color:#503409}
+.km-toolbar .km-tabs.mi-open nav a[aria-current] {background:transparent;color:#124953}
+@media(max-width:720px){
+  .mi-card .mi-layout {grid-template-columns:100%}
+  .mi-card .mi-scene .mi-photo {max-width:245px;margin-bottom:10px}
+  .mi-card .mi-scene {text-align:center}
+  .mi-card .mi-actions button {flex:1 0 100%}
+  .mi-card .mi-options button,.mi-card .mi-steps button {padding-inline:6px;font-size:16px}
+  .mi-card .mi-controls {gap:5px}
+  .mi-card .mi-reason {padding:10px 6px}
+}
+@media(max-width:540px){
+  #lesson .as-lesson-tools .as-view-switch:has([data-mode=explore],.mi-legacy),.km-toolbar .km-tabs:has(.mi-k-tab) {
+    display:grid;grid-template-columns:1fr .85fr 1.03fr .68fr;gap:2px;width:100%;border-radius:18px
+  }
+  #lesson .as-lesson-tools .as-view-switch:has([data-mode=explore],.mi-legacy) :is(button,a),
+  .km-toolbar .km-tabs:has(.mi-k-tab) :is(button,nav a:not([hidden])) {padding-inline:1px;font-size:clamp(13px,3.8vw,16px)}
+  #lesson .as-view-switch .as-sing,.km-tabs .km-sing {grid-column:1/-1}
+}
+.mi-workshop {margin:12px auto;max-width:1080px;width:100%;grid-column:1/-1}
+.mi-workshop > summary {cursor:pointer;background:#006654;color:white;text-align:left;border-radius:16px;padding:14px 20px;font:900 18px/1.35 Nunito,Arial,sans-serif;scroll-margin-top:80px}
+.mi-workshop[open] > summary {margin-bottom:10px}

@@ -1,0 +1,135 @@
+/* Shared oak header and footer, with the year selector always in reach. */
+.adventure-header select {
+  font: inherit; font-weight: 900; letter-spacing: -.025em; color: var(--ink);
+  border: 1px solid var(--teal); border-radius: .6em; background: white;
+  padding: .3em .44em; min-height: 2.15em; width: 5.55em; cursor: pointer;
+}
+[data-year="K"] .adventure-header select { width: 8.55em }
+@media (min-width:861px) {
+  .adventure-header .nav-shell {
+    grid-template-columns: 21.5% minmax(0,1fr) auto auto;
+    gap: min(2vw,28px); min-height: min(7.25vw,100px);
+  }
+  .adventure-header .nav-menu { display: contents }
+  .adventure-header select { grid-area: 1 / 3 }
+  .adventure-header .main-nav { grid-area: 1 / 2; justify-content: space-evenly; gap: .65vw }
+  .adventure-header .main-nav a { white-space: nowrap }
+  .adventure-header .nav-actions { grid-area: 1 / 4 }
+  .adventure-header .nav-actions > a { min-height: 2.15em; padding: .3em .86em }
+  .adventure-header .nav-shell:has(.account-dropdown) { grid-template-columns: 18% minmax(0,1fr) auto auto; gap: .9vw; font-size: min(1.58vw,20px) }
+  .adventure-header .nav-shell:has(.account-dropdown) .main-nav { gap: .6vw }
+  .adventure-header .account-identity { max-width: min(7vw,125px); min-width: 0 }
+}
+@media (max-width:860px) {
+  .adventure-header select { margin-left: auto; min-height: 44px; flex: none }
+  .adventure-header .nav-shell .nav-toggle { margin-left: 0 }
+  .adventure-header .main-nav .active::after { display: none }
+  .adventure-header .brand img { width: min(46vw,200px) }
+  .adventure-header .nav-shell { width: 95% }
+}
+@media (max-width:370px) {
+  .adventure-header select { font-size: 14px }
+}
+
+/* Scale the live text with the original 1024 px wide landscape. */
+.adventure { container-type: inline-size; max-width: 1400px; margin: auto; padding-bottom: 1.5% }
+.adventure-hero { position: relative; overflow: hidden; background: radial-gradient(ellipse at 39% 0%,#91cefc 0%,transparent 21%),radial-gradient(ellipse at 40% 58%,#c6d6e4,transparent 23%),linear-gradient(#fff9f1,#fffaf4 70%,#ffe7d4 86%,#f5caab) }
+.adventure-panorama { clip-path: polygon(0 12%, 6% 12%, 6% 0, 100% 0, 100% 100%, 0 100%) }
+.adventure-panorama, .adventure-object { display: block; width: 100%; height: auto; overflow: hidden }
+.adventure-copy {
+  position: absolute; top: 3.5cqw; left: 3.15cqw;
+  display: grid; justify-items: start; align-items: center;
+  grid-template-rows: 4cqw 12cqw 12.5cqw auto;
+}
+.year-kicker { display: flex; align-items: center; gap: 1cqw; color: #00736e; font: 900 2.2cqw/1 Nunito,sans-serif; text-transform: uppercase; letter-spacing: .085em }
+.year-leaf { width: 5cqw; height: auto; overflow: hidden; filter: brightness(1.08); mix-blend-mode: multiply }
+.adventure-copy h1 { margin: 0 0 .075em; font-size: 10.95cqw; line-height: 1; font-weight: 600; color: var(--year-end) }
+@supports (background-clip:text) {
+  .adventure-copy h1 {
+    background: linear-gradient(110deg,var(--year-start),var(--year-end));
+    background-clip: text; color: transparent;
+  }
+}
+.adventure-copy h1::after { width: 94%; left: 3%; bottom: -.14em; height: 2.35cqw }
+[data-year="K"] .adventure-copy h1 { font-size: 6.85cqw }
+[data-year="K"] .adventure-copy h1::after { bottom: -.43em }
+.adventure-copy p { font: 600 4.05cqw/.99 var(--display); letter-spacing: -.03em; padding-bottom: .2cqw }
+.adventure-continue {
+  display: inline-flex; align-items: center; justify-content: center; gap: .25em; min-height: max(44px,4.95cqw);
+  padding: .36em .76em; background: linear-gradient(105deg,#006e69,#007e77); color: white;
+  font-size: 2.21cqw; font-weight: 900; letter-spacing: -.03em; border-radius: .65em;
+}
+.adventure-continue svg { width: 1em; height: 1em }
+.adventure-continue:hover, .adventure-login:hover { background: #005952 }
+#subjects, #year-pathways { margin-inline: 1.8cqw }
+#choose-title { text-align: center; padding-block: 1.45cqw 2.6cqw; font-size: 4.96cqw }
+#choose-title .underline::after { height: .3em; bottom: -.08em }
+.adventure-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.45cqw 1.15cqw }
+.adventure-cards a, #year-pathways a {
+  background: white; border: 1px solid #d3e2ea; box-shadow: 0 .28cqw .52cqw #12294722;
+  display: grid; align-items: center; grid-template-columns: minmax(0,1fr) auto;
+  transition: transform .18s ease,box-shadow .18s ease;
+}
+.adventure-cards a { border-radius: 1.55cqw; overflow: hidden; grid-template-rows: auto 1fr }
+.adventure-object { grid-column: 1/-1 }
+.adventure-cards span { padding: .35cqw 0 .85cqw 1.65cqw }
+.adventure-cards strong { display: block; font-size: 3cqw }
+.adventure-cards small { display: block; font-size: 2.08cqw; letter-spacing: -.022em }
+.adventure-cards [data-subject="general-knowledge"] strong { font-size: 2.65cqw }
+.adventure-cards a > svg:last-child { color: var(--teal); width: 2.75cqw; height: 2.75cqw; margin-right: 1.4cqw }
+#year-pathways { margin-top: 2.1cqw }
+#year-pathways > div { display: flex; align-items: center; gap: 1.45cqw; padding: 1.2cqw 1cqw 1.2cqw 2cqw }
+#year-pathways .ways { background: #d4f2f2; border-radius: 1.2cqw }
+#year-pathways h2 { font-size: 3.2cqw; line-height: .97; padding-right: 3.6cqw; margin-right: .9cqw; border-right: 1px solid var(--teal) }
+#year-pathways a {
+  grid-template-columns: auto 1fr auto; gap: .45em; padding: .34em .58em; min-height: 44px;
+  border-radius: .62em; font-size: 1.82cqw; letter-spacing: -.035em; font-weight: 900;
+}
+.ways a { flex: 1 0 auto }
+#year-pathways svg { color: var(--teal); width: 1.35em; height: 1.35em }
+#year-pathways .way-icon { width: 2.12em; height: 2.12em }
+#year-pathways :is(.game,.cap) { color: #fa7800 }
+#year-pathways :is(.leaf,.medal) { color: #902de8 }
+#year-pathways .exams { padding-bottom: 0 }
+#year-pathways .exams h2 { font-size: 3cqw }
+#year-pathways .exams a { padding-inline: .95em; gap: .85em }
+.adventure-cards a:is(:hover,:focus-visible), #year-pathways a:is(:hover,:focus-visible) {
+  border-color: var(--teal); box-shadow: 0 5px 15px #005e642a; transform: translateY(-2px)
+}
+@media (max-width:700px) {
+  .adventure { padding-bottom: 18px }
+  .adventure-hero { display: flex; flex-direction: column-reverse; background: #fff9f0 }
+  .adventure-copy { position: static; justify-items: center; text-align: center; grid-template-rows: auto; gap: 10px; padding-top: 16px }
+  .year-kicker { font-size: 15px; gap: 7px }
+  .year-leaf { width: 30px; height: 26px }
+  .adventure-copy h1 { margin: 0 0 .16em; font-size: min(17cqw,78px) }
+  [data-year="K"] .adventure-copy h1 { font-size: min(13cqw,72px) }
+  .adventure-copy h1::after { height: .24em }
+  [data-year="K"] .adventure-copy h1::after { bottom: -.26em }
+  .adventure-copy p { font-size: clamp(23px,6.4cqw,31px); padding-top: 6px; line-height: 1.03 }
+  .adventure-copy p br { display: none }
+  .adventure-continue { font-size: 17px; padding-inline: 1em }
+  .adventure-panorama { width: 148%; margin-left: -48%; mask-image: linear-gradient(transparent,#000 12%) }
+  #subjects, #year-pathways { margin-inline: 3cqw }
+  #choose-title { font-size: min(8.6cqw,42px); padding-block: 18px 22px }
+  .adventure-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 2.6cqw }
+  .adventure-cards a { border-radius: 13px; box-shadow: 0 2px 5px #12294720 }
+  .adventure-cards span { padding: 8px 0 10px 2cqw }
+  .adventure-cards strong { font-size: clamp(18px,5.2cqw,26px) }
+  .adventure-cards [data-subject="general-knowledge"] strong { font-size: clamp(16px,4.45cqw,23px) }
+  .adventure-cards small { font-size: clamp(14px,3.8cqw,19px); margin-top: 3px }
+  .adventure-cards a > svg:last-child { width: 5cqw; height: 5cqw; margin-right: 1.7cqw }
+  #year-pathways { margin-top: 20px }
+  #year-pathways > div { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px }
+  #year-pathways .ways { border-radius: 14px }
+  #year-pathways h2, #year-pathways .exams h2 { font-size: 24px; border: 0; text-align: center; padding: 3px; margin: 0 }
+  .ways br { display: none }
+  #year-pathways a, #year-pathways .exams a { font-size: 17px; padding: 8px 14px; gap: .8em }
+  #year-pathways .way-icon { width: 30px; height: 30px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .adventure-cards a, #year-pathways a { transition: none }
+}
+@media (forced-colors:active) {
+  .adventure-copy h1 { color: CanvasText }
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-AU">
+  <head><script src="js/practice-service.js?v=1"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kindergarten Maths Lessons | Acorn &amp; Shine</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap"
+    />
+    <link rel="stylesheet" href="css/k-number-one.css" />
+    <link rel="stylesheet" href="css/k-course.css">
+    <link rel="stylesheet" href="css/k-path.css?v=activities3" />
+    <link rel="stylesheet" href="css/first-steps.css?v=1" />
+    <link rel="stylesheet" href="css/visual-lessons.css?v=1">
+    <link rel="stylesheet" href="css/maths-investigate.css?v=1">
+    <script defer src="js/maths-investigations.js?v=3"></script>
+    <script defer src="js/maths-investigate.js?v=3"></script>
+    <script defer src="js/k-path.js?v=activities4" data-lesson-bar="lesson"></script>
+    <script defer src="js/k-narration.js?v=9510feba3eac"></script>
+    <link rel="stylesheet" href="css/k-pictures.css">
+    <script defer src="js/early-voice.js?v=1"></script>
+    <script defer src="js/k-course.js?v=practice-54bffe8fbf"></script>
+  <script type="module" src="js/contact-navigation.js?v=1"></script>
+<meta name="description" content="Explore numbers, counting and early maths through interactive Kindergarten lessons and activities.">
+<link rel="canonical" href="https://acornandshine.com/kindergarten-maths.html">
+<meta property="og:url" content="https://acornandshine.com/kindergarten-maths.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kindergarten Maths Lessons | Acorn &amp; Shine">
+<meta property="og:description" content="Explore numbers, counting and early maths through interactive Kindergarten lessons and activities.">
+<meta property="og:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kindergarten Maths Lessons | Acorn &amp; Shine">
+<meta name="twitter:description" content="Explore numbers, counting and early maths through interactive Kindergarten lessons and activities.">
+<meta name="twitter:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<link rel="manifest" href="site.webmanifest">
+    <style>
+      .km-index { margin: 1rem auto 3rem; padding: clamp(16px, 4vw, 36px); background: white; border-radius: 24px; }
+      .km-index p { margin: .5rem 0 1.5rem; font-size: 1rem; line-height: 1.6; color: #465573; }
+      .km-groups { display: grid; gap: 12px; }
+      .km-index details { border: 1px solid #cbd1eb; border-radius: 16px; background: #f6f7ff; }
+      .km-index details[open] { background: #f1fbfa; border-color: #96d3cb; }
+      .km-index summary { cursor: pointer; padding: 15px; color: var(--navy); }
+      .km-index ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,175px),1fr)); gap: 8px; list-style: none; margin: 0; padding: 0 12px 12px; }
+      .km-index li a { display: flex; align-items: center; height: 100%; min-height: 46px; padding: 9px 12px; background: white; border: 1px solid #b8dcd8; border-radius: 12px; color: #005e58; font-size: 1rem; }
+      .km-index li a:hover { background: var(--mint); }
+      .km-index :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+      .km-back { display: inline-block; padding: 14px 0; margin-top: 8px; font-size: 1rem; }
+    </style>
+</head>
+  <body>
+    <header>
+      <a href="index.html"
+        ><img
+          src="assets/acorn-and-shine-logo-transparent.png?v=89f3b1d5"
+          alt="Acorn &amp; Shine" /></a
+      ><a href="subject.html?year=K&amp;subject=maths">← Kindergarten Maths</a>
+    </header>
+    <template id="maths-directory">
+      <section class="km-index" aria-labelledby="km-title">
+        <h1 id="km-title">Kindergarten Maths lessons</h1>
+        <p>Pick a skill to try. Start with one object, count a collection or practise sharing equally.</p>
+        <div class="km-groups"></div>
+        <a class="km-back" href="subject.html?year=K&amp;subject=maths">See all Kindergarten Maths topics →</a>
+      </section>
+    </template>
+    <main>
+      <div class="heading">
+        <h1>Kindergarten Maths</h1>
+        <nav aria-label="Lesson activities">
+          <a href="?mode=learn">Learn</a><a href="?mode=practice">Practice</a><a href="?mode=test">Test</a>
+        </nav>
+      </div>
+      <article>
+        <div class="bar">
+          <span id="section">First steps</span><span id="step"></span
+          ><progress aria-label="Lesson progress"></progress
+          ><button id="listen" class="primary">
+            <svg
+              aria-hidden="true"
+              width="25"
+              height="25"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14" /></svg
+            >Listen
+          </button>
+        </div>
+        <div id="audioNotice" role="status"></div>
+        <h2 tabindex="-1"></h2>
+        <div id="work"></div>
+        <div id="cue"></div>
+        <div id="status" role="status"></div>
+        <div id="actions"></div>
+        <noscript>Turn on JavaScript to use this lesson.</noscript>
+      </article>
+      <footer>
+        <a href="subject.html?year=K&amp;subject=maths#topics">All maths topics</a
+        ><a href="subject.html?year=K&amp;subject=maths">Next lesson →</a>
+      </footer>
+    </main>
+  <script src="js/device-progress.js?v=1"></script>
+<script src="js/year-resume.js?v=account4"></script>
+</body>
+</html>

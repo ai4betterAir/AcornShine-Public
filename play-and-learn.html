@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-AU">
+<head><script src="js/practice-service.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K–6 Learning Games | Acorn &amp; Shine</title>
+<meta name="description" content="Play short Maths, English, Science and thinking games from Kindergarten to Year 6. Practise counting, spelling, patterns and problem solving.">
+<link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
+<link rel="stylesheet" href="css/acorn-games.css?v=fruit5">
+<script defer src="js/acorn-upper.js?v=studio1"></script>
+<script defer src="js/acorn-narration.js?v=42fde9563f2d"></script>
+<script defer src="js/acorn-listen.js?v=auto1"></script>
+<link rel="stylesheet" href="css/acorn-studio.css?v=studio2">
+<script defer src="js/acorn-studio.js?v=studio1"></script>
+<link rel="stylesheet" href="css/acorn-arcade.css?v=1">
+<script defer src="js/acorn-arcade.js?v=1"></script>
+<script defer src="js/arcade-maths.js?v=1"></script>
+<script defer src="js/arcade-english.js?v=1"></script>
+<script defer src="js/arcade-thinking.js?v=1"></script>
+<script defer src="js/arcade-science.js?v=1"></script>
+<script defer src="js/acorn-games.js?v=save2"></script>
+<link rel="stylesheet" href="css/acorn-tree.css?v=growth1">
+<script defer src="js/k-art.js"></script>
+<link rel="stylesheet" href="css/k-games.css?v=auto1">
+<script defer src="js/k-games.js?v=arcade1"></script>
+<link rel="stylesheet" href="css/senior-games.css?v=stage2">
+<script type="module" src="js/contact-navigation.js?v=1"></script>
+<link rel="canonical" href="https://acornandshine.com/play-and-learn.html">
+<meta property="og:url" content="https://acornandshine.com/play-and-learn.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="K–6 Learning Games | Acorn &amp; Shine">
+<meta property="og:description" content="Play short Maths, English, Science and thinking games from Kindergarten to Year 6. Practise counting, spelling, patterns and problem solving.">
+<meta property="og:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="K–6 Learning Games | Acorn &amp; Shine">
+<meta name="twitter:description" content="Play short Maths, English, Science and thinking games from Kindergarten to Year 6. Practise counting, spelling, patterns and problem solving.">
+<meta name="twitter:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<link rel="manifest" href="site.webmanifest">
+</head>
+<body>
+<header><a id="home" href="index.html#grades">← Acorn &amp; Shine</a>
+<nav aria-label="Choose year"><a id="K">Kindergarten</a><a id="Y1">Year 1</a></nav></header>
+<main>
+<noscript>Turn on JavaScript to play these games.</noscript>
+<section id="library">
+<div class="hero"><small>ACORN &amp; SHINE</small><h1>Play &amp; Learn</h1>
+<p id="intro"></p><span aria-hidden="true">🌳</span></div>
+<a id="togetherLink" href="play-together.html" style="display:flex;justify-content:center;align-items:center;gap:12px;margin:14px auto;padding:12px 18px;border-radius:22px;background:#3027ad;color:white;width:fit-content;text-align:center;font-weight:900">Play Together · 2 players →</a>
+<script>document.getElementById("togetherLink").href+="?year="+encodeURIComponent(new URLSearchParams(location.search).get("year")||"K")</script>
+<div id="filters" role="group" aria-label="Filter games by subject"></div>
+<div id="cards"></div>
+</section>
+<section id="game" hidden>
+<div class="toolbar"><a id="games">← All games</a><button id="listen">🔊 Listen</button></div>
+<div id="panel">
+<div class="progress"><span id="round"></span><span id="stars"></span></div>
+<h1 id="title"></h1>
+<h2 id="question" tabindex="-1"></h2>
+<div id="board"></div>
+<div id="hint" role="status"></div>
+<div id="actions"></div>
+</div></section>
+<aside id="acornGarden" aria-label="My Acorn Tree">
+  <div id="acTree"></div>
+  <div id="acStatus" role="status">Checking game progress…</div>
+</aside>
+<script src="js/supabase-config.js"></script>
+<script src="js/acorn-save.js?v=save2"></script>
+</main>
+<footer>Acorn &amp; Shine · Learn · Grow · Shine</footer>
+</body></html>

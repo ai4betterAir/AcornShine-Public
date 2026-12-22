@@ -1,0 +1,87 @@
+.ew-page {background:#f6faf9;--ink:#142943;color:var(--ink)}
+.ew-page [hidden],.ew-page .course-hero,.ew-page.ew-k .skill-tabs,.ew-page .learn-strip{display:none!important}
+.ew-page .course-header{position:relative}
+.ew-page .course-wrap{width:min(1320px,94%);margin-top:24px}
+.ew-heading,.ew-page .workspace-head {display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.ew-heading{margin-bottom:16px}
+.ew-heading h1{font:900 clamp(1.9rem,3vw,2.75rem)/1.16 Nunito,system-ui,sans-serif;letter-spacing:-.035em;margin:8px 0 0}
+.ew-back{font-weight:800;color:#195d4a}
+.ew-page .grade-control{margin:0}
+.ew-page .grade-control select{font-size:1rem;color:#144a44;border-color:#afcec1}
+.ew-page .english-workspace{padding:clamp(14px,2vw,26px);box-shadow:none;margin:0;border-radius:18px}
+.ew-page .workspace-head{justify-content:flex-start;font-size:.95rem}
+.ew-page .workspace-head a{margin:0!important}
+.ew-page .workspace-head .mini-progress{margin:0 0 0 auto;padding:6px 14px}
+.ew-page .workspace-head .mini-progress b{font-size:1rem}
+.ew-page #english-test-start{font-size:.9rem;padding:8px 12px}
+.ew-page #activityPanel{padding:0;border:0}
+.ew-page #lessonGrid{padding-top:9px;scroll-margin-top:12px}
+.ew-page .ex-library{margin:0 0 14px;max-width:none}
+.ew-page .writing-studio{box-shadow:none;padding:clamp(16px,2vw,28px);background:white}
+.ew-page .writing-heading{gap:18px;position:relative}
+.ew-page .writing-heading h3{font:900 clamp(1.35rem,2vw,1.9rem)/1.2 Nunito,system-ui,sans-serif}
+.ew-page .writing-heading p{color:#203951}
+.ew-page .writing-badge{font:800 1rem/1.4 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#125440}
+.ew-picture{flex:0 0 180px}
+.ew-picture img,#ew-photo img{width:100%;height:auto;display:block;border-radius:12px}
+#ew-photo{max-width:260px;margin:0 0 15px}
+.ew-page .writing-studio .plan-grid{gap:10px;margin:14px 0}
+.ew-page .writing-studio .plan-grid div{padding:11px 14px;min-height:0;box-shadow:none}
+.ew-page .editor-toolbar{flex-wrap:wrap;gap:6px}
+.ew-page #writingBox{font-size:1.1rem;line-height:1.65;min-height:190px;height:34vh;resize:vertical}
+.ew-page .ew-note{font-size:.95rem;color:#3d5c53;margin:10px 0}
+.ew-page.ew-k #writingBox,.ew-page.ew-k #sw-answer{font-size:1.55rem;min-height:136px;height:22vh}
+.ew-page.ew-k .writing-heading p,.ew-page.ew-k #sw-situation{font-size:1.28rem}
+.ew-page #sw-test.sw-session{max-width:1040px}
+.ew-page #sw-task,.ew-page #sw-situation{white-space:pre-line;overflow-wrap:anywhere}
+.ew-page #sw-answer{box-sizing:border-box}
+.ew-page #ew-sources details{margin:12px 0;background:#f1f6fa;padding:14px 18px;border-radius:11px}
+.ew-page #ew-sources summary{font-weight:800;color:#193e64;cursor:pointer}
+.ew-page #ew-sources p{white-space:pre-wrap;margin:.8em 0;line-height:1.65}
+.ew-page #ew-sources,.ew-page #sw-test .sw-paper{overflow-wrap:anywhere}
+.ew-page #sw-test .sw-pad h2{font-family:Nunito,system-ui,sans-serif}
+.ew-page #sw-list button{overflow-wrap:anywhere}
+.ew-page #sw-test #sw-form{min-width:0;max-width:100%}
+.ew-page .sw-actions button{font-size:1rem}
+.ew-page .sw-tabs button{font-size:1rem}
+.ew-page #sw-skills .writing-tools{min-width:0}
+@media(max-width:760px){
+ .ew-page .course-wrap{width:calc(100% - 26px);margin-top:18px}
+ .ew-page .grade-control{font-size:.94rem}
+ .ew-page .grade-control select{padding:7px 12px}
+ .ew-page .workspace-head .mini-progress{margin:0}
+ .ew-page .writing-heading{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+ .ew-picture{flex:none;width:min(100%,190px)}
+ .ew-page .writing-badge{margin:0}
+ .ew-page .editor-toolbar{display:flex}
+ .ew-page .writing-actions{gap:8px}
+ .ew-page .writing-actions button{flex:auto;max-width:100%;white-space:normal}
+ .ew-page .writing-actions #sendWriting{width:100%}
+ .ew-page .writing-heading>div{width:100%}
+ #ew-photo{max-width:210px}
+}
+@media print {
+ @page{size:A4;margin:16mm}
+ .ew-page :is(.course-header,.ew-back,footer,.grade-control,.sw-tabs,.sw-stats,.sw-bank,#sw-work,#sw-ready,.sw-sr){display:none!important}
+ .ew-page #sw-test:not([hidden]){display:block}
+ .ew-page .course-wrap{margin:0;width:100%}
+ .ew-page .sw-paper{border:0}
+ .ew-page .sw-pad{padding:0}
+ .ew-page #sw-task{background:white;border-color:#333}
+ .ew-heading:after{content:attr(data-duration)}
+ .ew-page #ew-sources details{background:white;padding:0}
+ .ew-page #ew-sources p{font-size:11pt}
+}
+.ew-page .workspace-head{margin-top:18px}
+.ew-page .sl-grid .skill-tabs{display:grid;margin-top:18px}
+.ew-page .writing-heading>div:nth-child(2){flex:1;min-width:0}
+.ew-page .writing-studio .editor-toolbar>span{color:#3b5160}
+.ew-page .writing-picker label{font-size:1.04rem}
+.ew-page .writing-picker select {font-family:Nunito,system-ui,sans-serif}
+.ew-page .writing-picker button {font-family:Nunito,system-ui,sans-serif}
+@media(max-width:760px){
+  .ew-page .ew-picture img {width:min(100%,210px)}
+  .ew-page .sl-grid .skill-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ew-page .sl-grid .skill-tabs button{padding:10px;overflow-wrap:anywhere}
+  .ew-page .sl-grid .skill-tabs b{font-size:1.03rem}
+}

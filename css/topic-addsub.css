@@ -1,0 +1,107 @@
+.topic-tabs{display:flex;gap:8px;padding:18px 4% 0;background:#fffdfa}
+.topic-tabs button,.topic-session button{font:800 17px Nunito,Arial,sans-serif;border:1px solid #aac3d3;border-radius:10px;padding:11px 18px;cursor:pointer;background:white;color:#12305a}
+.topic-tabs [aria-selected=true],.topic-session button:hover{background:#07597d;color:white}
+.topic-session{margin:22px 4%;padding:clamp(18px,3vw,42px);background:white;border:1px solid #c4d9e3;border-radius:18px;scroll-margin-top:18px}
+.topic-session h2{font-size:clamp(26px,3vw,40px);margin-top:0}
+.topic-session p{line-height:1.6;font-size:19px}
+.topic-session fieldset{border:0;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.topic-session legend{font-size:clamp(22px,2.5vw,32px);font-weight:900;line-height:1.4;margin-bottom:16px}
+.topic-session label{display:flex;gap:12px;align-items:center;padding:15px;border:1px solid #b4c5d3;border-radius:12px;margin:0;min-height:60px;min-width:0;font-size:23px;cursor:pointer}
+.topic-session label span{overflow-wrap:anywhere}
+.topic-session label input{flex-shrink:0}
+.topic-session label:has(:checked){background:#e0f4fa;outline:2px solid #07597d}
+.topic-controls,.topic-dots{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.topic-session button:disabled{opacity:.5;cursor:default}
+.topic-dots [aria-current]{outline:3px solid #07597d}
+.topic-session details{padding:12px;border-bottom:1px solid #d3dfe7}
+[hidden]{display:none!important}
+@media(max-width:500px){.topic-session fieldset{grid-template-columns:1fr;gap:8px}.topic-tabs{gap:5px}.topic-tabs button{padding:10px;font-size:15px}}
+.topic-modal-open{overflow:hidden}
+.topic-modal{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#eef5f8;color:#102950}
+.topic-modal[open]{display:flex;flex-direction:column}
+.topic-modal::backdrop{background:#10295099}
+.topic-modal-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(16px,4vw,64px);background:#102e52;color:white}
+.topic-modal-bar strong{font-size:clamp(16px,1.5vw,22px)}
+.topic-modal-bar button{background:white;color:#123052;border:0;padding:10px 18px;border-radius:10px;font:800 16px Nunito,Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.topic-modal>.topic-tabs{padding:12px clamp(16px,4vw,64px);background:white;border-bottom:1px solid #cbdde6;flex-shrink:0}
+.topic-modal-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,3vh,30px) 16px}
+.topic-modal .topic-session{max-width:1060px;margin:0 auto;padding:clamp(20px,3vw,42px);box-shadow:0 8px 26px #183c5510;border-top:4px solid #087e9b}
+.topic-modal .early-work{max-width:1200px;margin:0 auto;padding:0}
+.topic-modal .topic-session h2{font-size:clamp(24px,2.4vw,34px);margin:0 0 12px}
+.topic-modal .topic-session p{margin:10px 0;font-size:18px}
+.topic-modal .topic-session legend{font-size:clamp(26px,2.5vw,38px);margin-bottom:16px}
+.topic-modal #topic-clock{display:inline-block;background:#fff1cd;border-radius:9px;padding:8px 14px;color:#654814;font-weight:900}
+.topic-modal .topic-controls button:nth-child(2),.topic-modal .topic-session>button{background:#07597d;color:white}
+.topic-modal .topic-dots{gap:7px}
+.topic-modal .topic-dots button{padding:8px;min-width:40px;font-size:15px}
+.topic-modal .topic-session [role=status]:not(:empty){padding:14px;background:#e4f3ef;border-radius:10px}
+@media(max-width:500px){.topic-modal-bar{padding:12px}.topic-modal-bar strong{max-width:55%}.topic-modal-content{padding:12px 8px}.topic-modal .early-work{grid-template-columns:1fr}}
+.topic-modal{background:radial-gradient(at top left,#d9f1fa,transparent 60%),#f2f7fa}
+.topic-modal .topic-session{border-radius:24px;box-shadow:0 12px 36px #15365414}
+.topic-modal .topic-session fieldset{padding:22px;background:#f1f8fa;border-radius:18px}
+.topic-modal .topic-session label{background:white;border-color:#91b6c3}
+.topic-modal .topic-session label:has(:checked){background:#d8f1ed;outline-color:#078879}
+.topic-modal .topic-session h2{padding-bottom:16px;border-bottom:1px solid #dbe7ee}
+.topic-modal .topic-session [role=status]:not(:empty){background:#fff0c9;border-left:4px solid #dca72d}
+.example-equation{font-size:clamp(32px,4vw,60px);font-weight:900;padding:18px;background:#daf0ef;border-radius:16px;margin:18px 0}
+.example-count{font-size:17px!important;font-weight:900;color:#157577}
+.topic-modal .early-work article{background:white}
+.topic-modal .early-work ol{padding-left:24px;font-size:clamp(19px,1.7vw,26px);line-height:1.7}
+.learning-try{padding:clamp(18px,2.5vw,36px);border-radius:20px;background:#e0f2f0}
+.learning-try h2{margin-top:0}
+.learning-try fieldset{border:0;padding:0;margin:15px 0;min-width:0}
+.learning-try legend{font-weight:900;font-size:28px;margin-bottom:16px}
+.learning-try label{display:inline-flex;gap:8px;margin:5px;padding:12px 16px;background:white;border:1px solid #85b3b2;border-radius:12px;font-size:23px;cursor:pointer}
+.learning-controls{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:18px;background:white;border-radius:16px}
+.learning-controls button{font:800 17px Nunito,Arial,sans-serif;padding:12px 18px;border:1px solid #abc6d5;border-radius:10px;cursor:pointer;color:#123052;background:white}
+.learning-controls button:last-child{background:#078377;color:white}
+.learning-controls button:disabled{opacity:.45;cursor:default}
+/* Shared question layout for the pilot's learning, practice and test views. */
+.topic-modal .question-board{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin:24px 0}
+.topic-modal .question-board .question-display{font-size:clamp(28px,3.6vw,54px);line-height:1.25;font-weight:900;letter-spacing:-.025em;background:#daf0ef;border-radius:18px;padding:28px;margin:0}
+.topic-modal .question-board fieldset{margin:0;padding:0;background:transparent}
+.question-accessible{position:absolute;width:1px;height:1px;padding:0!important;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.topic-modal .topic-session .question-board label{justify-content:center;min-height:74px;border:2px solid #70aaa8;font-size:clamp(24px,2.5vw,36px);font-weight:900}
+.topic-modal .topic-session .question-board label input{accent-color:#057d74}
+.topic-modal progress{display:block;width:100%;height:10px;border:0;border-radius:10px;background:#d6e5ef;overflow:hidden;accent-color:#078779}
+.topic-modal progress::-webkit-progress-bar{background:#d6e5ef}
+.topic-modal progress::-webkit-progress-value{background:#078779;border-radius:10px}
+.topic-modal progress::-moz-progress-bar{background:#078779}
+.topic-modal .topic-controls{padding-top:18px;border-top:1px solid #d7e5ed;align-items:center}
+.topic-modal .topic-session .topic-controls button{background:white;color:#123052}
+.topic-modal .topic-session .topic-controls .check-button,.topic-modal .learning-try .action{background:#dba526;color:#102950;border:1px solid #b9840b;box-shadow:0 3px 0 #b9840b;padding:12px 22px;font-weight:900}
+.topic-modal .topic-session .topic-controls .next-button{background:#078779;color:white;border-color:#06685f}
+.topic-modal .topic-session .submit-button{background:#123052;color:white}
+.topic-modal .topic-session .topic-controls .hint-button{background:#fff4d6;border-color:#dfc168;color:#674c17}
+.topic-modal .topic-session button:disabled{opacity:.42;box-shadow:none}
+.topic-modal .learning-try .question-board{display:block;margin:0}
+.topic-modal .learning-try .question-display{padding:14px 0;background:transparent;font-size:32px}
+.topic-modal .learning-try fieldset{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+.topic-modal .learning-try label{margin:0}
+.topic-modal .learning-try .action:hover,.topic-modal .check-button:hover{filter:brightness(.95)}
+@media(max-width:760px){.topic-modal .question-board{grid-template-columns:1fr;gap:18px}.topic-modal .question-board .question-display{padding:20px}.topic-modal .topic-session .question-board label{min-height:58px}}
+/* Keep prose readable without treating a paragraph as a display equation. */
+.topic-modal .early-work{width:100%;max-width:1440px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,2vw,32px);align-items:start}
+.topic-modal .early-work>article,.topic-modal .learning-try{min-width:0}
+.topic-modal .example-prose{font-size:clamp(21px,1.65vw,28px);line-height:1.5;font-weight:700;letter-spacing:normal;overflow-wrap:anywhere}
+.topic-modal .topic-session .question-prose,.topic-modal .learning-try .question-prose{font-size:clamp(21px,1.8vw,29px);line-height:1.45;font-weight:800;letter-spacing:normal}
+.topic-modal .early-work ol{font-size:clamp(18px,1.35vw,23px);line-height:1.5}
+.topic-modal .early-work article h2{font-size:clamp(25px,2.1vw,36px)}
+@media(max-width:900px){.topic-modal .early-work{grid-template-columns:1fr}.topic-modal .early-work .example-prose{font-size:22px}}
+
+/* The first example remains visible on the lesson page. */
+main > .early-work .example-equation {background:#dff1ed;border-radius:16px;padding:22px;font-size:clamp(24px,3vw,40px);font-weight:900;color:#123052}
+main > .early-work .example-prose {font-size:clamp(20px,2vw,27px);line-height:1.5;overflow-wrap:anywhere}
+main > .early-work .concept-explanation,.topic-modal .concept-explanation {font-size:clamp(18px,1.5vw,22px);line-height:1.65;font-weight:500}
+main > .early-work ol {font-size:19px;line-height:1.7;padding-left:25px}
+main > .early-work .learning-try {background:#e0f2ef;padding:28px;border-radius:20px}
+main > .early-work .learning-try fieldset {display:flex;gap:10px;flex-wrap:wrap;border:0;padding:0}
+main > .early-work .learning-try label {display:flex;align-items:center;gap:10px;padding:15px;background:white;border:1px solid #9ebfc6;border-radius:12px}
+main > .early-work .learning-try .action {background:#dba526;color:#102950;border:1px solid #b9840b}
+main > .early-work .question-display {font-size:25px;font-weight:800;line-height:1.4}
+main > .early-work .learning-controls {grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}
+main > .early-work .learning-controls button {padding:12px 20px;border:1px solid #9ebfc6;border-radius:12px;background:white;color:#123052;font:800 17px Nunito,sans-serif;cursor:pointer}
+main > .early-work .learning-controls button:last-child {background:#078779;color:white}
+main > .early-work .learning-controls button:disabled {opacity:.45;cursor:default}
+
+[role="status"]:not(:empty) {display:block;margin-top:0.8rem;padding:0.85rem 1rem;border:1px solid #b6cfca;border-radius:10px;background:#f1f8f6;color:#193e36;line-height:1.5;}

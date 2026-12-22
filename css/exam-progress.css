@@ -1,0 +1,19 @@
+.exam-sync {
+  margin: .65rem 0;
+  padding: .6rem .9rem;
+  border-radius: .75rem;
+  color: #115348;
+  background: #e9f7f2;
+  font: 700 .9rem/1.55 Nunito, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.exam-sync button {
+  margin-inline-start: .6rem;
+  background: white;
+  color: #155347;
+  border: 1px solid #85b7a6;
+  border-radius: .5rem;
+  font: inherit;
+  padding: .35rem .7rem;
+  cursor: pointer;
+}

@@ -1,0 +1,35 @@
+#gk :is(#gk-lesson,#gkp-play,#project){display:flow-root}
+#gk .sc button.gk-photo{
+  display:block;position:relative;float:right;width:min(36%,340px);height:auto;min-height:0;overflow:hidden;
+  margin:0 0 18px 24px;padding:0;border:0;border-radius:18px;background:#e6f4ef;cursor:zoom-in;
+  box-shadow:0 4px 14px #123e4714
+}
+#gk .gk-photo img{display:block;width:100%;height:auto;aspect-ratio:1.52;object-fit:cover;margin:0}
+#gk .gk-photo span{
+  position:absolute;right:9px;bottom:9px;color:white;background:#07353bea;border:1px solid #ffffff7a;
+  border-radius:22px;font:900 14px/1.2 Nunito,Arial,sans-serif;padding:6px 11px
+}
+#gk .gk-photo:hover span{background:#00675c}
+#gk :is(.sc-lab,.sc-options,.gkp-options,.sc-steps,.sc-result,#project label,.daily .sc-row){clear:both}
+#gk .gk-detail{
+  box-sizing:border-box;width:min(94vw,710px);max-height:93dvh;overflow:auto;color:#153657;
+  border:0;border-radius:20px;background:white;padding:14px;box-shadow:0 12px 50px #001d2866
+}
+#gk .gk-detail::backdrop{background:#04272dd9}
+#gk .gk-detail form{text-align:right;margin:0 0 10px}
+#gk .gk-detail button{font:900 16px Nunito,sans-serif;border:0;border-radius:10px;background:#075d56;color:white;padding:11px 18px;cursor:pointer}
+#gk .gk-detail img{display:block;width:100%;height:auto;object-fit:contain;max-height:61dvh;border-radius:12px}
+#gk .gk-detail p{font:900 19px/1.3 Nunito,Arial,sans-serif;margin:12px 0 4px}
+#gk .gk-detail small{color:#506270;font-size:14px}
+#gk :is(.gkp-list,.gkp-mix,.gkx-trails,.gk-strip) img.s4-image{
+  width:100%;display:block;height:auto;aspect-ratio:2;object-fit:cover;border-radius:14px;margin:0 0 14px
+}
+#gk :is(.gkp-mix,.gk-strip) img.s4-image{aspect-ratio:3;max-height:190px}
+#gk .gk-strip{max-width:560px;margin:auto}
+#gk .gkp-panorama{display:block;width:100%;height:auto;max-height:235px;object-fit:cover;border-radius:20px;margin:12px 0 21px}
+@media(max-width:700px){
+  #gk .sc button.gk-photo{float:none;width:100%;max-width:400px;margin:0 auto 16px;border-radius:14px}
+  #gk .gk-photo img{aspect-ratio:1.86}
+  #gk .gk-photo span{font-size:13px;padding:5px 9px}
+}
+@media print{#gk :is(.gk-photo,.gk-detail){display:none!important}}

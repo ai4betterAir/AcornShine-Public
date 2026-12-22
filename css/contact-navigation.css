@@ -1,0 +1,37 @@
+.as-contact{white-space:nowrap}
+.as-contact-shortcut{
+  display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;
+  padding:6px 12px!important;font:800 15px/1.25 Nunito,system-ui,sans-serif!important;
+  background:#effaf6!important;color:#00565b!important;border-radius:12px;
+  text-decoration:none;flex:none;box-sizing:border-box
+}
+.as-contact-shortcut:hover{text-decoration:underline}
+body>header:has(>.as-contact-shortcut){flex-wrap:wrap;height:auto;row-gap:6px}
+body>header:has(>.as-contact-shortcut)>.as-contact-shortcut{margin-inline:4px}
+#lesson header:has(.as-contact){flex-wrap:wrap;height:auto}
+#lesson header nav:has(.as-contact){flex-wrap:wrap}
+@media (min-width:861px){
+  .home-refresh .nav-shell{gap:2vw}
+  .home-refresh .nav-shell .main-nav{gap:min(1.5vw,24px)}
+  .home-refresh .nav-shell .nav-menu{gap:1vw;min-width:0}
+  .home-refresh .nav-shell .main-nav{flex:1 1 auto;min-width:0;flex-wrap:wrap;row-gap:0}
+  .home-refresh .nav-shell .nav-actions{flex:none;white-space:nowrap}
+  .home-refresh .nav-shell:has(.account-dropdown) .main-nav{gap:1vw}
+  .home-refresh .nav-shell{font-size:clamp(14px,1.53vw,21px)}
+  body>header.as-mobile-ready:not(.rs-top) nav:has(.as-contact){flex-wrap:wrap;row-gap:3px}
+}
+@media (max-width:860px){
+  body>header.as-mobile-ready nav .as-contact-item{display:block!important}
+  .as-contact-shortcut{font-size:14px!important;padding-inline:9px!important}
+}
+@media print{.as-contact{display:none!important}}
+#lesson .crumb:has(.as-contact-lesson){flex-wrap:wrap;overflow:visible;height:auto}
+#lesson .crumb .as-contact-lesson{display:inline-block;margin-inline-start:1em;text-decoration:underline;text-underline-offset:.15em}
+@media(min-width:861px) and (max-width:1100px){
+ .home-refresh .nav-shell .main-nav,.home-refresh .nav-shell .nav-actions{gap:1vw}
+ .home-refresh .nav-shell .brand{flex-basis:18%}
+}
+/* Compact maths practice hides surplus subject shortcuts. Keep help available. */
+@media(min-width:861px){
+ body .practice-header #practiceNav a.as-contact-item{display:inline-flex!important;align-items:center}
+}

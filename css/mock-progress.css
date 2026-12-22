@@ -1,0 +1,22 @@
+.mock-sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .65rem 0;
+  padding: .65rem .9rem;
+  border-radius: .8rem;
+  background: #e9f7f2;
+  color: #104c42;
+  font: 700 .92rem/1.5 Nunito, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.mock-sync button {
+  color: #104c42;
+  background: white;
+  border: 1px solid #80b9ab;
+  padding: .4rem .75rem;
+  border-radius: .5rem;
+  font: inherit;
+  cursor: pointer;
+}

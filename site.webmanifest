@@ -1,0 +1,54 @@
+{
+  "name": "Acorn & Shine",
+  "short_name": "Acorn Shine",
+  "description": "Learn, practise and build confidence across K–6 Maths, English and Science, NAPLAN, Opportunity Class and Selective school preparation.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7EF",
+  "theme_color": "#005E64",
+  "icons": [
+    {
+      "src": "assets/acorn-and-shine-icon.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/acorn-and-shine-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/acorn-and-shine-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "scope": "./",
+  "lang": "en-AU",
+  "dir": "ltr",
+  "categories": [
+    "education"
+  ],
+  "orientation": "any",
+  "shortcuts": [
+    {
+      "name": "Choose a year",
+      "short_name": "Learn",
+      "url": "./index.html#grades"
+    },
+    {
+      "name": "My Practice",
+      "short_name": "Practice",
+      "url": "./practice.html"
+    },
+    {
+      "name": "My Dashboard",
+      "short_name": "Dashboard",
+      "url": "./dashboard.html"
+    }
+  ]
+}

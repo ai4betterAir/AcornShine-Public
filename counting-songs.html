@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-AU">
+<head><script src="js/practice-service.js?v=1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kindergarten Counting Songs | Acorn &amp; Shine</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+  <link rel="stylesheet" href="css/k-number-one.css">
+  <link rel="stylesheet" href="css/counting-songs.css?v=sing16">
+  <script defer src="js/k-path.js?v=sing16"></script>
+  <script defer src="js/song-scenes.js?v=sing16"></script>
+  <script defer src="js/counting-songs.js?v=guided1"></script>
+<script type="module" src="js/contact-navigation.js?v=1"></script>
+<meta name="description" content="Practise counting with Kindergarten number songs and explore the numbers from 1 to 20.">
+<link rel="canonical" href="https://acornandshine.com/counting-songs.html">
+<meta property="og:url" content="https://acornandshine.com/counting-songs.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kindergarten Counting Songs | Acorn &amp; Shine">
+<meta property="og:description" content="Practise counting with Kindergarten number songs and explore the numbers from 1 to 20.">
+<meta property="og:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kindergarten Counting Songs | Acorn &amp; Shine">
+<meta name="twitter:description" content="Practise counting with Kindergarten number songs and explore the numbers from 1 to 20.">
+<meta name="twitter:image" content="https://acornandshine.com/assets/homepage/oak/open-book.webp">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<link rel="manifest" href="site.webmanifest">
+</head>
+<body>
+  <header>
+    <a href="index.html"><img src="assets/acorn-and-shine-logo-transparent.png?v=89f3b1d5" alt="Acorn &amp; Shine"></a>
+    <a id="back" href="kindergarten-number-one.html">← Counting to 20</a>
+  </header>
+  <main>
+    <nav aria-label="Counting songs">
+      <a href="?song=1">1 to 10</a>
+      <a href="?song=2">11 to 20</a>
+      <a href="?song=3">Up &amp; down</a>
+    </nav>
+    <article>
+      <h1></h1>
+      <div id="scene">
+        <div id="number"></div>
+        <div id="pictures" aria-hidden="true"></div>
+        <div id="refrain" hidden aria-hidden="true">♪ ♫ ♪</div>
+      </div>
+      <p id="lyric"></p>
+      <div id="timeline">
+        <span id="time">0:00</span>
+        <input type="range" min="0" max="100" step="0.1" value="0" aria-label="Song position">
+        <span id="length"></span>
+      </div>
+      <div id="controls">
+        <button id="replay">↺ Replay</button>
+        <button id="play" class="primary">▶ Play</button>
+        <button id="stop">■ Stop</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <audio preload="metadata"></audio>
+      <noscript>Turn on JavaScript to play the counting songs.</noscript>
+    </article>
+    <footer>
+      <a href="subject.html?year=K&amp;subject=maths">All maths topics</a>
+      <a id="next"></a>
+    </footer>
+  </main>
+</body>
+</html>

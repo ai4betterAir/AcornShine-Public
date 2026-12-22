@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-labelledby="title desc">
+<title id="title">GoThriveUp</title><desc id="desc">GoThriveUp open book logo with sunrise and the tagline Small Steps Brighter Futures.</desc>
+<defs>
+  <linearGradient id="bookL" x1="0" x2="1"><stop stop-color="#0872D7"/><stop offset="1" stop-color="#0A49A6"/></linearGradient>
+  <linearGradient id="bookR" x1="0" x2="1"><stop stop-color="#0A4AA5"/><stop offset="1" stop-color="#18A7EA"/></linearGradient>
+  <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFD84A"/><stop offset="1" stop-color="#FF9C1A"/></linearGradient>
+  <linearGradient id="up" x1="0" x2="1"><stop stop-color="#11A96E"/><stop offset="1" stop-color="#18BC7D"/></linearGradient>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#123E73" flood-opacity=".15"/></filter>
+</defs>
+<g transform="translate(8 11)" filter="url(#soft)">
+  <path d="M24 98Q72 73 132 111v41Q76 117 24 140Z" fill="#0B4AA2"/>
+  <path d="M242 98q-49-25-110 13v41q58-35 110-12Z" fill="#1269D2"/>
+  <path d="M39 76q42-14 93 28v24Q86 95 39 101Z" fill="#21B4E8"/>
+  <path d="M227 76q-42-14-95 28v24q47-33 95-27Z" fill="#23AEE5"/>
+  <path d="M132 111Q108 60 80 50q35 31 52 71Z" fill="url(#bookL)"/>
+  <path d="M133 111q24-51 54-61-36 31-55 71Z" fill="url(#bookR)"/>
+  <path d="M45 144q43 15 87-4" fill="none" stroke="#18A760" stroke-width="8" stroke-linecap="round"/>
+  <path d="M221 144q-44 15-89-4" fill="none" stroke="#18A760" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="133" cy="38" r="13" fill="url(#sun)"/>
+  <g stroke="#FFB719" stroke-width="4" stroke-linecap="round">
+    <path d="M133 4v10"/><path d="M99 14l8 8"/><path d="M167 14l-8 8"/><path d="M89 39h12"/><path d="M165 39h12"/>
+  </g>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="800">
+  <text x="285" y="112" font-size="86" fill="#0A3F86">Skill</text>
+  <text x="469" y="112" font-size="86" fill="url(#up)">UP</text>
+</g>
+<text x="290" y="151" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#173B78">Small Steps</text>
+<circle cx="420" cy="145" r="4" fill="#FFB719"/>
+<text x="437" y="151" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#173B78">Brighter Futures</text>
+</svg>
