@@ -1,0 +1,30 @@
+.lr-card{min-width:0;grid-column:1/-1;overflow-wrap:anywhere;color:#183855;container-type:inline-size}
+.lr-card[hidden],.lr-card [hidden]{display:none!important}
+.lr-heading,.lr-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lr-heading h2{scroll-margin:90px;margin:0}
+.lr-action{background:#edf7f6;border:1px solid #b5dcd5;min-height:44px;border-radius:12px;padding:8px 14px;color:#06655f;cursor:pointer;font:700 14px system-ui}
+.lr-action:hover{background:#d8f1ed}
+.lr-action:disabled{opacity:.55;cursor:default}
+.lr-card :is(select,button):focus-visible{outline:3px solid #2860af;outline-offset:2px}
+.lr-card .lr-count{color:#355674;font:600 14px/1.55 system-ui;margin:12px 0 0}
+.lr-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 10px}
+.lr-filters label{font:600 13px/1.45 system-ui;display:grid;gap:5px;min-width:0}
+.lr-card select{width:100%;max-width:100%;min-width:0;background:white;border:1px solid #b9cbda;border-radius:10px;padding:7px;color:#163d5c;font:500 14px system-ui;min-height:44px}
+.lr-list{padding:0;margin:8px 0 0;list-style:none}
+.lr-row{display:grid;align-items:center;gap:14px;grid-template-columns:minmax(0,1fr) 138px 145px;border-top:1px solid #dfe8ee;padding:16px 0;font:500 15px/1.45 system-ui}
+.lr-row>div{display:grid;min-width:0;gap:4px}
+.lr-row small{font:500 13px/1.45 system-ui;color:#516882}
+.lr-row .lr-level{color:#096960;font-weight:700}
+.lr-row .lr-mark{text-align:right}
+.lr-row .lr-progress{justify-items:start}
+.lr-open,.lr-done{border-radius:8px;padding:3px 9px;background:#fff2cf;color:#795100;font-size:13px;font-weight:700}
+.lr-done{background:#ddf5ed;color:#076156}
+.lr-pager:not(:empty){border-top:1px solid #dfe8ee;padding-top:14px}
+@container (max-width:680px){
+ .lr-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .lr-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:14px}
+ .lr-info{grid-column:1/-1}
+ .lr-row small{font-size:12px}
+ .lr-action{padding:7px 10px;font-size:13px}
+}
+@container (max-width:260px){.lr-filters,.lr-row{grid-template-columns:minmax(0,1fr)}.lr-row .lr-mark{text-align:left}}

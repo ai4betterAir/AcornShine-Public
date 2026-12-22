@@ -1,6 +1,7 @@
 import {prepareWorkspace,updateSnapshot} from './learning-dashboard.js?v=1';
 import {icon} from './admin-icons.js';
-let updateHeading;
+import {mountLearning} from './learning-results.js?v=1';
+let updateHeading, refreshLearning;
 import {mountRegion,regionValues} from './education-region.js';
 import {reminderSummary,profileChanges} from './dashboard-finish-model.js';
 import {progressAnalytics,recommendations,scoreValid,subjectName} from './learning-analytics.js';
@@ -328,6 +329,19 @@ async function init() {
   render();
   bindEvents();
   setupDashboardNavigation();
+  if (!demoRole && ['student','parent','teacher'].includes(profile.role)) {
+    refreshLearning = mountLearning({
+      client:supabase,role:profile.role,owner:user.id,
+      go:()=>showSection('progress','Progress'),
+      scope:()=>{
+        if (profile.role==='student') return {student:user.id,group:null,people:[{id:user.id}]};
+        if (profile.role==='parent') return {student:parentSelected==='all'?null:parentSelected,group:null,people:children};
+        const ids=new Set(groupLearners(classMembers,classes,user.id,teacherSelected));
+        return {student:teacherLearner==='all'?null:teacherLearner,
+          group:teacherSelected==='all'?null:teacherSelected,people:teacherPeople.filter(p=>ids.has(p.id))};
+      }
+    });
+  }
   renderReminders();
   if (!demoRole && ['parent','teacher'].includes(profile.role) && $('studentInvites')) {
     const host = $('studentInvites');
@@ -483,7 +497,7 @@ function configureParentScope(){
  if(parentSelected!=='all'&&!children.some(c=>c.id===parentSelected))parentSelected='all';
  select.replaceChildren(new Option('All linked children','all'),...children.map(c=>new Option(c.full_name||'Learner',c.id)));
  select.value=parentSelected;select.disabled=!children.length;
- $('parentScopeStatus').textContent=children.length?'The filter applies to family writing. Class submissions include all linked children.':'No active approved child connections yet.';
+ $('parentScopeStatus').textContent=children.length?'This filter covers practice, tests and family writing. Class submissions include all linked children.':'No active approved child connections yet.';
  select.onchange=()=>{parentSelected=select.value;
    document.dispatchEvent(new CustomEvent('parent-scope-changed',{detail:{childId:parentSelected}}));
    renderParent();renderProgress();applyAssignmentBoardSummary();renderReminders();
@@ -583,7 +597,7 @@ function renderTeacher() {
  }).join('')+'</div>':empty('No active learning groups','Create a group to organise learners.');
  $('primaryPanel').querySelectorAll('[data-teacher-focus]').forEach(b=>b.onclick=()=>{$('teacherGroupScope').value=b.dataset.teacherFocus;$('teacherGroupScope').onchange();showSection('work',$('workNav').textContent);$('workSection').querySelector('[data-board-filter=all]')?.click();});
  $('progressPanel').innerHTML=rows?subjectProgress(parentReportRecords(rows)):empty('Combined progress unavailable','Refresh the assignment board.');
- $('progressPanel').closest('.panel').querySelector('h2').textContent='Group progress by subject';
+ $('progressPanel').closest('.panel').querySelector('h2').textContent='Group assignment progress';
  $('quickActions').innerHTML='<button class="quick-action" data-open="assignmentModal"><strong>Create an assignment</strong><span>Choose content, group and due date</span></button><button class="quick-action" data-open="addStudentModal"><strong>Add connected student</strong><span>Place an already connected learner into a group</span></button><button class="quick-action" data-open="classModal"><strong>Create a learning group</strong><span>Set up a class, batch or subject group</span></button>';
  if(demoRole)$('quickActions').querySelectorAll('button').forEach(b=>b.disabled=true);
  $('insightPanel').innerHTML=summary?'<strong>'+summary.completed.length+' submitted · '+summary.overdue+' overdue</strong>Review individual results and support learners without ranking them.':'<strong>Assignment data unavailable</strong>Refresh the assignment board to view the combined results.';
@@ -608,8 +622,8 @@ function studentMetrics(open,completed,marks,max,accuracy){
   metrics([
     {label:'To do',value:open,note:'Open assignments'},
     {label:'Submitted',value:completed,note:'Work handed in'},
-    {label:'Marks earned',value:marks,note:max?'Out of '+max+' available':'No scores yet'},
-    {label:'Accuracy',value:accuracy===null?'—':accuracy+'%',note:'Recorded scores'}
+    {label:'Marks earned',value:marks,note:max?'Out of '+max+' available':'No assignment scores yet'},
+    {label:'Accuracy',value:accuracy===null?'—':accuracy+'%',note:'Assignment scores'}
   ]);
 }
 
@@ -653,7 +667,7 @@ function renderParent() {
   }).join('')+'</div>':empty('No child linked yet','Create a private registration link, or enter your child’s Acorn & Shine ID if they already have an account.');
   $('primaryPanel').querySelectorAll('[data-parent-focus]').forEach(b=>b.onclick=()=>{$('parentChildScope').value=b.dataset.parentFocus;$('parentChildScope').onchange();showSection('work',$('workNav').textContent);$('workSection').querySelector('[data-board-filter=all]')?.click();});
   $('progressPanel').innerHTML=rows?subjectProgress(parentReportRecords(rows)):empty('Combined progress unavailable','Refresh the assignment board to load family and teacher work.');
-  $('progressPanel').closest('.panel').querySelector('h2').textContent='Learning progress';
+  $('progressPanel').closest('.panel').querySelector('h2').textContent='Assignment progress';
   $('quickActions').innerHTML='<button class="quick-action" data-open="familyModal"><strong>Link a child by Acorn &amp; Shine ID</strong><span>Enter the ID shown in your child’s dashboard</span></button><a class="quick-action" href="parents.html"><strong>Parent guide</strong><span>Help with learning without adding pressure</span></a>';
   $('insightPanel').innerHTML=learners.length?'<strong>'+esc(learners.length===1?learners[0].full_name:'Family summary')+'</strong>Focus first on open or overdue work, then celebrate completion and effort.':'<strong>Connect securely</strong>Use your child’s ID to request a connection. Approval is not independent verification of parental responsibility.';
 }
@@ -673,13 +687,13 @@ function validProgressScore(item) { return !!item.submitted_at && scoreValid(ite
 function subjectProgress(list) {
  const records=list.map(r=>({...r,subject:r.subject||assignments.find(a=>a.id===r.assignment_id)?.subject}));
  const result=progressAnalytics(records);
- if(!result.subjects.length)return empty('No recorded work yet','Subject results will appear after submission.');
+ if(!result.subjects.length)return empty('No recorded assignments yet','Subject results will appear after submission.');
  return '<p class="panel-subtitle">Weighted recorded accuracy by subject</p>'+result.subjects.map(r=>'<div class="subject-progress-row"><b>'+esc(r.subject)+' <small>('+r.scored+' scored / '+r.completed+' submitted)</small></b><div class="progress-bar" role="img" aria-label="'+esc(r.accuracy===null?'No scored work':r.accuracy+' percent')+'"><span style="width:'+(r.accuracy??0)+'%"></span></div><strong>'+(r.accuracy===null?'—':r.accuracy+'%')+'</strong></div>').join('');
 }
 
 function scoreSummary(list) {
   const scored = list.filter(item => item.submitted_at && item.score != null && Number.isFinite(Number(item.score)) && Number.isFinite(Number(item.max_score)) && Number(item.max_score)>0 && Number(item.score)>=0 && Number(item.score)<=Number(item.max_score)).sort((a,b)=>new Date(b.submitted_at)-new Date(a.submitted_at)).slice(0,6);
-  if (!scored.length) return empty('No scored work yet','Accuracy and progress will appear after a scored submission.');
+  if (!scored.length) return empty('No scored assignments yet','Accuracy and progress will appear after a scored submission.');
   return `<div class="task-list">${scored.map(item=>{const pct=Math.round(Number(item.score)/Number(item.max_score)*100);return `<div><div class="panel-heading"><span class="item-title">${formatDate(item.submitted_at)}</span><strong>${pct}%</strong></div><div class="progress-bar"><span style="width:${pct}%"></span></div></div>`}).join('')}</div>`;
 }
 
@@ -817,7 +831,7 @@ function renderProgress(){
   renderAdultReports();return;
  }
  const records=parentReportRecords(rows),all=progressAnalytics(records),work=studentWorkSummary(rows);
- host.innerHTML='<div class="panel-heading"><div><h2>Learning history</h2><p class="panel-subtitle">Teacher and family assignments · recorded results</p></div><label>Reporting period<select id="learningHistoryPeriod"><option value="0">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div><div id="learningAnalyticsContent"></div><p class="panel-subtitle">Current workload: '+work.actionable.length+' to do · '+work.overdue+' overdue · '+work.scheduled+' scheduled · '+work.closed+' closed. Workload is not restricted by the history period.</p>'+ (profile.role==='student'?learningMilestones(all.rows):'')+'<p class="panel-subtitle">Latest recorded submission per learner and assignment within the period. Scores are not independently verified; practice history is separate. Different topics and task difficulty limit comparisons over time.</p>';
+ host.innerHTML='<div class="panel-heading"><div><h2>Assignment history</h2><p class="panel-subtitle">Teacher and family assignments · recorded results</p></div><label>Reporting period<select id="learningHistoryPeriod"><option value="0">All available dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div><div id="learningAnalyticsContent"></div><p class="panel-subtitle">Current workload: '+work.actionable.length+' to do · '+work.overdue+' overdue · '+work.scheduled+' scheduled · '+work.closed+' closed. Workload is not restricted by the history period.</p>'+ (profile.role==='student'?learningMilestones(all.rows):'')+'<p class="panel-subtitle">Latest recorded submission per learner and assignment within the period. Scores are not independently verified; practice history is separate. Different topics and task difficulty limit comparisons over time.</p>';
  const select=$('learningHistoryPeriod');select.value=String(analyticsPeriod);
  const draw=()=>{
   const result=progressAnalytics(records,analyticsPeriod);
@@ -889,6 +903,7 @@ function showSection(name,title){
  document.querySelectorAll('.dashboard-section').forEach(x=>x.classList.toggle('active',x.id===name+'Section'));
  document.querySelectorAll('.dashboard-nav button').forEach(x=>{const active=x.dataset.section===name;x.classList.toggle('active',active);x.setAttribute('aria-current',active?'page':'false');});
  setMobileMenu(false);
+ if(name==='progress'||name==='overview')refreshLearning?.();
  if(updateHeading)updateHeading(name);else $('pageTitle').textContent=title;
  $('pageTitle').focus({preventScroll:true});
  window.scrollTo(0,0);
