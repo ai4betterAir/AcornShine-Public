@@ -102,17 +102,47 @@
       if(host.isConnected)host.inert=true;
       status(message,'Reload',()=>location.reload());
     }
-    let sent;
+    // The connection may drop after the database commits. Before retrying,
+    // accept only the exact version and contents sent by this tab.
+    let sent,uncertain,retryTimer,failures=0;
+    const same=(a,b)=>a&&b&&a.version===b.version&&a.seed===b.seed&&a.bank_id===b.bank_id&&
+      a.position===b.position&&a.deadline_ms===b.deadline_ms&&a.score===b.score&&
+      JSON.stringify(a.answers)===JSON.stringify(b.answers);
+    async function reconcile(){
+      const {data,error}=await client.from(table).select('*').match(key).maybeSingle();
+      if(error)throw error;
+      if(same(data,uncertain)){
+        version=data.version;
+        if(sent===row){
+          if(local()?.version===version-1){
+            try{localStorage.removeItem(cache)}catch{}
+          }
+          show();return true;
+        }
+        backup();
+      }else if((data?.version||0)!==version){
+        stop('Another device saved a newer test.');return true;
+      }
+      return false;
+    }
     async function flush(){
       if(busy||blocked||!row)return;
       busy=true;
+      clearTimeout(retryTimer);retryTimer=null;
       try{
+        if(uncertain){
+          if(!await verify(student_id))throw Error('Account unavailable');
+          const finished=await reconcile();
+          uncertain=null;
+          if(finished){failures=0;return}
+        }
         do{
           sent=row;
           if(!await verify(student_id))throw Error('Account unavailable');
           const payload={...sent,version:version+1};
           delete payload.best;delete payload.updated_at;
           const query=client.from(table);
+          uncertain=payload;
           const result=await (version ? query.update(payload).match(key).eq('version',version)
             : query.insert(payload)).select('version,best').maybeSingle();
           if(result.error || !result.data){
@@ -121,6 +151,8 @@
             }
             throw result.error;
           }
+          uncertain=null;
+          failures=0;
           version=result.data.version;
           if(sent!==row)backup();
           else if(local()?.version===version-1){
@@ -130,7 +162,13 @@
         clearTimeout(waiting);
         show();
       }catch{
-        status(backup()?'Saved on this device only.':'Save failed. Keep this page open.','Retry',flush);
+        const cached=backup();
+        if(++failures<=3 && owner()===student_id){
+          status(cached?'Saved on this device. Retrying account save…':'Keep this page open. Retrying…');
+          retryTimer=setTimeout(flush,1500*2**(failures-1));
+        }else{
+          status(cached?'Saved on this device only.':'Save failed. Keep this page open.','Retry',flush);
+        }
       }finally{busy=false}
     }
     status('Loading test…');
@@ -163,6 +201,7 @@
         if(row&&row.position===position&&row.score===score&&JSON.stringify(row.answers)===JSON.stringify(answers))return;
         row={...key,seed:value,bank_id:signature,deadline_ms:deadline,answers,position,score};
         status('Saving…');backup();clearTimeout(waiting);
+        if(retryTimer&&failures>0&&failures<=3)return;
         if(defer)waiting=setTimeout(flush,320);else flush();
       }
     };
