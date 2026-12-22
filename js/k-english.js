@@ -683,7 +683,7 @@ const mistakes = [];
       find('.ke-speak').onclick = () => speak(q.voice + ' ' + order + '.');
     }
     const options = [...panel.querySelectorAll('.ke-option')];
-    if(!test && i%2){
+    if(!q.markId && !test && i%2){
       const word=v=>v.includes('ke-picture')?v.split('</span>').at(-1):v;
       window.ResponseLab?.attach(find('.ke-choices'),null,word(q.answers[0]),q.prompt,'grammar',
         {values:choices.map(word),selector:'.ke-option',retry:true});
@@ -704,9 +704,11 @@ const mistakes = [];
         b.nextElementSibling.setAttribute('aria-label', 'Hear ' + spoken);
         b.nextElementSibling.onclick = () => speak(spoken);
       }
-      b.onclick = () => {
+      b.onclick = async () => {
         if (done) return;
-        const right = choices[j] === q.answers[0];
+        q.pick=choices[j];
+        if(!test&&!await acornMark(q,q.pick))return;
+        const right = test || choices[j] === q.solution;
         if (first && !right) mistakes.push([q, choices[j]]);
         first = false;
         const note = find('.ke-note');
@@ -728,7 +730,12 @@ const mistakes = [];
       };
     });
   }
-  function finish() {
+  async function finish() {
+    if(test){
+      if(!await acornSubmit(list,list.map(q=>q.pick)))return;
+      mistakes.length=0;
+      for(const q of list)if(q.pick!==q.solution)mistakes.push([q,q.pick]);
+    }
     const score = list.length - mistakes.length;
     if(window.grammarLesson)window.saveLanguageResult?.(test?'test':'practice',score,list.length);
     if (test && !window.saveLanguageResult) {
@@ -760,7 +767,7 @@ const mistakes = [];
                   '</div>You chose ' +
                   selected +
                   ' · Answer <b>' +
-                  q.answers[0] +
+                  q.solution +
                   '</b><p>' +
                   q.why +
                   '</p>' +

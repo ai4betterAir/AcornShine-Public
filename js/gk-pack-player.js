@@ -177,7 +177,7 @@ window.gkPacks=async function({main,year,hub,label,yearPicker,params,link,shuffl
  const data=await acornDraw({kind:'pack-round',year,unit:0,rows:refs.slice(i,i+40)});
  data.forEach((row,j)=>Object.assign(selected[i+j],row))
  }
- const items=rows.map(([art,q,choices,why],i)=>({ref:session.byRow.get(rows[i]),art,q,choices:shuffle(choices),why,answer:choices[0]}));
+ const items=rows.map(([art,q,choices,why,markId],i)=>({markId,ref:session.byRow.get(rows[i]),art,q,choices:shuffle(choices),why,answer:markId?undefined:choices[0]}));
  const total=items.length,last=total-1,senior=Number(year)>=3;
  let index=0,done=false,timer;
  const deadline=custom?.seconds?Date.now()+custom.seconds*1000:null;
@@ -208,8 +208,8 @@ window.gkPacks=async function({main,year,hub,label,yearPicker,params,link,shuffl
      (feedback&&!correct?action('retry','Try again'):'')+action('next',index<last?'Next →':test?'Submit test':'See results',true,!picked)+'</div>';
    tick();if(move)focusHeading();
  }
- function finish(expired=false){
-   if(done)return;
+ async function finish(expired=false){
+   if(done)return;if(test&&!await acornSubmit(items,items.map(q=>q.first)))return;
    done=true;
    clearInterval(timer);
    if(test)session.record(items.filter(t=>t.first!==undefined).map(t=>[t.ref,t.first===t.answer]));
@@ -226,13 +226,14 @@ window.gkPacks=async function({main,year,hub,label,yearPicker,params,link,shuffl
        '<strong>Answer · '+html(t.answer)+'</strong><p>'+html(t.why)+'</p>'+(senior?window.GKCoach.steps(html,t.q,t.answer,t.why):'')+'</details>').join('');
    focusHeading();
  }
- box.onclick=e=>{
+ box.onclick=async e=>{
    if(done)return;
    if(deadline&&Date.now()>=deadline){finish(true);return}
    const btn=e.target.closest('button');
    if(!btn||btn.disabled)return;
    const item=items[index];
    if(btn.hasAttribute('data-choice')){
+     if(!test&&!await acornMark(item,item.choices[Number(btn.dataset.choice)]))return;
      item.pick=item.choices[Number(btn.dataset.choice)];
      if(!test&&item.first===undefined)session.record([[item.ref,item.pick===item.answer]]);
      if(test||item.first===undefined)item.first=item.pick;

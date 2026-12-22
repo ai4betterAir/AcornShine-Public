@@ -143,6 +143,7 @@ function numberWork(text, answer) {
 }
 
 export function guidance(q, subject, year, topic) {
+  if(q.markId&&q.answer==null){const [think,hint]=tutorHints(subject,year);return {think,hint}}
   const answer = q.choices[q.answer],
     text = q.text;
   const specific = subject === 'Maths' && numberWork(text, answer);

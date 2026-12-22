@@ -1,8 +1,8 @@
-import { getPracticeBank, makePractice } from './student-practice-bank.js?v=practice-54bffe8fbf';
+import { getPracticeBank, makePractice } from './student-practice-bank.js?v=practice-7d09400cbd';
 import { photos } from './practice-photos.js?v=gk2';
 import { practiceStore } from './student-practice-store.js?v=gk1';
-import { progress, label, newSession, choose, check, move, YEARS, SUBJECTS } from './student-practice-model.js?v=gk1';
-import { guidance } from './practice-guidance.js?v=sets1';
+import { progress, label, newSession, choose, check, move, YEARS, SUBJECTS } from './student-practice-model.js?v=practice-7d09400cbd';
+import { guidance } from './practice-guidance.js?v=practice-7d09400cbd';
 import { practiceRecommendations } from './adaptive-practice.js?v=20261212';
 const host = document.getElementById('studentPracticeSession'),
   saveStatus = document.getElementById('sessionSaveStatus');
@@ -287,7 +287,7 @@ function render(focus = false) {
   const numeric = q.shortAnswer && globalThis.MathsResponse
     ? {text:q.text, answer:q.choices[q.answer]} : null;
   const word = q.fillIn && globalThis.ResponseLab
-    ? ResponseLab.task(q.choices[q.answer],q.text,q.choices,session.subject==='Maths'?'maths':q.topic?.includes('gram')?'grammar':'reading') : null;
+    ? (!checked&&q.markId ? {key:'',label:'Type your choice',clue:q.choices.join('  ·  '),matches:()=>false} : ResponseLab.task(q.choices[q.answer],q.text,q.choices,session.subject==='Maths'?'maths':q.topic?.includes('gram')?'grammar':'reading')) : null;
   const guide = guidance(q, session.subject, session.year_level, topicName(q));
   const indices = mistakesOnly ? wrong : state.questions.map((_, n) => n);
   const at = indices.indexOf(i),
@@ -365,7 +365,7 @@ function render(focus = false) {
     const checkButton = node('practiceCheck');
     const area = node('numericResponse');
     const choice = q.choices[q.answer];
-    if (session.subject==='Maths' && ResponseLab.needList(q.text,choice)) {
+    if (choice!=null && session.subject==='Maths' && ResponseLab.needList(q.text,choice)) {
       const list=document.createElement('p');
       list.textContent=q.choices.join('  ·  ');
       area.append(list);
@@ -407,7 +407,20 @@ function render(focus = false) {
       if (help) node('practiceFeedback').prepend(help + ' ');
     }
   }
-  node('practiceCheck').onclick = () => {
+  node('practiceCheck').onclick = async () => {
+    if(!checked&&q.markId){
+      const raw=entry?.value.trim();
+      if(numeric&&!MathsResponse.parse(numberText(raw||''))){
+        node('practiceFeedback').textContent='Enter a number, decimal or fraction.';return;
+      }
+      const choice=word?q.choices.findIndex(v=>v.trim()===raw):state.answers[i];
+      if((word||numeric)?!raw:choice==null)return;
+      if(!await acornMark(q,numeric?numberText(raw):q.choices[choice]??'__other__'))return;
+      if(word){
+        const matches=q.choices.map(v=>ResponseLab.task(v,q.text,q.choices,session.subject==='Maths'?'maths':q.topic?.includes('gram')?'grammar':'reading'));
+        word.matches=v=>v===q.choices[q.answer]||(!q.choices.includes(v)&&matches[q.answer].matches(v));
+      }
+    }
     if (word && !checked) {
       const value=entry.value.trim();
       if(!value)return;
@@ -495,16 +508,11 @@ async function prepare(owner, defaultYear) {
     throw new Error('Choose available topics from My practice.');
   const questions = await makePractice(bank, ids, 10),
     labels = ids.map((id) => bank.topics.find((t) => t.id === id).label);
-  // Mark only new sessions. Previously saved radio answers retain their original indices.
-  if (subject === 'Maths' && globalThis.MathsResponse) {
-    const prompts = questions.map(q => ({text:q.text,answer:q.choices[q.answer]}));
-    prompts.forEach((prompt,index) => {
-      if (index%2 && MathsResponse.suitable(prompt))questions[index].shortAnswer=true;
-      else if(index%2)questions[index].fillIn=true;
-    });
-  } else if(subject==='English' && globalThis.ResponseLab) {
-    questions.forEach((q,index)=>{if(index%2)q.fillIn=true});
-  }
+
+   questions.forEach((q,i)=>{
+     if(i%2===0||!globalThis.MathsResponse)delete q.shortAnswer;
+     if(!q.shortAnswer&&i%2&&['English','Maths'].includes(subject)&&q.choices.every(c=>c.length<=36))q.fillIn=true;
+   });
   session = newSession(guest ? 'guest' : crypto.randomUUID(), owner, year, subject, ids, labels, questions);
 }
 async function init() {
@@ -519,6 +527,7 @@ async function init() {
     const bank = await getPracticeBank('2', 'Maths'),
       topic = bank.topics.find((t) => t.id === 'g2facts') || bank.topics[0];
     session = newSession('preview', 'preview', '2', 'Maths', [topic.id], [topic.label], await makePractice(bank, [topic.id], 10));
+    await acornSubmit(session.state.questions.slice(0,3),session.state.questions.slice(0,3).map(q=>q.choices[0]));
     session.state.checked.fill(true, 0, 3);
     for (let i = 0; i < 3; i++) session.state.answers[i] = session.state.questions[i].answer;
     session.state.cursor = 3;

@@ -42,13 +42,13 @@ function topicsFor(m){
  return unique([...y5base(),...y5extra(),...y6(),...mrExtra()].filter(x=>x[0]!=='mixed'));
 }
 if(readingRoute){
-  window.topicLayoutReady=import('./reading-studio.js?v=practice-54bffe8fbf').then(m=>m.exam());
+  window.topicLayoutReady=import('./reading-studio.js?v=practice-7d09400cbd').then(m=>m.exam());
   return;
 }
 // Both exams enter Thinking through Explore. Explicit practice and mock
 // links continue to use the existing question banks, timer and scoring.
 if(thinkingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.has('start')){
-  window.topicLayoutReady=import('./thinking-explore.js?v=practice-54bffe8fbf')
+  window.topicLayoutReady=import('./thinking-explore.js?v=practice-7d09400cbd')
     .then(module=>module.mount(thinking(),exam==='oc',topic))
     .catch(error=>{
       console.error(error);
@@ -436,8 +436,9 @@ document.querySelectorAll('.streambar button').forEach(b=>{
 document.querySelectorAll('.top-tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 document.querySelectorAll('.modebar button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.modebar button').forEach(x=>x.classList.remove('active'));b.classList.add('active');round=deck=null;mode=b.dataset.mode;topic='mixed';score=attempted=0;qnum=1;updateHeader();buildTopics();nextQ();showMockIntro();showTopics()});
 $('check').onclick=()=>checkPractice(false);
-function checkPractice(restoring){
+async function checkPractice(restoring){
  if(!selected||answerLocked)return;
+ if(!await acornMark(current,selected.textContent))return;
  if(!restoring)attempted++;
  answerLocked=true;
  const ok=String(selected.textContent)===String(current.answer);
@@ -514,10 +515,11 @@ async function startMock(connection=null,saved=null){
  mockTimer=setInterval(updateClock,500);
  updateClock();
 }
-function finishMock(restoring=false,expired=false){
+async function finishMock(restoring=false,expired=false){
  if(!mockRunning)return;
- mockRunning=false;
  clearInterval(mockTimer);
+ if(!await acornSubmit(mockQs,mockQs.map((q,i)=>q.choices[mockAnswers[i]])))return;
+ mockRunning=false;
  let totalScore=0;const by={},wrong=[];mockQs.forEach((q,i)=>{const ci=q.choices.findIndex(v=>String(v)===String(q.answer)),ok=mockAnswers[i]===ci;totalScore+=ok?1:0;by[q._name]??={r:0,t:0};by[q._name].t++;if(ok)by[q._name].r++;else wrong.push({passage:q.passage,q:q.text,a:q.answer,c:mockAnswers[i]===null?'No answer':q.choices[mockAnswers[i]],n:q._name,image:q.image||null,imageMobile:q.imageMobile||null,imageAlt:q.imageAlt||'',explanation:q.explanation||''})});const total=mockTarget(),pct=Math.round(totalScore/total*100);$('mockQuiz').hidden=true;$('mockResult').hidden=false;$('mockMark').textContent=`${totalScore}/${total}`;$('mockMessage').textContent=pct>=85?'Excellent. Review any missed words, then write two of them in a paragraph.':pct>=70?'Strong result — review the missed words below.':pct>=50?'Revisit the Learn card, then try again.':'Return to Practice with the learn cards first.';$('mockBreakdown').innerHTML=Object.entries(by).sort((a,b)=>(a[1].r/a[1].t)-(b[1].r/b[1].t)).map(([n,v])=>`<p><b>${n}</b> — ${v.r}/${v.t}</p>`).join('');$('mockReview').innerHTML=wrong.length?wrong.map((x,i)=>`<details><summary>${i+1}. ${x.n}: ${x.q}</summary><p>Your answer: <b>${x.c}</b></p><p>Correct answer: <b>${x.a}</b></p></details>`).join(''):'<p>✓ No mistakes.</p>';// Show the actual diagram alongside a missed visual question in mock review.
 wrong.forEach((w,i)=>{
   const reviewed=$('mockReview').querySelectorAll('details')[i];

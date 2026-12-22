@@ -1,13 +1,13 @@
 import './device-progress.js?v=1';
-import {trackReading} from './reading-progress.js?v=practice-54bffe8fbf';
-import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=rc1';
+import {trackReading} from './reading-progress.js?v=practice-7d09400cbd';
+import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-7d09400cbd';
 import {trackVocabulary} from './vocabulary-progress.js?v=vn1';
 import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1';
 // Shared reading workspace. The adapters keep the question banks and their original identifiers.
-import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=ep1';
+import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-7d09400cbd';
 import {trackSpelling} from './spelling-progress.js?v=ep1';
 import {shortSpellingNotes} from './spelling-notes.js?v=sn1';
-import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-54bffe8fbf';
+import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-7d09400cbd';
 import { artwork, artFor, concept, animal, examArt, examTitle } from './reading-art.js?v=r1';
 
 const $ = (q, at=document) => at.querySelector(q);
@@ -409,7 +409,7 @@ function annotate(body,question){
   if(start>=0)body.replaceChildren(words.slice(0,start),block('mark','',words.slice(start,start+phrase.length)),words.slice(start+phrase.length));
 }
 function normalise(row,items){
-  return items.filter(x=>Array.isArray(x?.[1])).map(([prompt,options,index,tip])=>({
+  return items.filter(x=>Array.isArray(x?.[1])).map(([prompt,options,index,tip,markId])=>({markId,
     ...row,prompt,options:shuffle(options),answer:options[index],tip:tip||row.tip
   }));
 }
@@ -424,8 +424,9 @@ function quiz(rows,examPage=false,save,start=0){
     const feedback=block('div','rs-feedback');feedback.setAttribute('role','status');
     const opts=choices(q,responses[i],n=>{responses[i]=n;check.disabled=false;});
     if(examPage)opts.id='answers';
-    const check=button('Check answer →',()=>{
+    const check=button('Check answer →',async()=>{
       if(!marked.has(at)){
+        if(responses[i]==null||!await acornMark(q,q.options[responses[i]]))return;
         marked.add(at);
         if(vocabulary&&examPage)save?.('word',Number(q.options[responses[i]]===q.answer),1,i);
         else if(vocabulary)save?.('practice',[...marked].filter(j=>rows[j].options[responses[j]]===rows[j].answer).length,marked.size);
@@ -441,7 +442,7 @@ function quiz(rows,examPage=false,save,start=0){
     card.append(title,opts);
     const clue=hint(q.tip||'Read the question again. Find the sentence that mentions the same idea.',reader.classList.contains('rs-little'));
     card.append(clue,feedback,actions);
-    if(i%2)window.ResponseLab?.attach(opts,check,q.answer,q.prompt,vocabulary?'vocabulary':'reading',{
+    if(!q.markId&&i%2)window.ResponseLab?.attach(opts,check,q.answer,q.prompt,vocabulary?'vocabulary':'reading',{
       values:q.options,value:entries[i],done:marked.has(i),change:v=>entries[i]=v
     });
     if(marked.has(i))show();
@@ -530,7 +531,9 @@ function test(rows,seconds,again,save,mock=null){
     const next=button(last?'Review answers →':'Next question →',()=>last?review():display(i+1),'rs-primary');
     card.append(block('div','rs-tag',row.testTitle?'Word meaning':row.questionKind||row.kind),block('h3','',row.prompt));
     if(spelling&&row.typed&&!row.error){
-      const play=listen(block('span','',row.answer),'Hear the word');
+      const audio=block('span','',row.markId?'':row.answer);
+      if(row.recording)audio.dataset.track=row.recording;
+      const play=listen(audio,'Hear the word');
       play.classList.add('ss-repeat');card.append(play);
     }
     card.append(options,
@@ -548,8 +551,10 @@ function test(rows,seconds,again,save,mock=null){
       footer(button('← Back',()=>display(i)),button('Finish test',()=>finish(),'rs-primary')));
     panel.replaceChildren(card);moveTo(strip);
   }
-  function finish(restoring=false,expired=false){
+  async function finish(restoring=false,expired=false){
     if(done)return;
+    clearInterval(clock);
+    if(!await acornSubmit(rows,rows.map((q,n)=>response(q,n)||null)))return;
     done=true;stop();clearInterval(clock);intro.replaceChildren();
     if(!restoring&&answers.some(v=>v!=null&&v!=='')){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"english"}}));}
     const box=block('section','rs-paper rs-question');let score=0;
@@ -611,7 +616,7 @@ export async function exam(){
   for(const [text,href] of extraLinks)mixed.append(link(text,href));extra.append(mixed);
   const pool=await acornDraw({kind:'read',topic});const rows=pool.map(q=>({
     title:examTitle(q.passage)||q.name,kind:topics.find(t=>t[0]===q.topic)[2],topic:q.topic,
-    text:q.passage,prompt:q.text,answer:q.answer,options:q.choices,tip:q.tip,
+    markId:q.markId,text:q.passage,prompt:q.text,answer:q.answer,options:q.choices,tip:q.tip,
     art:examArt(q.passage),key:groupKey+q.topic,next:()=>location.reload()
   }));
   const skill=chosen?.[0]||'quick';
@@ -644,7 +649,7 @@ export async function exam(){
     guide.append(block('summary','','Four guided examples with Masrur'));
     extra.prepend(guide);
     const resources=await Promise.all([
-      import('./reading-explore.js?v=practice-54bffe8fbf'),import('./thinking-player.js?v=reading1')
+      import('./reading-explore.js?v=practice-7d09400cbd'),import('./thinking-player.js?v=reading1')
     ]).catch(()=>null);
     if(!resources){
       guide.replaceChildren(block('summary','','Guided examples unavailable'),
@@ -792,12 +797,13 @@ function libraries(){
     ];
     if(isOne){
       const [gap,answer]=x.fill;
-      const words=[answer,...x.w.filter(w=>w.toLowerCase()!==answer.toLowerCase()).slice(0,3)];
+      const words=x.gapOptions;
       items.push([gap,words,0,'Find the same sentence in the story and read it with the missing word.']);
     }else items.push(x.vocab,x.seq);
     if(x.infer)items.push([...x.infer.slice(0,3),x.infer[3]||'Connect what the character did with the result. Check that both details fit.']);
     if(x.extra)items.push(x.extra);
-    const questions=normalise(row,items);
+    const names=isOne?['main','q','fill',...(x.infer?['infer']:[])]:['main','detail','vocab','seq',...(x.infer?['infer']:[]),...(x.extra?['extra']:[])];
+    const questions=normalise(row,items).map((q,j)=>({...q,answer:undefined,markId:x.tickets[names[j]].markId}));
     const save=trackReading(grammarUI(),'library-'+y,i,{count:questions.length,resume:n=>{activeMode='practice';update(n)}});
 
     tabs(activeMode,v=>{activeMode=v;update()});
@@ -944,7 +950,7 @@ function course(){
       const next=button('Next question →',()=>reveal(i+1),'rs-primary');
       next.hidden=true;
       const controls=footer(i&&back,next);
-      check.className='rs-primary';check.addEventListener('click',()=>{
+      check.className='rs-primary';check.addEventListener('acorn-checked',()=>{
         if(!card.dataset.answered)return;
         const score=Number(card.dataset.result!=='incorrect');
         save?.('question',score,1,i);
@@ -969,7 +975,7 @@ function course(){
         check.hidden=true;
         for(const option of options.children)option.disabled=true;
         const result=restored[i].score?'Correct':'Review';
-        const answer=x.qs[i][1][x.qs[i][2]];
+        const answer=x.qs[i][1][x.qs[i][2]]||'available in your completed review';
         tools.append(block('p','rs-guidance',result+' · Saved answer. The correct choice is “'+answer+'”.'));
         next.hidden=false;
         next.onclick=()=>reveal(restored.findIndex(r=>!r)>=0?restored.findIndex(r=>!r):Math.min(cards.length-1,i+1));
@@ -1027,7 +1033,7 @@ function guided(y){
       if(spelling){
         const stimulus=$('.e4-stimulus',activity)?.textContent;
         const unit=window['English'+y+'Bank']?.[i];
-        const row=unit?.groups.flat().find(q=>q.text===stimulus&&q.ask===$('h2',activity)?.textContent);
+        const row=unit?.groups?.flat().find(q=>q.text===stimulus&&q.ask===$('h2',activity)?.textContent);
         const art=spellingPicture(row?.answer)??spellingPicture(stimulus);
         const clue=art!=null;
         const image=photo(art??model.art,'Spelling illustration');
@@ -1124,7 +1130,7 @@ async function init(){
   if(isOne||isTwo){style();libraries();return}
   if(file==='oc-reading.html'){style();ocSample();return}
   if(writingWords||file.startsWith('vocabulary')){
-    const {mount}=await import('./vocabulary-studio.js?v=practice-54bffe8fbf');
+    const {mount}=await import('./vocabulary-studio.js?v=practice-7d09400cbd');
     style();
     await mount({$,all,params,file,block,link,button,photo,yearName,libraryUrl,sizeButton,bookmark,listen,progress,passage,split,choices,hint,footer,tabs,shuffle,moveTo,setQuery,test,remember,recall,
       setup(name,home,young){

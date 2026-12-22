@@ -115,8 +115,9 @@
     panel.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
-  function finish() {
-    if(element('englishTestBody').hidden)return;
+  async function finish() {
+    if(element('englishTestBody').hidden)return;clearInterval(timer);
+    if(!await acornSubmit(questions,questions.map((q,i)=>q.choices[answers[i]])))return;
     if(answers.some(v=>v!=null)){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"english"}}));}
     clearInterval(timer);
     const bySkill = {};

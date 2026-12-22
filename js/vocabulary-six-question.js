@@ -35,9 +35,9 @@
     const title = extraId ? active.querySelector('strong').textContent : skill[2];
     const id=++serial,batch=await api.getWords(extraId||skill[0],6,!!extraId);if(id!==serial)return;
  const questions = batch.map(q => ({
-      prompt: String(q.q), answer: String(q.a), choices: [...new Set(q.c.map(String))], tip: q.tip || ''
+      markId:q.markId,prompt: String(q.q), answer:q.a, choices: [...new Set(q.c.map(String))], tip: q.tip || ''
     }));
-    if (questions.some(q => q.choices.length < 2 || !q.choices.includes(q.answer))) throw new Error('Invalid Vocabulary question');
+    if (questions.some(q => q.choices.length < 2 || !q.markId&&!q.choices.includes(q.answer))) throw new Error('Invalid Vocabulary question');
     const fragment = document.createDocumentFragment();
     let answered = 0, score = 0;
     questions.forEach((q, index) => {
@@ -59,8 +59,8 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = choice;
-        button.onclick = () => {
-          if (done) return;
+        button.onclick = async () => {
+          if (done||!await acornMark(q,choice))return;q.answer=q.a;
           done = true;
           answered++;
           if (choice === q.answer) {

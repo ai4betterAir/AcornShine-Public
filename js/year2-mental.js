@@ -619,11 +619,13 @@
       const note=line('yp-feedback',solved?(item.help?'You did it!':'Well done!'):'Follow the steps, then try again.');
       note.setAttribute('role','status');
     }
-    if(i%2===1 && MathsResponse.suitable(numeric(item.q))){
+    if(i%2===1 && item.q.numeric){
       const entry=line('as-entry');
       const feedback=document.createElement('p');feedback.setAttribute('role','status');
-      const submit=()=>{
+      const submit=async()=>{
         if(solved)return;
+        if(!MathsResponse.parse(input.value)){feedback.textContent='Enter a number, decimal or fraction.';return}
+        if(!await acornMark(item.q,input.value))return;
         const result=MathsResponse.check(numeric(item.q),input.value);
         if(!result.valid){feedback.textContent=result.help;return}
         if(result.ok)item.picked=item.q.answer;
@@ -644,7 +646,7 @@
     if(extraSet && item.choices.some(c=>c.length>16))choices.classList.add('gx-long');
     for(const choice of item.choices){
       const cls=choice===item.picked?(solved?'yp-right':'yp-retry'):'';
-      const b=button(choices,choice,cls,()=>{
+      const b=button(choices,choice,cls,async()=>{if(!await acornMark(item.q,choice))return;
         item.picked=choice;
         if(choice!==item.q.answer)item.help=true;
         render(false);
@@ -654,7 +656,7 @@
       });
       b.disabled=solved;
     }
-    if(i%2 && !solved&&!item.help){
+    if(!item.q.markId&&i%2 && !solved&&!item.help){
       window.ResponseLab?.attach(choices,null,item.q.answer,numeric(item.q).text,'maths',{values:item.choices});
     }
     }
@@ -679,7 +681,7 @@
     find('.mm-timer').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
     if(!left&&running)finish();
   }
-  function finish(){
+  async function finish(){clearInterval(timer);if(!await acornSubmit(test.map(item=>item.q),test.map(item=>item.picked)))return;
     running=false;
     clearInterval(timer);
     review=true;
@@ -749,7 +751,7 @@
     }else{
       if(timed)clock();
       if(!running)return;
-      const field=Number(year)>=3 && inputSpec(item.q.answer);
+      const field=Number(year)>=3 && item.q.input;
       if(field)answerInput(item,field);
       else {
       const choices=line('yp-options');
@@ -811,7 +813,7 @@
     showQuestion(item,false);
     const options=line('yp-options');
     for(const value of shuffle(item.q.choices)){
-      button(options,value,'',()=>{
+      button(options,value,'',async()=>{if(!await acornMark(item.q,value))return;
         item.picked=value;
         startAt++;
         render();

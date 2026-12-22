@@ -37,8 +37,8 @@
           const button = document.createElement('button');
           button.type = 'button';
           button.textContent = choice;
-          button.onclick = () => {
-            if (card.dataset.answered === 'true') return;
+          button.onclick = async () => {
+            if (card.dataset.answered === 'true'||!await acornMark(question,choice)) return;
             card.dataset.answered = 'true';
             answered++;
             const correct = choice === question.meaning;

@@ -395,8 +395,9 @@ function quiz(speak=true){
     (testing&&remaining&&last?button('missing','Find unanswered'):'')+(submitted?button('finish','Score'):'')+'</div>'+
     (testing?'<div class="sc-row sc-dots">'+questions.map((r,i)=>button('q-'+i,(r.pick===undefined?'':'✓')+(i+1),'',choose(at,i))).join('')+'</div>':''),speak);
 }
-function finish(){
+async function finish(){
   if(questions.some(q=>q.pick===undefined))return;
+  if(testing&&!submitted){if(!await acornSubmit(questions,questions.map(q=>q.pick)))return;for(const q of questions)if(typeof q.ex.p==='number')q.ex.p=pairs[q.ex.p]}
   const n=score();
   submitted=true;
   const stored=testing&&save(number+'.best',Math.max(Number(get(number+'.best'))||0,n));
@@ -479,7 +480,7 @@ main.addEventListener('click',async e=>{
     case 'replay':changeExample(example);break;
     case 'guess':guess=workedOptions[i];shown=true;learn();break;
     case 'show':shown=true;learn();break;
-    case 'answer':questions[at].pick=questions[at].choices[i];quiz(!testing);break;
+    case 'answer':if(!testing){const q=questions[at];if(!await acornMark(q,q.choices[i]))return;if(typeof q.ex.p==='number')q.ex.p=pairs[q.ex.p]}questions[at].pick=questions[at].choices[i];quiz(!testing);break;
     case 'prevq':at--;quiz();break;
     case 'q':at=i;quiz();break;
     case 'nextq':

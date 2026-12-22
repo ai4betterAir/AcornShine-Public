@@ -5,9 +5,9 @@
 
   const questionData = question => {
     if (skill === 'spelling') {
-      return {prompt: question.q, choices: asShuffleChoices(question.c), answer: question.a, tip: question.hint};
+      return {markId:question.markId,prompt: question.q, choices: asShuffleChoices(question.c), answer: question.a, tip: question.hint};
     }
-    return {prompt: question[0], choices: asShuffleChoices(question[1]), answer: question[1][question[2]], tip: question[3]};
+    return {markId:question[4],prompt: question[0], choices: asShuffleChoices(question[1]), answer: question[1][question[2]], tip: question[3]};
   };
 
   function disclosure(label, content, scroll = false) {
@@ -40,7 +40,7 @@
     input.id = 'y6-recall-'+index;
     const label = document.createElement('label');
     label.htmlFor = input.id;
-    label.textContent = 'Starts with '+question.answer[0]+' · '+question.answer.length+' letters';
+    label.textContent = 'Try spelling the word before showing the choices.';
     const status = document.createElement('span');
     status.setAttribute('role','status');
     const compare = document.createElement('button');
@@ -59,8 +59,8 @@
       answers.hidden = check.hidden = false;
       input.disabled = true;
       compare.hidden = true;
-      if (word === question.answer) {
-        answers.children[question.choices.indexOf(question.answer)].click();
+      if (word && question.choices.includes(word)) {
+        answers.children[question.choices.indexOf(word)].click();
         check.click();
         status.textContent = 'You recalled the spelling.';
       } else {
@@ -123,8 +123,11 @@
         button.setAttribute('aria-pressed', 'false');
         answers.appendChild(button);
       });
-      check.onclick = () => {
+      check.onclick = async () => {
           if (card.dataset.answered === 'true' || selected === undefined) return;
+          if(!await acornMark(q,q.choices[selected]))return;
+          if(q.a!=null){q.answer=q.a;q.tip=q.hint}
+          if(Array.isArray(item)){item[2]=item[1].indexOf(q.answer);item[3]=q.tip}
           const button = answers.children[selected];
           check.disabled = true;
           card.dataset.answered = 'true';
@@ -160,13 +163,15 @@
             }
           }
         };
+      const originalCheck=check.onclick;
+      check.onclick=async()=>{await originalCheck();if(card.dataset.answered)check.dispatchEvent(new Event('acorn-checked'))};
       card.append(meta, heading);
       if (type === 'reading' && grade === '6' && lessonData.genre) {
         card.append(disclosure('Read the passage again', lessonData.p, true));
       }
       if (recallControls) recallControls.push(addRecall(card, index, q, answers, check));
       card.append(answers, check, feedback);
-      if (index%2 && !recallControls && skill!=='spelling') {
+      if (!q.markId && index%2 && !recallControls && skill!=='spelling') {
         window.ResponseLab?.attach(answers,check,q.answer,q.prompt,skill,{values:q.choices});
       }
       list.appendChild(card);

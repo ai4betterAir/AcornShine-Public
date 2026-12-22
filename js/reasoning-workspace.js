@@ -122,7 +122,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     if(!search.value)centre();
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=practice-54bffe8fbf'),import('./reasoning-voice.js?v=3')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=practice-7d09400cbd'),import('./reasoning-voice.js?v=3')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -230,7 +230,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const progress=(i,count)=>`<progress aria-label="Progress" value="${i+1}" max="${count}"></progress>`;
   const actions=(...buttons)=>'<div class="mr-actions">'+buttons.join('')+'</div>';
   const button=(id,text,cls='')=>`<button type="button" id="${id}" class="${cls}">${text}</button>`;
-  const useSet=(mode,owner)=>acornDraw({kind:'reason',course:oc?'oc':naplan?year===3?'three':'five':'selective',mode,topic,seed:owner?.seed});
+  const useSet=(mode,owner,paper=false)=>acornDraw({kind:'reason',paper,course:oc?'oc':naplan?year===3?'three':'five':'selective',mode,topic,seed:owner?.seed});
  async function lesson(){const examples=await useSet('learn');
     let at=Math.max(0,Math.min(examples.length-1,Number.parseInt(params.get('example'),10)-1||0));
     function show(){
@@ -257,6 +257,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   savedLabel();
   function bookmark(q){
     const mark=find('#saveQ');
+    if(q.markId&&!q.steps){mark.hidden=true;return}
     function update(){
       const on=saved.some(item=>key(item)===key(q));
       mark.setAttribute('aria-pressed',String(on));
@@ -326,7 +327,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     panel.before(levels);
     if(challenge)window.MethodWorkshop?.mount(levels,naplan?year:oc?4:6,title+' '+topic);
   }
-  const typedAt=(q,i)=>naplan && i%2===1 && short.suitable(q);
+  const typedAt=(q,i)=>naplan && i%2===1 && q.numeric;
   let current=null;
   const course=naplan?'n'+year:oc?'oc':'selective';
   function practice(){
@@ -358,7 +359,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
       bookmark(q);
       const check=find('#check'),next=find('#next'),feedback=find('.mr-feedback'),hint=find('#hint'),note=find('.mr-hint');
       next.disabled=!mixed;
-      note.textContent=q.method?instructions(q)[0][0]:q.hint||'Identify the known amounts and the missing value.';
+      note.textContent=q.hint||'Identify the known amounts and the missing value.';
       hint.setAttribute('aria-expanded','false');
       hint.onclick=()=>{
         note.hidden=!note.hidden;hint.innerHTML=icon('hint')+(note.hidden?' Show hint':' Hide hint');
@@ -367,8 +368,11 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
       const buttons=bindChoices(i=>{picked=i;sync?.pick(i);feedback.textContent=''});
       if(picked>=0)buttons[picked]?.setAttribute('aria-pressed','true');
       const input=typed&&short.mount(find('.short-answer',panel),q,sync?.number||'',v=>{sync?.type(v);feedback.textContent=''},()=>check.click());
-      function mark(restoring){
+      async function mark(restoring){
         if(check.disabled)return;
+        if(!typed&&picked===-1){feedback.textContent='Choose an answer first.';return}
+        if(typed&&!short.parse(input.value)){feedback.textContent='Enter a number, decimal or fraction.';return}
+        if(!await acornMark(q,typed?input.value:q.choices[picked]))return;
         const response=typed&&short.check(q,input.value);
         if(typed&&!response.valid){feedback.textContent=response.help;input.focus();return}
         if(!typed&&picked===-1){feedback.textContent='Choose an answer first.';return}
@@ -386,7 +390,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
         });
         feedback.textContent=ok?'Correct!':(response?.help?response.help+' ':'')+'The correct answer is '+q.answer+'.';
         feedback.classList.add(ok?'right':'wrong');
-        check.disabled=true;next.disabled=false;hint.hidden=true;note.hidden=true;
+        check.disabled=true;next.disabled=false;hint.hidden=true;find('#saveQ').hidden=false;bookmark(q);note.hidden=true;
         const box=find('.mr-explain');
         if(q.method){
           box.innerHTML=`<div class="mr-row"><b>How it works</b>${listenButton()}</div>${teaching(q)}`;
@@ -431,7 +435,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     }
     async function launch(connection,saved){
       sync=connection;
-      const set=await useSet('mock',sync);items=sync?sync.draw(()=>set):set;if(!items)return;
+      const set=await useSet('mock',sync,true);items=sync?sync.draw(()=>set):set;if(!items)return;
       picks=saved?saved.answers.map(v=>v??-1):items.map(()=>-1);
       at=saved?.position||0;active=true;
       deadline=saved?saved.deadline_ms:find('.mr-timed input').checked?Date.now()+minutes*60000:null;
@@ -472,9 +476,11 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
       };
       tick();
     }
-    function finish(expired,restoring=false){
+    async function finish(expired,restoring=false){
       if(!active)return;
-      active=false;clearInterval(interval);reset();find('.mr-saved').disabled=false;
+      clearInterval(interval);
+      if(!await acornSubmit(items,items.map((q,i)=>picks[i]===-1?null:q.typed?picks[i]:q.choices[picks[i]])))return;
+      active=false;reset();find('.mr-saved').disabled=false;
       const correct=(q,i)=>picks[i]!==-1&&(q.typed?short.check(q,picks[i]).ok:q.choices[picks[i]]===q.answer);
       const score=items.filter(correct).length;
       if(!restoring)sync?.save({answers:picks,position:at,deadline,phase:'complete',scores:[score],expired});
@@ -492,7 +498,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   if(mode==='explore'){
     try{
-      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-54bffe8fbf'),import('./exam-explore.js?v=1')]);
+      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-7d09400cbd'),import('./exam-explore.js?v=1')]);
       const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
         speak(null,host,0,false,tracks,files,activate,reset);
       const explain=(q,host)=>{

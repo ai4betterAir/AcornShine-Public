@@ -105,8 +105,7 @@ function exercise(ui,{id,w,q,unit,build,n,key,next,record,step}){
     if(!q.error){
       const repeat=listen(recorded(block,w,'sentence'),'Hear the sentence');
       repeat.classList.add('ss-repeat');
-      const helper=block('details','rl-hint');
-      helper.append(block('summary','','No audio? Ask a grown-up to read'),block('p','',w+' · '+words[w][1]));
+      const helper=block('p','rl-hint','Listen to the word or use the sentence to work it out.');
       card.append(repeat,helper);
     }
     control=spellingInput(block,q.prompt,'',select);
@@ -123,11 +122,11 @@ function exercise(ui,{id,w,q,unit,build,n,key,next,record,step}){
     card.append(hint(unit.learn||'Read the sentence aloud and look closely at the letters in each choice.'));
   }
   card.append(result,action);
-  function check(){
+  async function check(){
     if(pick==null){
       result.textContent=q.typed?'Type a word first.':'Choose an answer first.';result.hidden=false;return;
     }
-    const ok=sameWord(pick,q.answer);
+    if(!String(pick).trim()||!await acornMark(q,pick))return;const ok=sameWord(pick,q.answer);
     if(q.typed){
       control.readOnly=true;control.classList.add(ok?'ss-good':'ss-miss');
     }else [...control.children].forEach((b,j)=>{
@@ -251,7 +250,7 @@ export function spellingStudio(ui,course){
         if(save)ui.all('.question-card',course.host).forEach((card,i)=>{
           if(card.dataset.spellingBound)return;
           card.dataset.spellingBound='true';
-          ui.$(':scope>button',card).addEventListener('click',()=>{
+          ui.$(':scope>button',card).addEventListener('acorn-checked',()=>{
             if(card.dataset.answered)save('workshop',Number(card.dataset.result!=='incorrect'),1,i);
           });
         });

@@ -87,8 +87,8 @@ const buildQuestions=()=>acornDraw({kind:'words',year:window.SKILLUP_Y4_READING_
     launch.focus();
   }
 
-  function finish() {
-    clearInterval(timer);
+  async function finish() {
+    clearInterval(timer);if(!await acornSubmit(questions,questions.map((q,i)=>q.choices[answers[i]])))return;
     let score = 0;
     questions.forEach((question, questionIndex) => {
       const chosen = answers[questionIndex] === null ? null : question.choices[answers[questionIndex]];

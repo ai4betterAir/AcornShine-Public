@@ -247,7 +247,8 @@
     const answerNodes=[];
     for(const id of q.choices){
       const chosen=q.picked===id;
-      const node=button(choices,line(id),()=>{
+      const node=button(choices,line(id),async()=>{
+        if(!taking&&!await acornMark(q,id))return;
         if(taking){
           q.picked=id;
           answerNodes.forEach(b=>b.setAttribute('aria-pressed',b===node));
@@ -325,7 +326,7 @@
       if(n<19)button(controls,'Next →',()=>{at++;render();},'lab-next');
       if(review)button(controls,'New test',()=>{review=false;render();});
       else button(controls,'Submit test',()=>{
-        const finish=()=>{taking=false;review=true;at=0;render();};
+        const finish=async()=>{if(!await acornSubmit(test,test.map(q=>q.picked)))return;taking=false;review=true;at=0;render();};
         const left=items.filter(t=>t.picked===null).length;
         if(!left)return finish();
         stop();controls.replaceChildren();

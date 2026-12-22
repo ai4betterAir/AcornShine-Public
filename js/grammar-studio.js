@@ -173,7 +173,7 @@ export function courseGrammar(ui,{y,bank,i,mode,go,switchMode,host,box}){
   }
   if(mode==='test'){
     host.hidden=true;
-    const items=topic.qs.map(([prompt,options,a,tip])=>({...model,text:'',prompt,options:ui.shuffle(options),answer:options[a],tip}));
+    const items=topic.qs.map(([prompt,options,a,tip,markId])=>({...model,markId,text:'',prompt,options:ui.shuffle(options),answer:options[a],tip}));
     const scoreKey='acorn:grammar:test:'+key;
     test(topic.models?items:[testModel(model),...items],(items.length+(topic.models?0:1))*60,()=>switchMode('test'),(score,total)=>{
       remember(scoreKey,{score,total});
@@ -204,7 +204,7 @@ export function courseGrammar(ui,{y,bank,i,mode,go,switchMode,host,box}){
     check.className='rs-primary';
     const next=button('Next question →',()=>reveal(j+1),'rs-primary');next.hidden=true;
     const back=button(j?'← Previous':'← Example',()=>reveal(j-1));
-    check.addEventListener('click',()=>{
+    check.addEventListener('acorn-checked',()=>{
       if(!card.dataset.answered)return;
       if(save&&!restoring){
         const checked=cards.filter(c=>c.dataset.answered);

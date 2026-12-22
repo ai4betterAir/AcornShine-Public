@@ -56,10 +56,10 @@ window.gkDiscover=function({host,year,course,html,get,save,shuffle,button,link,h
    const choices=q.choices;
    box.innerHTML='<small>'+html(name)+' · '+(j+1)+' OF '+items.length+'</small><h2>'+html(q.prompt)+'</h2>'+(q.pic||'<div class="gk-strip">'+gallery.image(activity==='capitals'?'globe':activity==='australia'?'bush':activity==='news'?'paper':'pano7')+'</div>')+
     '<div class="sc-row">'+choices.map((s,i)=>button('answer'+i,s)).join('')+'</div><div role="status"></div>';
-   box.onclick=e=>{
+   box.onclick=async e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.do==='next'){j++;ask();box.querySelector('button').focus({preventScroll:true});return}
-    const ok=choices[Number(b.dataset.do.slice(6))]===q.answer;
+    if(!await acornMark(q,choices[Number(b.dataset.do.slice(6))]))return;const ok=choices[Number(b.dataset.do.slice(6))]===q.answer;
     if(q.ref)session.record([[q.ref,ok]]);
     score+=Number(ok);
     box.querySelectorAll('button').forEach((el,i)=>{el.disabled=true;if(choices[i]===q.answer)el.classList.add('sc-right')});

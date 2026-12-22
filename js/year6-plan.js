@@ -1,9 +1,9 @@
-import './year6-texts.js?v=practice-54bffe8fbf';
-import './year6-challenges.js?v=practice-54bffe8fbf';
+import './year6-texts.js?v=practice-7d09400cbd';
+import './year6-challenges.js?v=practice-7d09400cbd';
 import './year6-writing.js?v=3';
-import './year6-language.js?v=practice-54bffe8fbf';
-import './year6-extension.js?v=practice-54bffe8fbf';
-import './year6-maths.js?v=practice-54bffe8fbf';
+import './year6-language.js?v=practice-7d09400cbd';
+import './year6-extension.js?v=practice-7d09400cbd';
+import './year6-maths.js?v=practice-7d09400cbd';
 
 const {Year6Texts:texts, Year6Language:language, Year6Writing:writing, Year6Maths:maths} = window;
 const subject = document.body.dataset.subject;
@@ -143,10 +143,11 @@ function check(parent,q) {
   for (const option of pool) {
     const btn=make(opts,'button',option);
     btn.type='button';
-    btn.onclick=()=>{
-      const ok=option===choices[answer];
+    btn.onclick=async()=>{
+      const item={markId:q[4]};if(!await acornMark(item,option))return;
+      const ok=option===(item.markId?item.answer:choices[answer]);
       for (const b of opts.children) b.setAttribute('aria-pressed',String(b===btn));
-      feedback.textContent=(ok?'Correct. ':'Try again. ')+why;
+      feedback.textContent=(ok?'Correct. ':'Try again. ')+(item.tip||why);
       feedback.className=ok?'y6-ok':'y6-retry';
     };
   }

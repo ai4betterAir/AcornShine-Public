@@ -91,16 +91,16 @@ function renderQuiz(kind){
   $(isTest?'nextTest':'nextPractice').textContent=index===list.length-1?(isTest?'Finish test':'Start test →'):'Next →';
   if(isTest){$('checkTest').hidden=true;$('testResult').hidden=true;}
 }
-function check(kind){
+async function check(kind){
   if(checked)return;const isTest=kind==='test',list=isTest?test:practice,index=isTest?testIndex:practiceIndex,prefix=isTest?'test':'practice';if(selected===null){$(prefix+'Feedback').textContent='Choose an answer first.';return;}
-  const z=list[index],buttons=[...$(prefix+'Answers').children],correct=z.c.indexOf(z.a),ok=selected===correct;checked=true;if(ok){isTest?testScore++:practiceScore++;}buttons[correct].classList.add('correct');if(!ok)buttons[selected].classList.add('wrong');
+  if(!await acornMark(list[index],list[index].c[selected]))return;const z=list[index],buttons=[...$(prefix+'Answers').children],correct=z.c.indexOf(z.a),ok=selected===correct;checked=true;if(ok){isTest?testScore++:practiceScore++;}buttons[correct].classList.add('correct');if(!ok)buttons[selected].classList.add('wrong');
   $(prefix+'Feedback').textContent=ok?`✓ Correct! ${z.why}`:`Correct answer: ${z.a}. ${z.why}`;$(prefix+'Feedback').classList.add(ok?'right':'try-again');
 }
-function next(kind){
+async function next(kind){
   const isTest=kind==='test',list=isTest?test:practice,index=isTest?testIndex:practiceIndex;if(!isTest&&!checked){$(kind+'Feedback').textContent='Check your answer before moving on.';return;}
   if(index<list.length-1){isTest?testIndex++:practiceIndex++;renderQuiz(kind);return;}
   if(!isTest){setMode('test');return;}
-  testScore=list.reduce((total,z,n)=>total+(testAnswers[n]===z.c.indexOf(z.a)?1:0),0);const passed=testScore>=8;if(passed){completed.add(activeLesson);localStorage.setItem('skillup-y4-reading-complete',JSON.stringify([...completed]));renderCards();}
+  if(!await acornSubmit(list,list.map((q,i)=>q.c[testAnswers[i]])))return;testScore=list.reduce((total,z,n)=>total+(testAnswers[n]===z.c.indexOf(z.a)?1:0),0);const passed=testScore>=8;if(passed){completed.add(activeLesson);localStorage.setItem('skillup-y4-reading-complete',JSON.stringify([...completed]));renderCards();}
   $('testResult').hidden=false;$('testResult').innerHTML=`<b>${testScore} / 10</b>${passed?'Excellent—this lesson is complete!':'Good effort. Review the Explore cards, then try the test again.'}<div><button class="vbtn ${passed?'secondary':'primary'}" id="resultAction">${passed?'Choose another lesson':'Review lesson'}</button></div>`;
   $('resultAction').onclick=()=>passed?backToLessons():setMode('explore');
 }

@@ -110,8 +110,8 @@ if(['naplan5','naplan3','oc4'].includes(lockedMode)&&new URLSearchParams(locatio
   const fallback=new URL(location.href);
   fallback.searchParams.set('bank','original');
   window.topicLayoutReady=Promise.all([
-    lockedMode==='oc4'?import('./oc-maths.js?v=practice-54bffe8fbf'):requestedYear==='3'?import('./naplan-three.js?v=practice-54bffe8fbf'):import('./naplan-five.js?v=practice-54bffe8fbf'),
-    import('./reasoning-workspace.js?v=practice-54bffe8fbf')
+    lockedMode==='oc4'?import('./oc-maths.js?v=practice-7d09400cbd'):requestedYear==='3'?import('./naplan-three.js?v=practice-7d09400cbd'):import('./naplan-five.js?v=practice-7d09400cbd'),
+    import('./reasoning-workspace.js?v=practice-7d09400cbd')
   ]).then(async ([course])=>{
     document.querySelector('link[href*="assessment-practice.css"]')?.remove();
     await window.openReasoning(buildPool(lockedMode),null,course);
@@ -252,12 +252,12 @@ $('showHint').onclick=()=>{
   $('feedbackBox').textContent='Hint: '+(current.tip||'Work through the problem one step at a time.');
 };
 $('checkAnswer').onclick=()=>mark(false);
-function mark(restoring){
+async function mark(restoring){
   if(checked)return;
   if(selected===null){
     $('feedbackBox').hidden=false;$('feedbackBox').className='feedback-box hint';$('feedbackBox').textContent='Choose an answer first.';return;
   }
-  checked=true;
+  if(!await acornMark(current,selected))return;checked=true;
   const ok=String(selected)===String(current.answer);
   if(!restoring){
     attempted++;if(ok)score++;
@@ -353,7 +353,7 @@ async function startMock(connection=null,saved=null){
   }
   mockTimerHandle=setInterval(updateClock,500);updateClock();
 }
-function finishMock(restoring=false,expired=false){
+async function finishMock(restoring=false,expired=false){if(!await acornSubmit(mockQs,mockQs.map((q,i)=>q.choices[mockAnswers[i]])))return;
   if(!mockRunning)return;
   mockRunning=false;clearInterval(mockTimerHandle);
   let totalScore=0;const byLevel={},wrong=[];

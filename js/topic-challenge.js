@@ -31,7 +31,7 @@
       });
       const choices=add('div','','options');
       const feedback=add('div','');feedback.setAttribute('role','status');
-      function answer(v,restoring=false){
+      async function answer(v,restoring=false){if(!await acornMark(q,v))return;
         if(q.pick!=null)return;
         q.pick=v;const right=v===q.answer;
         if(!restoring){

@@ -87,7 +87,7 @@ export async function mount(ui){
   const answers=new Map();
   const rows=g=>cards.filter(c=>c.g===g);
   const cap=s=>s[0].toUpperCase()+s.slice(1);
-  const getCards=batch=>acornDraw({kind:'vocab',course:id,positions:batch.map(c=>cards.indexOf(c))});let viewId=0;function select(c){
+  const getCards=batch=>acornDraw({kind:'vocab',course:id,test:mode==='test',positions:batch.map(c=>cards.indexOf(c))});let viewId=0;function select(c){
     at=c;setQuery({card:cards.indexOf(c),mode});render();moveTo(reader);
   }
   function go(next){
@@ -151,8 +151,8 @@ export async function mount(ui){
     const title=block('h3','',q.prompt);
     if(young)title.prepend(listen(title.cloneNode(true),'Listen to question'));
     const feedback=block('div','rs-feedback');feedback.setAttribute('role','status');
-    const check=button('Check answer →',()=>{
-      state.checked=true;
+    const check=button('Check answer →',async()=>{
+      if(state.pick==null||!await acornMark(q,q.options[state.pick]))return;state.checked=true;
       save?.('word',Number(q.options[state.pick]===q.answer),1,at.i);
       reveal();
     },'rs-primary');
@@ -165,14 +165,14 @@ export async function mount(ui){
     right.append(feedback,actions);
     function reveal(){
       const correct=q.options[state.pick]===q.answer;
-      feedback.textContent=(correct?'Correct! ':'Try this again. ')+(q.explain||(correct?cap(q.meaning):q.answer+(q.answer===cap(q.meaning)?'':' — '+cap(q.meaning))));
+      feedback.textContent=(correct?'Correct! ':'Try this again. ')+(q.explain||(correct?cap(q.meaning||q.answer):q.answer+(q.answer===cap(q.meaning)?'':' — '+cap(q.meaning))));
       for(const [i,b] of [...opts.children].entries()){
         b.disabled=true;b.classList.toggle('correct',q.options[i]===q.answer);b.classList.toggle('wrong',!correct&&state.pick===i);
       }
       check.replaceWith(button('Next question →',next,'rs-primary'));
       if(!correct)feedback.append(button('Try again',()=>{answers.delete(n);render()}));
     }
-    if(at.i%2===1)window.ResponseLab?.attach(opts,check,q.answer,q.prompt,'vocabulary',{
+    if(!q.markId&&at.i%2===1)window.ResponseLab?.attach(opts,check,q.answer,q.prompt,'vocabulary',{
       values:q.options,done:state.checked,value:state.entry,change:v=>state.entry=v
     });
     if(state.checked)reveal();

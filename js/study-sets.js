@@ -163,7 +163,7 @@
           }
           read(body,[q.text,...q.choices].join('. '));
           for(const c of q.choices){
-            const b=button(c,()=>{
+            const b=button(c,async()=>{if(!test&&!await acornMark(q,c))return;
               q.pick=c;stop();action.disabled=false;
               for(const el of controls.children){
                 el.setAttribute('aria-pressed',String(el===b));
@@ -174,14 +174,14 @@
             b.setAttribute('aria-pressed','false');
           }
           if(!test && i%2 && subject==='maths'){
-            window.ResponseLab?.attach(controls,null,q.answer,q.text,'maths',{values:q.choices});
+            if(!q.markId)window.ResponseLab?.attach(controls,null,q.answer,q.text,'maths',{values:q.choices});
           }
           if(!test && subject==='science' && i===qs.length-1){
             window.ResponseLab?.evidence(body,{key:'country:'+id,prompt:q.text+' Explain why, using the reading.',science:true,model:q.answer,clue:q.explanation});
           }
           controls.firstChild.focus({preventScroll:true});
         }
-        function finish(){
+        async function finish(){if(test&&!await acornSubmit(qs,qs.map(q=>q.pick)))return;
           reset();const score=qs.filter(q=>q.pick===q.answer).length;
           make('h3',score+' out of '+qs.length,body);
           button('Back to lesson',lesson,body);

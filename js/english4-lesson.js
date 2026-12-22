@@ -1,6 +1,6 @@
 // Shared Year 2 and Year 4 English player. Keep in-progress responses in this tab, and reveal test feedback only on submission.
 window.openEnglishTopic = async function(index,year) {
-  const bank=year==='2'?window.English2Bank:window.English4Bank, unit=await acornDraw({kind:'unit',year:String(year),unit:index});bank[index]=unit;
+  const bank=year==='2'?window.English2Bank:window.English4Bank, unit=await acornDraw({kind:'unit',year:String(year),unit:index,combined:!!(window.grammarLesson||window.spellingLesson)});bank[index]=unit;
   const path=i=>'early-topic.html?year='+year+'&subject=english&lesson='+i;
   const hub='subject.html?year='+year+'&subject=english';
   const root=document.getElementById('lesson');
@@ -123,7 +123,7 @@ window.openEnglishTopic = async function(index,year) {
     }else{
       const opts=make('div',panel,null,'e4-options');
       item.options.forEach((value,k)=>{
-        const b=button(opts,'',()=>{
+        const b=button(opts,'',async()=>{if(!test&&!await acornMark(q,value))return;
           if(item.first===null)item.first=value;
           item.choice=value;
           draw(false);
@@ -161,12 +161,12 @@ window.openEnglishTopic = async function(index,year) {
     }
     if(i<items.length-1&&((test&&submitted)||(!test&&!learn&&items.every(correct))))button(bottom,'Results',()=>jump(items.length));
     const last=i===items.length-1;
-    const next=button(bottom,last?(learn?'Practice →':test&&!submitted?'Submit test':'See score'):'Next →',()=>{
+    const next=button(bottom,last?(learn?'Practice →':test&&!submitted?'Submit test':'See score'):'Next →',async()=>{
       if(!last)return jump(i+1);
       if(learn)return switchTo('practice');
       if(test&&!submitted){
         const blank=items.findIndex(r=>r.choice===null);
-        if(blank!==-1)return jump(blank);
+        if(blank!==-1)return jump(blank);if(!await acornSubmit(items.map(r=>r.q),items.map(r=>r.choice)))return;
         submitted=true;
         items.forEach(r=>r.first=r.choice);
       }

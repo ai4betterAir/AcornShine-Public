@@ -92,11 +92,11 @@ async function open(ctx){
     area.innerHTML=(photos?photos.lesson(r.j+1,r.ref):'')+'<small>QUESTION '+(at+1)+' OF '+qs.length+'</small><h2>'+html(r.q)+'</h2><div class="sc-options">'+r.options.map((s,i)=>'<button data-pick="'+i+'" aria-pressed="'+(r.pick===s)+'" '+(feedback?'disabled':'')+'>'+html(s)+'</button>').join('')+'</div>'+
      (feedback?'<p class="sc-result">'+(r.pick===r.correct?'Correct. ':'Look again. ')+html(r.explain)+'</p>':'')+
      '<div class="sc-row"><button id="sd-back" '+(!at?'disabled':'')+'>Back</button><button id="sd-next" class="primary" '+(r.pick===undefined?'disabled':'')+'>'+(at===qs.length-1?(exam?'Submit exam':'Finish revision'):'Next')+'</button></div>';
-    area.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{r.pick=r.options[Number(b.dataset.pick)];show();area.querySelector('[data-pick="'+b.dataset.pick+'"]').focus()});
+    area.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{if(!exam&&!await acornMark(r,r.options[Number(b.dataset.pick)]))return;r.pick=r.options[Number(b.dataset.pick)];show();area.querySelector('[data-pick="'+b.dataset.pick+'"]').focus()});
     area.querySelector('#sd-back').onclick=()=>{at--;show()};
     area.querySelector('#sd-next').onclick=()=>{if(++at<qs.length)show();else finish()};
    }
-   function finish(){
+   async function finish(){if(exam&&!await acornSubmit(qs,qs.map(r=>r.pick)))return;
     const score=qs.filter(r=>r.pick===r.correct).length,key='year-best-'+qs.length;
     if(exam)save(key,Math.max(score,Number(get(key))||0));
     area.innerHTML='<h2>'+score+' out of '+qs.length+'</h2><button id="sd-again">New set</button><h3>Review your answers</h3>'+qs.map((r,i)=>details((i+1)+' · '+(r.pick===r.correct?'Correct':'Revisit')+' · '+course.units[r.j].title,'<p>'+html(r.q)+'</p><p>Your answer · '+html(r.pick)+'</p><b>Answer · '+html(r.correct)+'</b><p>'+html(r.explain)+'</p>'+link(hub+'&unit='+(r.j+1),'Revisit unit'))).join('');

@@ -6,8 +6,8 @@ function ensureStory(unit){
 const y2$=id=>document.getElementById(id);
 const requestedStory=Number(new URLSearchParams(location.search).get('story'));
 let y2Current=Number.isInteger(requestedStory)&&requestedStory>=1&&requestedStory<=Y2_READINGS.length?requestedStory-1:0;
-function y2Choice(id,data,feedback){
-  const box=y2$(id),[,items,answer,why]=data;
+function y2Choice(id,data,feedback,ticket){
+  const box=y2$(id),[,items]=data;
   const order=items.map((_,i)=>i);
   for(let i=order.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -22,7 +22,7 @@ function y2Choice(id,data,feedback){
     b.type='button';
     b.dataset.i=String(key);
     b.textContent=String.fromCharCode(65+position)+'. '+items[key];
-    b.onclick=()=>{
+    b.onclick=async()=>{if(!await acornMark(ticket,items[key]))return;const {index:answer,why}=ticket;
       const correct=key===answer;
       for(const item of box.children){
         item.classList.toggle('correct',Number(item.dataset.i)===answer);
@@ -69,7 +69,7 @@ function y2Render(){if(!Y2_READINGS[y2Current].main){const unit=y2Current;ensure
   for(const [prefix,q] of Object.entries({main,detail:x.detail,vocab:x.vocab,sequence:x.seq,infer:x.infer,extra:x.extra})){
     if(!q)continue;
     y2$(prefix+'Question').textContent=q[0];
-    y2Choice(prefix+'Choices',q,prefix+'Feedback');
+    y2Choice(prefix+'Choices',q,prefix+'Feedback',x.tickets[prefix==='sequence'?'seq':prefix]);
   }
   y2$('progress').textContent='Reading '+(y2Current+1)+' of '+Y2_READINGS.length;
   y2RenderButtons();

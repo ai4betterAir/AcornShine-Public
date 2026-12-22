@@ -215,10 +215,10 @@ export function passageNotes(ui,{row,questions,practice,topics,active,year,napla
   const examples=chosen.map(index=>{
     const q=questions[index];
     const explanation=!library&&index===questions.length-1?reasoning[year]?.[active]:null;
-    return [q.prompt,q.answer+' — '+(explanation||q.tip)];
+    if(q.markId)return [q.prompt,'Locate the relevant sentence and explain your choice using words from the text.'];return [q.prompt,q.answer+' — '+(explanation||q.tip)];
 
   });
-  if(library){
+  if(library&&!questions[0].markId){
     const lines=row.text.split(/(?<=[.!?])\s+/);
     examples[0][1]=questions[0].answer+' — '+(questions[0].tip)+' Read the opening again. “'+lines[0]+'” Now compare what changes by the end.';
     const detail=questions[1];

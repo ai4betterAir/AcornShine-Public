@@ -317,8 +317,9 @@ function quiz(read=true){
   (position===29&&missing&&testing?button('missing','Find unanswered'):'')+(submitted&&position!==29?button('finish','Results'):'')+'</div>'+
   (testing?'<div class="sc-row sc-dots">'+items.map((v,i)=>button('jump-'+i,(v.pick===null?'':'✓')+(i+1),'',chosen(position,i))).join('')+'</div>':''),read);
 }
-function finish(){
+async function finish(){
  if(items.some(q=>q.pick===null))return;
+ if(testing&&!submitted&&!await acornSubmit(items,items.map(t=>t.choices[t.pick])))return;
  if(!submitted){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:testing?'test':'practice',subject:"knowledge"}}));}
  if(testing&&!submitted)session.record(items.map(t=>[session.factId(number-1,t.i,t.round),t.pick===t.correct]));
  submitted=true;
@@ -389,7 +390,7 @@ main.addEventListener('click',async e=>{
   case 'reveal':reveal=true;card();break;
   case 'pick':{
    const t=items[position];
-   if(!testing&&!t.counted){
+   if(!testing&&!t.counted){if(!await acornMark(t,t.choices[i]))return;
      t.counted=true;
      session.record([[session.factId(number-1,t.i,t.round),i===t.correct]]);
    }

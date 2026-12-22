@@ -244,7 +244,7 @@
   }
   function setupBasket(q) {
     const goal = q.target,
-      capacity = Math.max(goal + 2, 4),
+      capacity = 12,
       picked = new Set();
     work.innerHTML = '<div class="fruitTray"></div><div class="dropzone"><span>Basket</span><div></div></div>';
     const tray = $('.fruitTray'),
@@ -300,7 +300,8 @@
       if (!locked && picked.size) tray.children[[...picked].pop()].click();
     };
     update();
-    button('Check', () => submit(picked.size === goal, picked.size, goal), 'primary check');
+    button('Check',async()=>{q.selection=picked.size;if(!test&&!await acornMark(q,picked.size))return;
+     submit(!test&&picked.size===q.target,picked.size,q.target)}, 'primary check');
   }
   function setupTouch(n) {
     work.innerHTML =
@@ -468,9 +469,11 @@
         el.innerHTML = o.html;
         el.setAttribute('aria-label', o.label);
         row.append(el);
-        el.onclick = () => {
+        el.onclick = async () => {
           if (locked) return;
-          submit(o.label===q.right.label && o.html===q.right.html, o.label, q.right.label);
+          q.selection=q.options.indexOf(o);
+          if(!test&&!await acornMark(q,q.selection))return;
+          submit(!test&&o.label===q.right.label&&o.html===q.right.html,o.label,q.right?.label);
           el.setAttribute('aria-pressed', 'true');
           if (locked) row.querySelectorAll('button').forEach((b) => (b.disabled = true));
           else {
@@ -504,7 +507,11 @@
       listen();
     }
   }
-  function finish() {
+  async function finish() {
+    if(test){
+     if(!await acornSubmit(steps,steps.map(q=>q.selection)))return;
+     steps.forEach((q,i)=>{if(q.markId){answers[i].ok=q.markOK;answers[i].answer=q.right?.label??q.target}});
+    }
     finished = true;
     stop();
     const score = answers.filter((x) => x.ok).length;

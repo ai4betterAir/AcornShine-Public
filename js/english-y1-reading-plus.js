@@ -10,9 +10,9 @@
     host.querySelectorAll('button').forEach(b=>b.onclick=()=>{current=+b.dataset.i;render()});
     document.querySelectorAll('#readingFilters button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
   };
-  function extraChoice(id,items,answer,feedback){
+  function extraChoice(id,items,ticket,feedback){
     const box=document.getElementById(id);box.innerHTML=items.map((x,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${x}</button>`).join('');
-    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(z=>z.classList.remove('correct','wrong'));if(+b.dataset.i===answer){b.classList.add('correct');document.getElementById(feedback).textContent='✓ Correct! Nice thinking.'}else{b.classList.add('wrong');box.querySelector(`[data-i="${answer}"]`)?.classList.add('correct');document.getElementById(feedback).textContent='Read that part again and look for a clue.'}});
+    box.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!await acornMark(ticket,items[+b.dataset.i]))return;const answer=ticket.index;box.querySelectorAll('button').forEach(z=>z.classList.remove('correct','wrong'));if(+b.dataset.i===answer){b.classList.add('correct');document.getElementById(feedback).textContent='✓ Correct! Nice thinking.'}else{b.classList.add('wrong');box.querySelector(`[data-i="${answer}"]`)?.classList.add('correct');document.getElementById(feedback).textContent='Read that part again and look for a clue.'}});
   }
   function renderExtras(){
     const x=lessons[current],sourceBadge=document.getElementById('readingSource');
@@ -22,8 +22,8 @@
       vocabBlock.hidden=false;inferBlock.hidden=false;
       const {q,opts}=x.clue;
       document.getElementById('vocabQuestion').innerHTML=`In this story, what does <strong>${q[0]}</strong> mean?`;
-      document.getElementById('vocabFeedback').textContent='';extraChoice('vocabChoices',opts,opts.indexOf(q[1]),'vocabFeedback');
-      document.getElementById('inferQuestion').textContent=x.infer[0];document.getElementById('inferFeedback').textContent='';extraChoice('inferChoices',x.infer[1],x.infer[2],'inferFeedback');
+      document.getElementById('vocabFeedback').textContent='';extraChoice('vocabChoices',opts,x.tickets.clue,'vocabFeedback');
+      document.getElementById('inferQuestion').textContent=x.infer[0];document.getElementById('inferFeedback').textContent='';extraChoice('inferChoices',x.infer[1],x.tickets.infer,'inferFeedback');
     }else{
       sourceBadge.hidden=true;vocabBlock.hidden=true;inferBlock.hidden=true;
     }

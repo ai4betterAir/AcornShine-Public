@@ -495,7 +495,7 @@
     const prompt=[...read,...record.choices.map(c=>choices[q.choices.indexOf(c)])];
     playlist=prompt;
     record.choices.forEach(choice=>{
-      const b=button(options,choice,'',()=>{
+      const b=button(options,choice,'',async()=>{
         if (exam) {
           stop();
           record.answer=choice;
@@ -503,7 +503,7 @@
           if (n===19) render(false);
           return;
         }
-        if (choice===q.answer) {
+        if (!await acornMark(q,choice))return;if (choice===q.answer) {
           record.answer=choice;
           render(false);
           find('.yp-next').focus({preventScroll:true});
@@ -525,7 +525,7 @@
       }
     });
     if(mode==='practice' && n%2 && !finished && !assisted){
-      window.ResponseLab?.attach(options,null,q.answer,q.prompt||unit.instruction,subject,{values:record.choices});
+      if(!q.markId)window.ResponseLab?.attach(options,null,q.answer,q.prompt||unit.instruction,subject,{values:record.choices});
       if(options.classList.contains('rl-conceal'))playlist=read;
     }
     if(subject==='reading' && mode==='practice' && finished){
@@ -577,7 +577,7 @@
     if (clockLabel) clockLabel.textContent='Time left '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
     if (!left) finishTest();
   }
-  function finishTest() {
+  async function finishTest() {clearInterval(timer);if(!await acornSubmit(unit.questions,test.map(t=>t.answer)))return;
     if(combined)window.saveLanguageResult?.('test',test.filter((r,i)=>r.answer===unit.questions[i].answer).length,test.length);
     clearInterval(timer);
     submitted=true;

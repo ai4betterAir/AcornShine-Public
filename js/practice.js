@@ -23,10 +23,10 @@ async function buildSet(){
  if(request!==version)return;
  const batch=await acornDraw({kind:'maths',year:grade,topic,count:setSize()});
  if(request!==version)return;
- questions=batch.map((q,i)=>({...q,typed:!!(i%2&&MathsResponse.suitable(q))}));
+ questions=batch.map((q,i)=>({...q,typed:!!(i%2&&q.numeric)}));
  idx=score=attempted=0;completed.clear();render()
 }
-function render(){if(!questions[idx])return;let z=questions[idx];$('yearTag').textContent=`${cfg[grade].label.toUpperCase()} MATHS`;$('welcomeText').textContent=`Hi ${profile.studentName||'there'}! ${yearDescription()}`;$('topicBadge').textContent=topicName();$('quizTitle').textContent=`${topicName()} Practice`;$('qCount').textContent=`${idx+1} / ${questions.length}`;$('qBar').style.width=`${((idx+1)/questions.length)*100}%`;$('questionText').textContent=z.text;window.SKILLUP_GEOMETRY?.renderImage('practiceGeometryFigure',z);$('tipText').textContent=z.tip;$('scoreText').textContent=`${score} / ${attempted}`;$('practiceFeedback').textContent='';selected=null;let h=$('answerChoices');
+function render(){if(!questions[idx])return;let z=questions[idx];$('yearTag').textContent=`${cfg[grade].label.toUpperCase()} MATHS`;$('welcomeText').textContent=`Hi ${profile.studentName||'there'}! ${yearDescription()}`;$('topicBadge').textContent=topicName();$('quizTitle').textContent=`${topicName()} Practice`;$('qCount').textContent=`${idx+1} / ${questions.length}`;$('qBar').style.width=`${((idx+1)/questions.length)*100}%`;$('questionText').textContent=z.text;window.SKILLUP_GEOMETRY?.renderImage('practiceGeometryFigure',z);$('tipText').textContent=z.tip||'Read the question again and decide which operation you need.';$('scoreText').textContent=`${score} / ${attempted}`;$('practiceFeedback').textContent='';selected=null;let h=$('answerChoices');
  h.previousElementSibling?.classList.contains('rl-short')&&h.previousElementSibling.remove();
  $('checkAnswer').disabled=false;
  h.classList.remove('rl-conceal');h.style.removeProperty('display');h.innerHTML='';
@@ -38,14 +38,16 @@ if(z.typed){
    $('practiceFeedback').style.color=z.correct?'#277c48':'#ad4949';
  }
 }else z.choices.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>{h.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selected=i};h.appendChild(b)});
- if(!z.typed && idx%2 && !completed.has(idx)){
+ if(!z.markId && !z.typed && idx%2 && !completed.has(idx)){
    window.ResponseLab?.attach(h,$('checkAnswer'),z.answer,z.text,'maths',{values:z.choices});
  }
  nav()}
 function nav(){let h=$('questionNav');h.innerHTML='';questions.forEach((_,i)=>{let b=document.createElement('button');b.textContent=i+1;if(i===idx)b.classList.add('current');if(completed.has(i))b.classList.add('done');b.onclick=()=>{idx=i;render()};h.appendChild(b)})}
-$('checkAnswer').onclick=()=>{
+$('checkAnswer').onclick=async()=>{
 const row=questions[idx];
 if(completed.has(idx))return;
+if(row.typed&&!MathsResponse.parse(row.entry||'')){$('practiceFeedback').textContent='Enter a number, decimal or fraction.';return}
+if(row.typed||selected!==null){if(!await acornMark(row,row.typed?row.entry:row.choices[selected]))return}
 if(row.typed){
  const result=MathsResponse.check(row,row.entry||'');
  const input=$('answerChoices').querySelector('input');

@@ -95,10 +95,11 @@
     timer=setInterval(tick,500);
     tick();
   }
-  function finishSection(expired=false) {
+  async function finishSection(expired=false) {
     if(!active)return;
-    active=false;
     clearInterval(timer);
+    if(!await acornSubmit(questions,answers))return;
+    active=false;
     checkpoint(sectionIndex+1<sections.length?'break':'complete',expired);
     showSummary();
   }
@@ -154,6 +155,7 @@
       return {questions,answers};
     });
     sectionIndex=saved?.section??0;
+    for(let n=0;n<parts.length;n++)if(n<sectionIndex||saved?.phase==='complete'||n===sectionIndex&&saved?.phase==='break')await acornSubmit(parts[n].questions,parts[n].answers);
     begin.hidden=true;
     begin.onclick=()=>sync?sync.restart():launch(null,null);
     session.hidden=false;

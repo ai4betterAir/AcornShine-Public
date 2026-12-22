@@ -22,7 +22,7 @@ function shuffle(a){
  for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
  return out;
 }
-const pickSet=(count,topic)=>acornDraw({kind:'science-set',year,topic,count});function saveProgress(){
+const pickSet=(count,topic)=>acornDraw({kind:'science-set',year,topic,count,test:mode==='test'});function saveProgress(){
  try{
   const key=window.AcornDeviceProgress.key('tyScienceProgress'), data=JSON.parse(localStorage.getItem(key)||'{}');
   data[year]={score,total:questions.length,date:new Date().toISOString(),mode,topic};
@@ -162,11 +162,11 @@ function applyMarkClasses(host,q,choice){
   b.classList.toggle('wrong',value===choice&&value!==q.answer);
  });
 }
-function markPractice(){
+async function markPractice(){
  const q=questions[index];if(!q)return;
  if(selected===null){$('feedback').textContent='Choose one of the answers first.';return}
  if(reviewed.has(index))return;
- const correct=selected===q.answer;
+ if(!await acornMark(q,selected))return;const correct=selected===q.answer;
  reviewed.set(index,{selected,correct});if(reviewed.size===questions.length){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'practice',subject:"science"}}));}if(correct)score++;
  applyMarkClasses($('options'),q,selected);
  $('feedback').className=correct?'feedback good':'feedback bad';
@@ -206,8 +206,9 @@ function renderDots(){
   b.onclick=()=>{index=i;renderTest()};host.appendChild(b);
  });
 }
-function finishTest(){
- if($('testBody').hidden)return;
+async function finishTest(){
+ if($('testBody').hidden)return;clearInterval(timer);
+ if(!await acornSubmit(questions,testAnswers))return;
  if(testAnswers.some(v=>v!=null)){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"science"}}));}
  if(timer){clearInterval(timer);timer=null}
  score=testAnswers.reduce((n,a,i)=>n+(a===questions[i].answer?1:0),0);

@@ -26,12 +26,18 @@ window.SKILLUP_SUPABASE = {
     ++pending;
     const timer=setTimeout(()=>{if(!failed)status('Loading questions…')},600);
     try{
+      const headers={apikey:anonKey,'Content-Type':'application/json'};
+      if(['homework','assignment'].includes(options.kind)){
+        const {supabase}=await import('./supabase-client.js?v=profile-setup-fix');
+        const {data:{session}}=await supabase.auth.getSession();
+        if(session)headers.Authorization='Bearer '+session.access_token;
+      }
       for(let attempt=0;attempt<3;attempt++){
         const control=new AbortController(),limit=setTimeout(()=>control.abort(),22000);
         try{
           const r=await fetch(url+'/functions/v1/acorn-practice',{method:'POST',signal:control.signal,
-            headers:{apikey:anonKey,'Content-Type':'application/json'},body:JSON.stringify(options)});
-          if(r.ok)return await r.json();
+            headers,body:JSON.stringify({...options,marking:1})});
+          if(r.ok){failed=false;return await r.json()}
           if(r.status<500)throw Object.assign(Error('Unavailable selection'),{status:r.status});
         }catch(e){if(e.status||attempt===2)throw e}
         finally{clearTimeout(limit)}
@@ -39,6 +45,11 @@ window.SKILLUP_SUPABASE = {
       }
       throw Error('Unable to load practice');
     }catch(e){
+      if(options.kind==='submit'){
+        status(e.status===429?'Please wait a minute and submit again.':e.status===422?'This response is already locked or expired. Start a new set.':'Could not check your answer. Please submit again.');
+        failed=true;
+        throw e;
+      }
       failed=true;
       status(e.status===429?'Busy practice session. Please retry in a minute. ':'Could not load these questions. ');
       const retry=document.createElement('button');
@@ -46,5 +57,35 @@ window.SKILLUP_SUPABASE = {
       throw e;
     }finally{clearTimeout(timer);if(!--pending&&!failed&&banner)status('')}
   };
+})();
+
+// A question has only an opaque receipt until an explicit check or submission.
+(()=>{
+ const done=new WeakSet(),pending=new Map();
+ async function submit(rows,values){
+   const selected=rows.map((q,i)=>({q,pick:values[i]??null})).filter(({q})=>q?.markId&&!done.has(q));
+   if(!selected.length)return true;
+   const first=selected[0].q.markId;
+   if(pending.has(first))return false;
+   const active=document.activeElement,root=active?.closest('dialog[open]')||document.body;
+   const before=root.inert;root.inert=true;
+   pending.set(first,true);
+   try{
+     const entries=selected.map(({q,pick})=>({id:q.markId,pick}));
+     const result=await window.acornDraw({kind:'submit',entries});
+     if(!Array.isArray(result)||result.length!==entries.length||result.some((r,i)=>r.id!==entries[i].id))throw Error('Unconfirmed');
+     selected.forEach(({q},i)=>{
+       Object.assign(q,result[i].fields);
+       Object.defineProperty(q,'markOK',{value:result[i].ok,configurable:true});
+       done.add(q);
+     });
+     return true;
+   }finally{
+     pending.delete(first);root.inert=before;
+     if(active?.isConnected)active.focus({preventScroll:true});
+   }
+ }
+ window.acornMark=(q,pick)=>submit([q],[pick]);
+ window.acornSubmit=submit;
 })();
 

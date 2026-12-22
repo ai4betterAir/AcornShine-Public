@@ -1,7 +1,7 @@
 // Only loaded by the exam workspace in Explore mode. The K–6 lesson
 // player and timed exams do not use this module.
 import {working} from './exam-steps.js';
-import {prediction,coach} from './exam-prompts.js?v=practice-54bffe8fbf';
+import {prediction,coach} from './exam-prompts.js?v=practice-7d09400cbd';
 import {questions,alternatives} from './exam-recordings.js';
 import {topics,files} from './explore-content.js';
 import {examples,recordings} from './explore-worked.js';
