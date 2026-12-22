@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Advanced Challenge | Year 5, Year 6 and Selective | Acorn &amp; Shine</title>
-<meta name="description" content="Practise 2,400 maths and logic questions in sets of ten with optional hints, diagrams and worked answers.">
+<meta name="description" content="Practise advanced maths and logic questions in sets of ten with optional hints, diagrams and worked answers.">
 <link rel="icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:title" content="Advanced Challenge | Acorn &amp; Shine">
+<meta property="og:image" content="https://acornandshine.com/assets/advanced/hero.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://acornandshine.com/assets/advanced/hero.webp">
 <link rel="canonical" href="https://acornandshine.com/advanced-challenge.html">
-<link rel="stylesheet" href="css/advanced-challenge.css?v=ac4">
+<link rel="stylesheet" href="css/advanced-challenge.css?v=studio1">
 <link rel="stylesheet" href="css/exam-progress.css?v=ep1">
 <link rel="stylesheet" href="css/mobile-navigation.css?v=20261212">
 </head>
@@ -17,8 +23,10 @@
 <nav aria-label="Practice"><a href="practice.html">Practice</a><a href="selective.html">Selective</a></nav>
 </div></header>
 <main id="main-content" class="wrap" data-fraction-display="off">
-<div class="hero"><small>Selective preparation &nbsp; / &nbsp; 2,400 questions</small>
-<h1>Advanced Challenge</h1><p>Choose a set of ten. Try each problem on your own before opening the hint.</p></div>
+<div class="hero">
+<img class="hero-art" src="assets/advanced/hero.webp" width="742" height="228" alt="" fetchpriority="high">
+<small><svg viewBox="0 0 32 36" aria-hidden="true"><circle cx="16" cy="14" r="12" stroke="currentColor" fill="none" stroke-width="2"/><path fill="currentColor" d="m16 6 2.5 5 5.5.8-4 4 1 5.5-5-2.6-5 2.6 1-5.5-4-4 5.5-.8ZM7 24l-2 10 5-2 4 3 1-7zM25 24l2 10-5-2-4 3-1-7z"/></svg>Selective preparation</small>
+<h1>Advanced Challenge</h1><p>Try each problem on your own before opening a hint.</p></div>
 <div class="layout">
 <aside class="panel">
 <div id="picker"></div>
@@ -26,17 +34,18 @@
 <select id="batch" aria-label="Practice set"></select>
 <div id="jumpList"></div>
 </aside>
-<section id="panel">
-<div id="quiz"><article class="panel card" tabindex="-1" id="question" aria-label="Question"><p>Loading practice…</p></article>
-<div id="results"></div></div>
-<p class="muted" id="notice" role="status"></p>
-</section></div>
+<template id="practiceView">
+<div id="quiz" class="panel"><article class="card" tabindex="-1" id="question" aria-label="Question"><p>Loading practice…</p></article>
+<div id="results"></div>
+<p class="muted" id="notice" role="status"></p></div>
+</template>
+<section id="panel" aria-label="Practice questions"></section></div>
 <footer>Acorn &amp; Shine · Independent extension practice · <a href="practice.html">Back to practice</a></footer>
 </main>
 <script src="js/supabase-config.js"></script>
 <script src="js/device-progress.js?v=1"></script>
 <script src="js/exam-progress.js?v=practice-7d09400cbd"></script>
-<script src="js/advanced-challenge.js?v=ac4"></script>
+<script src="js/advanced-challenge.js?v=studio1"></script>
 <script src="js/mobile-navigation.js?v=20261212"></script>
 <script src="js/site-shell.js?v=menus2"></script>
 </body></html>

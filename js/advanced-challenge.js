@@ -73,13 +73,29 @@
     write(key+'.'+index,{rows,at});
     write(key+'.last',index);
   }
+  const paths = {
+    Level:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+    Subject:'M12 5C9 3 5 3 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 1v15',
+    set:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6',
+    progress:'M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z',
+    correct:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7',
+    bulb:'M9 18c0-5-4-4-4-10a7 7 0 0 1 14 0c0 6-4 5-4 10zM10 21h4M11 23h2',
+    reset:'M8 4l-5 5 5 5M3 9h12a6 6 0 1 1 0 12h-4',
+    logic:'M3 3h6a3 3 0 1 1 6 0h6v6a3 3 0 1 0 0 6v6h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 1 0-6z',
+    maths:'M3 7h8M7 3v8M15 7h7M4 15l6 6M4 21l6-6M15 16h7M15 20h7',
+    arrow:'M3 12h18M14 5l7 7-7 7'
+  };
+  function icon(name) {
+    return '<svg class="icon" aria-hidden="true" viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="'+paths[name]+'"/></svg>';
+  }
+  $('batchLabel').innerHTML = icon('set')+'Practice set';
   function group(obj,name) {
-    return '<div><span class="label">'+name+'</span><div class="switch" role="group" aria-label="'+name+'">'+
+    return '<div><span class="label">'+icon(name)+name+'</span><div class="switch" role="group" aria-label="'+name+'">'+
       Object.entries(obj).map(([id,label])=>'<button data-group="'+id+'" aria-pressed="'+key.includes(id)+'">'+label+'</button>').join('')+'</div></div>';
   }
   function controls() {
     $('picker').innerHTML='<div class="selectors">'+group(years,'Level')+group(subjects,'Subject')+'</div>';
-    $('batch').innerHTML=Array.from({length:sizes[key]},(_,j)=>'<option value="'+(j+1)+'">Set '+(j+1)+' of '+sizes[key]+' · '+key+'-'+String(10*j+1).padStart(3,'0')+' – '+String(10*j+10).padStart(3,'0')+'</option>').join('');
+    $('batch').innerHTML=Array.from({length:sizes[key]},(_,j)=>'<option value="'+(j+1)+'">Set '+(j+1)+'</option>').join('');
     $('batch').value=index;
   }
   async function open(code,number) {
@@ -90,9 +106,8 @@
     history.replaceState(null,'','?bank='+key+'&set='+index);
     controls();
     sync=null; expanded=false; items=null;
-    $('notice').textContent='';
     $('jumpList').replaceChildren();
-    $('panel').innerHTML='<div id="quiz"><article class="panel card" tabindex="-1" id="question" aria-label="Question">Loading your set…</article><div id="results"></div></div><p class="muted" id="notice" role="status"></p>';
+    $('panel').replaceChildren($('practiceView').content.cloneNode(true));
     try {
       const start=account=>{
         if(ticket!==request)return;
@@ -112,7 +127,7 @@
           return {id,ok:sync?sync.isCorrect(i):prior,pick:valid?pick:-1,done:done&&valid,hint:sync?sync.usedHint(i):!!hint};
         });
         at=sync?sync.at:Number.isInteger(saved?.at)&&items[saved.at]?saved.at:0;
-        $('notice').textContent=sync?'Your saved set includes hints and unfinished answers.':'Practice progress stays in this browser.';
+        $('notice').textContent=sync?'Your saved set includes hints and unfinished answers.':'Guest progress stays on this device.';
         save();display();
         // Older device-only records stored choices without their correctness.
         restoreLegacy(items);
@@ -163,21 +178,53 @@
   function progress() {
     const count=items.filter(q=>q.done).length, score=items.filter(correct).length;
     const nums=items.map((q,i)=>'<button data-jump="'+i+'" aria-current="'+(i===at)+'" aria-label="Question '+(i+1)+(q.done?correct(q)?', correct':', incorrect':'')+'" class="'+(q.done?correct(q)?'right':'wrong':'')+'">'+(i+1)+(q.done?correct(q)?' ✓':' ×':'')+'</button>').join('');
-    $('jumpList').innerHTML='<div class="between divide"><span class="score"><b>'+count+'</b> / 10 checked</span><span class="score"><b>'+score+'</b> correct</span></div><div class="meter"><div style="width:'+count*10+'%"></div></div><div class="tools"><button id="jump" class="plain" aria-expanded="'+expanded+'">Jump to question</button><span class="muted">'+items.filter(q=>q.hint).length+' hints used</span><button class="plain" id="reset">Reset set</button></div><div id="nums" class="numbers '+(expanded?'':'fold')+'">'+nums+'</div>';
+    const hints=items.filter(q=>q.hint).length;
+    $('jumpList').innerHTML=
+      '<h3 class="label">'+icon('progress')+'Your progress</h3>'+
+      '<div class="checked score"><b>'+count+'</b> of 10 checked</div>'+
+      '<div class="meter"><div style="width:'+count*10+'%"></div></div>'+
+      '<div class="metrics"><span class="score">'+icon('correct')+'<span><b>'+score+'</b> correct</span></span><span class="muted">'+icon('bulb')+hints+' hint'+(hints===1?'':'s')+' used</span></div>'+
+      '<button id="jump" class="plain" aria-controls="nums" aria-expanded="'+expanded+'">'+(expanded?'Hide questions':'Jump to question')+'</button>'+
+      '<div id="nums" class="numbers '+(expanded?'':'fold')+'">'+nums+'</div>'+
+      '<button class="plain" id="reset">'+icon('reset')+'Reset set</button>';
     $('results').innerHTML=count===10?'<div class="setdone"><h3>Set complete · '+score+' / 10</h3><p>'+items.filter(q=>correct(q)&&!q.hint).length+' correct without hints.</p><div class="row">'+(score<10?'<button id="miss">Review mistakes</button>':'')+(index<sizes[key]?'<button class="primary" id="more">Next set →</button>':'<button id="other">Switch subject</button>')+'</div></div>':'';
+  }
+  // Keep prompts and answers on their original service path. Format the
+  // visible clues only, without splitting decimals or numbered references.
+  function prompt(q) {
+    const stage=['Festival speakers','A place on stage','The concert line','Debate partners'].includes(q.title);
+    const art=stage?'<img class="speakers" alt="" src="assets/advanced/speakers.webp" width="387" height="260">':'';
+    const lines=q.q.trim().split(/(?<=[.?!])\s+(?=[A-Z]|\(\d+\))/);
+    const ask=lines.length>1&&lines.at(-1).endsWith('?')?lines.pop():'';
+    if(q.title==='Festival speakers' && lines[1]==='Positions run from 1 to 5 in order.'){
+      lines.splice(1,1);
+      lines[0]=lines[0].replace(/, (\w+) speak/, ' and $1 speak');
+      for(let j=1;j<lines.length;j++){
+        lines[j]=lines[j].replace('is earlier than','speaks before').replace('is 4 places after','speaks four places after');
+      }
+      if(lines.length===5 && lines[3].includes('not neighbours'))lines.splice(3,2,lines.slice(3).join(' '));
+    }
+    const lead=lines.shift();
+    const list=lines.length>1?'<ul>'+lines.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ul>':'';
+    return '<div class="prompt">'+art+'<h2>'+escape(q.title)+'</h2><p>'+escape(lead)+(lines.length===1?' '+escape(lines[0]):'')+'</p>'+
+      list+(ask?'<p class="ask">'+escape(ask)+'</p>':'')+'</div>';
   }
   function render() {
     const q=items[at];
     progress();
     const choices=q.options.map((v,i)=>{
       const sel=q.pick===i, state=q.done?v===q.a?'right':sel?'wrong':'':sel?'chosen':'';
-      return '<button class="choice '+state+'" data-choice="'+i+'" aria-pressed="'+sel+'" '+(q.done?'disabled':'')+'><span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+escape(v)+'</span>'+(q.done&&state?'<span class="mark">'+(state==='right'?'✓':'×')+'</span>':'')+'</button>';
+      return '<button class="choice '+(v.length>16?'long ':'')+state+'" data-choice="'+i+'" aria-pressed="'+sel+'" '+(q.done?'disabled':'')+'><span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+escape(v)+'</span>'+(q.done&&state?'<span class="mark">'+(state==='right'?'✓':'×')+'</span>':'')+'</button>';
     }).join('');
     const feedback=!q.done?'':'<div id="feedback" tabindex="-1" class="solution '+(correct(q)?'right':'wrong')+'"><b>'+(correct(q)?'Correct! ':'The correct answer is ')+escape(q.a)+'</b><ol>'+q.steps.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol></div>';
-    const hint='<details id="hint" '+(q.hint?'open':'')+'><summary>Need a hint?</summary><p>'+escape(q.h)+'</p></details>';
+    const hint='<details id="hint" '+(q.hint?'open':'')+'><summary>'+icon('bulb')+'Need a hint?</summary><p>'+escape(q.h)+'</p></details>';
     const left=at?'<button id="previous">← Previous</button>':'<span></span>';
-    const right=!q.done?'<button class="primary" id="check" '+(q.pick<0?'disabled':'')+'>Check answer</button>':at<9||items.some(u=>!u.done)?'<button id="next" class="primary">'+(at<9?'Next question →':'Finish skipped questions')+'</button>':'';
-    $('question').innerHTML='<div class="between"><span class="pill">'+years[key[0]]+' · '+subjects[key[1]]+'</span><span class="label">Question '+(at+1)+' of 10</span></div><h2>'+escape(q.title)+'</h2><p class="q">'+escape(q.q)+'</p>'+(q.fig?'<div class="diagram">'+figure(q.fig)+'</div>':'')+'<div class="choices" role="group" aria-label="Choose one answer">'+choices+'</div>'+(q.done?feedback:hint)+'<div class="controls">'+left+right+'</div>';
+    const right=!q.done?'<button class="primary" id="check" '+(q.pick<0?'disabled':'')+'>Check answer '+icon('arrow')+'</button>':at<9||items.some(u=>!u.done)?'<button id="next" class="primary">'+(at<9?'Next question →':'Finish skipped questions')+'</button>':'';
+    $('question').innerHTML=
+      '<div class="between"><span class="pill">'+icon(key[1]==='T'?'logic':'maths')+years[key[0]]+' · '+subjects[key[1]]+'</span><span class="counter">Question '+(at+1)+' of 10</span></div>'+
+      prompt(q)+(q.fig?'<div class="diagram">'+figure(q.fig)+'</div>':'')+
+      '<div class="choices" role="group" aria-label="Choose one answer">'+choices+'</div>'+
+      feedback+'<div class="controls">'+(q.done?'':hint)+left+right+'</div>';
     if(!q.done)$('hint').ontoggle=e=>{
       if(e.target.open&&!q.hint&&items?.[at]===q){q.hint=true;sync?.hint(at);save();progress()}
     };
@@ -203,7 +250,7 @@
       $('check').disabled=false;return;
     }
     switch(el.id){
-      case 'jump':expanded=!expanded;progress();break;
+      case 'jump':expanded=!expanded;progress();$('jump').focus({preventScroll:true});break;
       case 'reset':
         if(!confirm('Reset only this set of ten questions?'))return;
         write(key+'.'+index,null);
