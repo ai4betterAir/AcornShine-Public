@@ -68,7 +68,7 @@ if(engExpanded){
       document.body.append(script);
     });
   }
-  const bankFile=year==='2'?'js/english2-bank.js?v=practice-7d09400cbd':'js/english4-bank.js?v=practice-7d09400cbd';
+  const bankFile=year==='2'?'js/english2-bank.js?v=practice-7d80c0ec67':'js/english4-bank.js?v=practice-7d80c0ec67';
   window.topicLayoutReady=Promise.all([englishReady,loadEnglish(bankFile)]).then(()=>loadEnglish('js/english4-lesson.js?v=yt1')).then(()=>window.openEnglishTopic(engIndex,year)).catch(()=>{
     el.querySelector('p').textContent='Please reload to open this lesson.';
   });
@@ -154,8 +154,8 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     window.topicLayoutReady = Promise.all([
       !pictureExtra && load('js/maths-investigations.js?v=3'),
       !pictureExtra && load('js/maths-investigate.js?v=3'),
-      year==='4' && params.has('op') && load('js/year4-extra.js?v=practice-7d09400cbd'),
-      year==='2' && !pictureExtra && params.has('op') && load('js/year2-extra.js?v=practice-7d09400cbd'),
+      year==='4' && params.has('op') && load('js/year4-extra.js?v=practice-7d80c0ec67'),
+      year==='2' && !pictureExtra && params.has('op') && load('js/year2-extra.js?v=practice-7d80c0ec67'),
       year==='K' && load('js/k-path.js?v=toolbar1'),
       load('js/year2-mental-voice.js?v=1'),
       columns && load('js/column-arithmetic.js?v=2'),
@@ -163,8 +163,8 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       groups && load('js/group-voice.js?v=1'),
       (columns||groups) && load('js/carry-voice.js?v=1'),
       !pictureExtra ? Promise.all(guides.map(name=>load('js/'+name+'.js?v='+(versions[name]||2)))) :
-      Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=practice-7d09400cbd') : Promise.all([
-        load('js/year2-orchard-data.js?v=practice-7d09400cbd'),
+      Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=practice-7d80c0ec67') : Promise.all([
+        load('js/year2-orchard-data.js?v=practice-7d80c0ec67'),
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
@@ -213,7 +213,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   window.topicLayoutReady = Promise.all([
     window.topicLayoutReady,
     englishReady,
-    load('js/year1-questions.js?v=practice-7d09400cbd'),
+    load('js/year1-questions.js?v=practice-7d80c0ec67'),
     load('js/year1-voice.js?v=2')
   ]).then(async()=>{
  const index=hub?0:Number(q.get('lesson')),row=window.YearOneQuestions[subject+index];
@@ -242,7 +242,7 @@ if(lesson && subject==='science'){
       const current=topics?.[Number(params.get('lesson'))];
       if(!current)return;
       return Promise.all([script('js/space-scenes.js?v=1'),script('js/space-player.js?v=2'),script('js/science-studio.js?v=1')]);
-    }).then(()=>script('js/science-lab.js?v=practice-7d09400cbd'));
+    }).then(()=>script('js/science-lab.js?v=practice-7d80c0ec67'));
 }else if (lesson && !engExpanded && subject !== 'maths' &&
     !(year==='K' && subject==='english') &&
     !(year==='1' && ['reading','english'].includes(subject))) {

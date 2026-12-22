@@ -1,13 +1,13 @@
 import './device-progress.js?v=1';
-import {trackReading} from './reading-progress.js?v=practice-7d09400cbd';
-import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-7d09400cbd';
+import {trackReading} from './reading-progress.js?v=practice-7d80c0ec67';
+import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-7d80c0ec67';
 import {trackVocabulary} from './vocabulary-progress.js?v=vn1';
 import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1';
 // Shared reading workspace. The adapters keep the question banks and their original identifiers.
-import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-7d09400cbd';
+import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-7d80c0ec67';
 import {trackSpelling} from './spelling-progress.js?v=ep1';
 import {shortSpellingNotes} from './spelling-notes.js?v=sn1';
-import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-7d09400cbd';
+import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-7d80c0ec67';
 import { artwork, artFor, concept, animal, examArt, examTitle } from './reading-art.js?v=r1';
 
 const $ = (q, at=document) => at.querySelector(q);
@@ -326,7 +326,9 @@ function passage(row,testing=false){
     expand.setAttribute('aria-expanded','false');
     body.classList.add('rs-lengthy');copy.append(expand);
   }
-  pane.append(photo(row.art,row.title),copy);
+  if(!row.fullTest)pane.append(photo(row.art,row.title));
+  pane.append(copy);
+  if(row.fullTest && testing){body.classList.add('rs-expanded');copy.querySelector('.rs-expand')?.remove();}
   if(!testing){
     const foot=block('div','rs-foot');
     foot.append(withIcon('book',button(spelling?'All words':grammar?'All topics':vocabulary?'Word list':'Passages',()=>$('.rs-open').click())));
@@ -464,13 +466,24 @@ let clock;
 function test(rows,seconds,again,save,mock=null){
   clearInterval(clock);stop();intro.replaceChildren();
   const landing=block('section','rs-paper rs-question');
+  const full=Boolean(mock?.full);
   const start=button('Start test →',begin,'rs-primary');start.id=writingWords?'wordTestStart':'startMock';
   landing.append(block('h2','',spelling?'Timed spelling test':grammar?'Timed grammar test':vocabulary?'Timed vocabulary test':'Timed reading test'),block('h3','',rows.length+' questions · '+Math.floor(seconds/60)+' min'+(seconds%60?' '+seconds%60+' sec':'')),
     block('p','',(spelling?'Read each sentence and answer the spelling question.':(grammar?'Read each sentence':vocabulary?'Study the word':'Read the passage')+' and choose one answer for each question.')+' You can flag questions and return to them before you finish.'),start);
+  if(full){
+    landing.firstChild.textContent=mock.title;
+    landing.querySelector('h3').textContent='17 questions · 38 answers · 45 minutes';
+    landing.querySelector('p').textContent='Read the passages and choose the best answer for each part. You may flag answers and return before submitting. No hints or marking until the test ends. Each answer is worth one mark.';
+  }
   const preview=passage(rows[0],true);
   $('.rs-expand',preview)?.remove();$('.rs-text',preview).remove();$('.rs-size',preview).remove();
+  if(full){
+    preview.querySelector('.rs-tag').textContent='SELECTIVE READING';
+    preview.querySelector('h2').textContent='Full reading paper';
+    preview.querySelector('.rs-copy').append(block('p','','Fiction, non-fiction, poetry, paired texts, sentence placement and multiple extracts.'));
+  }
   panel.replaceChildren(split(preview,landing));
-  const answers=[],flags=new Set();let i=0,deadline,done=false,sync,reviewing=false;
+  const answers=[],flags=new Set();let i=0,deadline,done=false,sync,reviewing=false,submitting=false;
   function checkpoint(){
     if(!done)sync?.save({answers,position:i,deadline,flags,phase:reviewing?'review':'active'});
   }
@@ -481,7 +494,8 @@ function test(rows,seconds,again,save,mock=null){
   const flag=withIcon('flag',button('Flag for review',()=>{if(flags.has(i))flags.delete(i);else flags.add(i);update();checkpoint()}));
   strip.append(time,track,count,flag);
   function update(){
-    count.textContent='Question '+(i+1)+' of '+rows.length;
+    const r=rows[i];
+    count.textContent=full?'Question '+r.question+' of 17'+(r.part?' · Part '+r.part+' of 8':'')+' · Answer '+(i+1)+' of 38':'Question '+(i+1)+' of '+rows.length;
     flag.setAttribute('aria-pressed',String(flags.has(i)));flag.lastChild.textContent=flags.has(i)?'Flagged':'Flag for review';
   }
   function tick(){
@@ -500,7 +514,7 @@ function test(rows,seconds,again,save,mock=null){
     if(!saved&&sync){answers.length=rows.length;answers.fill(null);checkpoint()}
     intro.replaceChildren(strip);
     clock=setInterval(tick,500);tick();
-    if(done)return;
+    if(done||submitting)return;
     if(reviewing){update();review()}else display(i);
   }
   function launch(connection,saved){
@@ -515,7 +529,34 @@ function test(rows,seconds,again,save,mock=null){
     reviewing=saved.phase==='review';
     run(saved);
   }
-  if(mock&&window.MockProgress){
+  if(full&&!window.AcornDeviceProgress?.key('mock')?.startsWith('acorn:local:')){
+    // Guests can resume on this browser only. No anonymous work goes to the
+    // account service. Separate key per immutable paper and bank version.
+    const key='acorn:guest:selective-reading-full:v1:'+mock.topic;
+    const status=block('p','mock-sync','Guest · saved on this device only');
+    status.setAttribute('role','status');panel.before(status);
+    let saved=null;
+    try{
+      const value=JSON.parse(localStorage.getItem(key));
+      if(value&&Array.isArray(value.answers)&&value.answers.length===rows.length&&
+         value.answers.every((answer,n)=>answer===null||Number.isInteger(answer)&&answer>=0&&answer<rows[n].options.length)&&
+         Number.isInteger(value.position)&&value.position>=0&&value.position<rows.length&&
+         Array.isArray(value.flags)&&value.flags.every(n=>Number.isInteger(n)&&n>=0&&n<rows.length)&&
+         Number.isFinite(value.deadline_ms)&&['active','review','complete'].includes(value.phase))saved=value;
+    }catch{}
+    const conn={
+      draw:generate=>generate(),
+      save(state){
+        try{localStorage.setItem(key,JSON.stringify({...state,deadline_ms:state.deadline,flags:[...state.flags]}));
+          status.textContent='Guest · saved on this device only';}
+        catch{status.textContent='Guest · could not save. Keep this tab open.';}
+      },
+      restart(){launch(conn,null)}
+    };
+    start.textContent=saved?(saved.phase==='complete'?'View results':'Resume test'):'Start test →';
+    start.onclick=()=>launch(conn,saved);
+    if(mock.auto)start.click();
+  }else if(mock&&window.MockProgress){
     window.MockProgress.bind({course:mock.course,paper:'reading',topic:mock.topic,
       host:panel,button:start,launch,auto:mock.auto});
   }else if(mock?.auto)start.click();
@@ -528,7 +569,7 @@ function test(rows,seconds,again,save,mock=null){
       answers[n]=k;checkpoint();
     });
     const last=n===rows.length-1;
-    const next=button(last?'Review answers →':'Next question →',()=>last?review():display(i+1),'rs-primary');
+    const next=button(last?'Review answers →':full?'Next answer →':'Next question →',()=>last?review():display(i+1),'rs-primary');
     card.append(block('div','rs-tag',row.testTitle?'Word meaning':row.questionKind||row.kind),block('h3','',row.prompt));
     if(spelling&&row.typed&&!row.error){
       const audio=block('span','',row.markId?'':row.answer);
@@ -537,7 +578,7 @@ function test(rows,seconds,again,save,mock=null){
       play.classList.add('ss-repeat');card.append(play);
     }
     card.append(options,
-      footer(n&&button('← Previous',()=>display(i-1)),next));
+      footer(n&&button('← Previous',()=>display(i-1)),full&&button('Answer navigator',()=>review()),next));
     panel.replaceChildren(split(passage(row,true),card));moveTo(strip);
   }
   function response(q,n){return q.typed?answers[n]:q.options[answers[n]]}
@@ -552,10 +593,28 @@ function test(rows,seconds,again,save,mock=null){
     panel.replaceChildren(card);moveTo(strip);
   }
   async function finish(restoring=false,expired=false){
-    if(done)return;
+    if(done||submitting)return;
+    submitting=true;
     clearInterval(clock);
-    if(!await acornSubmit(rows,rows.map((q,n)=>response(q,n)||null)))return;
-    done=true;stop();clearInterval(clock);intro.replaceChildren();
+    if(full){
+      const waiting=block('section','rs-paper rs-question');
+      waiting.append(block('h2','','Checking your reading test…'),block('p','','Your submitted answers are locked while results are checked.'));
+      panel.replaceChildren(waiting);
+      intro.replaceChildren();
+    }
+    try{
+      if(rows.some(q=>q.markId)&&(!window.acornSubmit||!await window.acornSubmit(rows,rows.map((q,n)=>response(q,n)??null))))throw Error('Could not confirm result');
+      if(full&&rows.some(q=>typeof q.answer!=='string'||!q.options.includes(q.answer)))throw Error('Incomplete marking response');
+    }catch(error){
+      submitting=false;
+      if(full){
+        const waiting=block('section','rs-paper rs-question');
+        waiting.append(block('h2','','Could not check your answers'),block('p','','Your answers are unchanged. Retry the same submission when connected.'),button('Retry submission',()=>finish(restoring,expired),'rs-primary'));
+        panel.replaceChildren(waiting);
+      }else console.error(error);
+      return;
+    }
+    done=true;submitting=false;stop();intro.replaceChildren();
     if(!restoring&&answers.some(v=>v!=null&&v!=='')){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"english"}}));}
     const box=block('section','rs-paper rs-question');let score=0;
     rows.forEach((q,n)=>{
@@ -570,7 +629,24 @@ function test(rows,seconds,again,save,mock=null){
       save?.(score,rows.length);
     }
     box.prepend(block('h2','','Test complete · '+score+' / '+rows.length));
-    box.append(button('New test',()=>sync?sync.restart():again(),'rs-primary'));panel.replaceChildren(box);moveTo(box);
+    if(full){
+      const summary=block('section','rs-summary');
+      summary.append(block('h3','','Reading performance'));
+      for(const kind of new Set(rows.map(q=>q.kind))){
+        const indices=rows.map((q,i)=>q.kind===kind?i:-1).filter(i=>i>=0);
+        summary.append(block('p','',kind+' · '+indices.filter(i=>response(rows[i],i)===rows[i].answer).length+' / '+indices.length));
+      }
+      box.firstChild.after(summary);
+    }
+    const retry=button('New test',async()=>{
+      if(!full){sync?sync.restart():again();return;}
+      retry.disabled=true;
+      try{
+        await mock.refresh();
+        if(sync)sync.restart();else again();
+      }catch{retry.disabled=false;retry.textContent='Retry loading a new test';}
+    },'rs-primary');
+    box.append(retry);panel.replaceChildren(box);moveTo(box);
   }
 }
 
@@ -587,6 +663,44 @@ function examTabs(id,view){
     const a=link(label,examLink(id,v));
     if(v===view)a.setAttribute('aria-current','page');modeBar.append(a);
   });
+  if(!isOC&&!vocabulary){
+    const a=link('Full Test',examLink(id,'full'));
+    if(view==='full')a.setAttribute('aria-current','page');
+    modeBar.append(a);
+  }
+}
+async function fullReading(){
+  const {FULL_READING_PAPERS,fullReadingPaper,loadFullReadingRows}=await import('./selective-reading-full.js?v=1');
+  const selected=fullReadingPaper(params.get('paper'));
+  const href=id=>examLink('mixed','full')+(id?'&paper='+id:'');
+  const home=link('← All full tests',href(),'rs-primary');
+  entries=FULL_READING_PAPERS.map(p=>({title:'Full test '+p.id.slice(2)+' · '+p.title,href:href(p.id),current:p===selected}));
+  extraLinks=[['All full tests',href()],['Mixed practice',examLink('mixed','practice')]];
+  if(!selected){
+    const list=block('section','rs-paper rs-question');
+    list.append(block('h2','','Full Selective Reading tests'),block('p','','Choose a complete original exam-style paper. 17 questions, 38 answers, 45 minutes. Free for guests and students.'));
+    const links=block('div','rs-index');
+    for(const [i,p] of FULL_READING_PAPERS.entries()){
+      const card=link('Full Test '+(i+1)+' · '+p.title,href(p.id));
+      links.append(card);
+    }
+    list.append(links,block('p','','Official NSW practice materials are available separately.'));
+    list.append(link('NSW practice tests','https://education.nsw.gov.au/schooling/parents-and-carers/choosing-a-school-setting/selective-high-schools/placement-test/selective-high-school-practice-tests'));
+    panel.replaceChildren(list);
+    return;
+  }
+  extra.append(home);
+  const title='Full Test '+selected.id.slice(2)+' · '+selected.title;
+  // The account mock table already accepts 38 answers and gives each paper a
+  // separate record on all linked dashboards. Do not double-count using
+  // student_reading_progress.
+  let deck=await loadFullReadingRows(selected.id);
+  const generate=()=>deck.map(row=>({...row,options:[...row.options],fullTest:true}));
+  const refresh=async()=>{deck=await loadFullReadingRows(selected.id);};
+  test(generate(),2700,()=>location.reload(),null,{
+    course:'selective',paper:'reading',topic:'full-reading.'+selected.id,generate,refresh,full:true,title,
+    auto:params.has('start')
+  });
 }
 export async function exam(){
   style();
@@ -602,6 +716,14 @@ export async function exam(){
   shell(oc?'OC':'Selective',oc?'oc.html':'selective.html');
   if(!vocabulary)readingStyle();
   examTabs(topic,view);
+  if(view==='full'&&!oc&&!vocabulary){
+    groupKey='selective:full-reading:';
+    try{await fullReading()}catch(e){
+      console.error(e);
+      panel.replaceChildren(block('p','','Full tests could not load. Please check your connection.'),button('Retry loading',()=>location.reload(),'rs-primary'));
+    }
+    return;
+  }
   groupKey=(oc?'oc':'selective')+':';
   const aside=block('aside'),nav=block('nav','rs-links');
   entries=topics.map(([key,,text])=>{
@@ -611,6 +733,7 @@ export async function exam(){
   });
   aside.append(block('h2','','Reading skills'),nav);extra.append(aside);
   extraLinks=[['Mixed test',examLink('mixed','mock')],['Mixed practice',examLink('mixed','practice')]];
+  if(!oc&&!vocabulary)extraLinks.unshift(['Full reading tests',examLink('mixed','full')]);
   if(vocabulary)extraLinks.unshift(['Word cards','vocabulary.html?exam='+(oc?'oc':'selective')]);
   const mixed=block('div','rs-links');
   for(const [text,href] of extraLinks)mixed.append(link(text,href));extra.append(mixed);
@@ -649,7 +772,7 @@ export async function exam(){
     guide.append(block('summary','','Four guided examples with Masrur'));
     extra.prepend(guide);
     const resources=await Promise.all([
-      import('./reading-explore.js?v=practice-7d09400cbd'),import('./thinking-player.js?v=reading1')
+      import('./reading-explore.js?v=practice-7d80c0ec67'),import('./thinking-player.js?v=reading1')
     ]).catch(()=>null);
     if(!resources){
       guide.replaceChildren(block('summary','','Guided examples unavailable'),
@@ -1130,7 +1253,7 @@ async function init(){
   if(isOne||isTwo){style();libraries();return}
   if(file==='oc-reading.html'){style();ocSample();return}
   if(writingWords||file.startsWith('vocabulary')){
-    const {mount}=await import('./vocabulary-studio.js?v=practice-7d09400cbd');
+    const {mount}=await import('./vocabulary-studio.js?v=practice-7d80c0ec67');
     style();
     await mount({$,all,params,file,block,link,button,photo,yearName,libraryUrl,sizeButton,bookmark,listen,progress,passage,split,choices,hint,footer,tabs,shuffle,moveTo,setQuery,test,remember,recall,
       setup(name,home,young){
@@ -1161,6 +1284,7 @@ async function init(){
   if(isEarly)guided(y);else homePage(y);
 }
 if(writingWords||!['selective-practice.html','selective-reading-practice.html'].includes(file))init();
+
 
 
 
