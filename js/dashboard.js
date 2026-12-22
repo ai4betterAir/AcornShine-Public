@@ -6,7 +6,7 @@ import {mountRegion,regionValues} from './education-region.js';
 import {reminderSummary,profileChanges} from './dashboard-finish-model.js';
 import {progressAnalytics,recommendations,scoreValid,subjectName} from './learning-analytics.js';
 import {teacherGroups,teacherScope,groupLearners,teacherScopeSignature,assignmentGroup} from './teacher-dashboard-model.js?v=scope2';
-import {parentScope,parentReportRecords,sameChildScope} from './parent-dashboard-model.js?v=homework2';
+import {parentScope,parentReportRecords,sameChildScope} from './parent-dashboard-model.js?v=groups3';
 import {studentWorkSummary,studentWorkState,studentAssignmentHref,studentRows} from './student-dashboard-model.js';
 import {summarizeReport} from './progress-report.js?v=20261212';
 import {initAvatarEditor} from './profile-avatar.js';
@@ -559,7 +559,7 @@ function applyAssignmentBoardSummary() {
     studentMetrics(summary.actionable.length,analytics.completed,analytics.marks,analytics.max,analytics.accuracy);
     $('insightPanel').innerHTML=adaptiveSubjectSuggestions(adapted,profile.year_level);
     const outstanding=$('studentOutstanding');
-    if(outstanding)outstanding.innerHTML='<h3>Outstanding assignments ('+summary.actionable.length+')</h3><p class="panel-subtitle">'+summary.scheduled+' scheduled · '+summary.closed+' closed · '+summary.overdue+' overdue</p>'+ (summary.actionable.length?'<div class="task-list">'+summary.actionable.slice(0,4).map(r=>'<article class="task-card"><div><h3>'+esc(r.title)+'</h3><p>Due '+esc(formatDate(r.due_at,true))+'</p></div><button type="button" class="secondary-button" data-show-student-work>My work</button></article>').join('')+'</div>':empty('You are all caught up','New work will appear on your assignment board.'));
+    if(outstanding)outstanding.innerHTML='<h3>Outstanding assignments ('+summary.actionable.length+')</h3><p class="panel-subtitle">'+summary.scheduled+' scheduled · '+summary.closed+' closed · '+summary.overdue+' overdue</p>'+ (summary.actionable.length?'<div class="task-list">'+summary.actionable.slice(0,4).map(r=>'<article class="task-card"><div><h3>'+esc(r.title)+'</h3><p>'+esc([r.sender_name,r.class_name,'Due '+formatDate(r.due_at,true)].filter(Boolean).join(' · '))+'</p></div><button type="button" class="secondary-button" data-show-student-work>My work</button></article>').join('')+'</div>':empty('You are all caught up','New work will appear on your assignment board.'));
     outstanding?.querySelectorAll('[data-show-student-work]').forEach(b=>b.dataset.workFilter='waiting');
     $('progressPanel').innerHTML=scoreSummary(adapted);
     renderProgress();
@@ -698,10 +698,11 @@ function scoreSummary(list) {
     const pct = Math.round(Number(item.score) / Number(item.max_score) * 100);
     const learner = profile.role === 'student' ? '' : (item.student_name || 'Learner');
     const label = [learner, item.title || item.subject || 'Assignment'].filter(Boolean).join(' · ');
+    const source = [profile.role === 'teacher' ? '' : item.sender_name, item.class_name].filter(Boolean).join(' · ');
     return `<div class="recent-assignment">
       <div class="panel-heading"><span class="item-title">${esc(label)}</span><strong>${Number(item.score)} / ${Number(item.max_score)} · ${pct}%</strong></div>
       <div class="progress-bar"><span style="width:${pct}%"></span></div>
-      <small>${esc(formatDate(item.submitted_at, true))}</small>
+      <small>${source ? esc(source)+" · " : ""}${esc(formatDate(item.submitted_at, true))}</small>
     </div>`;
   }).join('')}</div>`;
 }

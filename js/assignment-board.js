@@ -49,7 +49,7 @@ export function renderAssignmentBoard(host,rows,role,{filter='all',notice='',pre
    if(href&&!preview&&['waiting','overdue','completed'].includes(state))action=`<a class="primary-link" href="${esc(href)}">${complete?(writing?'View writing':'View result'):'Open assignment'} →</a>`;
   }else if(complete&&item.kind==='homework')action=`<button type="button" class="secondary-button" aria-expanded="false" data-board-review="${esc(item.id)}">View submission</button>`;
   const labels={waiting:'To do',overdue:'Overdue',scheduled:'Not open yet',closed:'Closed',completed:'Submitted'};
-  return `<article class="assignment-board-card ${complete?'is-submitted':''}"><div class="assignment-board-top"><span>${item.teacher_id?'Teacher assignment':'Family assignment'}</span><strong class="assignment-board-state ${state}">${labels[state]}</strong></div><h3>${esc(item.title)}</h3><p class="assignment-board-person">${role==='student'?`From ${esc(item.sender_name)}`:`${esc(item.student_name)} · From ${esc(item.sender_name)}`}</p><p>${esc(item.subject)}${item.year_level?' · '+(item.year_level==='K'?'Kindergarten':'Year '+esc(item.year_level)):''}${item.total?' · '+Number(item.total)+(item.kind==='homework'?' questions':' marks'):''}</p><p>${complete?'Submitted '+esc(formatDate(item.submitted_at,true)):'Due '+esc(formatDate(item.due_at,true))}</p>${complete?`<div class="assignment-board-score">${writing?'Writing submitted':item.score!=null&&item.total?`${Number(item.score)} <small>/ ${Number(item.total)} · ${Math.round(Number(item.score)/Number(item.total)*100)}%</small>`:(item.kind==='activity'?'Completion recorded · no verified mark':'Received · Awaiting marking')}</div>`:''}<div class="assignment-board-actions">${action}</div><div data-review-for="${esc(item.id)}" hidden></div></article>`;
+  return `<article class="assignment-board-card ${complete?'is-submitted':''}"><div class="assignment-board-top"><span>${item.teacher_id?'Teacher assignment':'Family assignment'}</span><strong class="assignment-board-state ${state}">${labels[state]}</strong></div><h3>${esc(item.title)}</h3><p class="assignment-board-person">${role==='student'?`From ${esc(item.sender_name)}`:`${esc(item.student_name)} · From ${esc(item.sender_name)}`}${item.class_name?" · "+esc(item.class_name):""}</p><p>${esc(item.subject)}${item.year_level?' · '+(item.year_level==='K'?'Kindergarten':'Year '+esc(item.year_level)):''}${item.total?' · '+Number(item.total)+(item.kind==='homework'?' questions':' marks'):''}</p><p>${complete?'Submitted '+esc(formatDate(item.submitted_at,true)):'Due '+esc(formatDate(item.due_at,true))}</p>${complete?`<div class="assignment-board-score">${writing?'Writing submitted':item.score!=null&&item.total?`${Number(item.score)} <small>/ ${Number(item.total)} · ${Math.round(Number(item.score)/Number(item.total)*100)}%</small>`:(item.kind==='activity'?'Completion recorded · no verified mark':'Received · Awaiting marking')}</div>`:''}<div class="assignment-board-actions">${action}</div><div data-review-for="${esc(item.id)}" hidden></div></article>`;
  }).join('')||'<p class="assignment-board-empty">No assignments in this view yet. New work and submitted results will appear here.</p>'}</div>`;
  host.querySelectorAll('[data-board-filter]').forEach(button=>button.onclick=()=>renderAssignmentBoard(host,rows,role,{filter:button.dataset.boardFilter,notice,preview}));
  host.querySelector('[data-board-refresh]').onclick=()=>host.dispatchEvent(new CustomEvent('assignment-board-refresh',{bubbles:true}));
@@ -90,7 +90,7 @@ export async function loadAssignmentActivity(role,userId) {
  if(role==='teacher'){
    const auth=await supabase.auth.getUser();if(auth.error||auth.data?.user?.id!==userId)throw new Error('Teacher session changed');
    const roleCheck=await supabase.rpc('current_role');if(roleCheck.error||roleCheck.data!=='teacher')throw new Error('Teacher access unavailable');
-   const groups=await supabase.from('classes').select('id,teacher_id,archived_at').eq('teacher_id',userId).is('archived_at',null);
+   const groups=await supabase.from('classes').select('id,name,teacher_id,archived_at').eq('teacher_id',userId).is('archived_at',null);
    if(groups.error||!Array.isArray(groups.data))throw new Error('Learning groups unavailable');
    ownedGroups=groups.data.filter(g=>g.teacher_id===userId&&!g.archived_at);
    const ids=ownedGroups.map(g=>g.id);
@@ -117,5 +117,16 @@ export async function loadAssignmentActivity(role,userId) {
  if(ids.length){const result=await supabase.from('profiles').select('id,full_name,role').in('id',ids);people=result.data||[];}
  const errors=[homeworkQuery.error,assignments.error,submissions.error,members.error,targets.error].filter(Boolean);
  const rows=mergeAssignmentActivity(homework,assignments.data||[],submissions.data||[],members.data||[],targets.data||[],people,role,userId);
- return {rows:allowed?rows.filter(r=>allowed.has(r.student_id)):ownedGroups?teacherScope(rows,ownedGroups,userId):rows,notice:errors.length?'Some work could not load. Refresh or check the homework SQL setup.':'',...(allowed?{childIds:[...allowed].sort()}:{}),...(ownedGroups?{teacherScopeKey:teacherScopeSignature(ownedGroups,ownedMembers,userId)}:{})};
+ const visible=allowed?rows.filter(r=>allowed.has(r.student_id)):ownedGroups?teacherScope(rows,ownedGroups,userId):rows;
+ // Match by class ID, even when several teachers use the same class name.
+ const classIds=[...new Set(visible.map(r=>r.class_id).filter(Boolean))];
+ const namesByClass=new Map((ownedGroups||[]).map(c=>[c.id,c.name]));
+ if(!ownedGroups){
+   for(let start=0;start<classIds.length;start+=100){
+     const result=await supabase.from('classes').select('id,name').in('id',classIds.slice(start,start+100));
+     for(const group of result.data||[])namesByClass.set(group.id,group.name);
+   }
+ }
+ for(const row of visible)row.class_name=namesByClass.get(row.class_id);
+ return {rows:visible,notice:errors.length?'Some work could not load. Refresh or check the homework SQL setup.':'',...(allowed?{childIds:[...allowed].sort()}:{}),...(ownedGroups?{teacherScopeKey:teacherScopeSignature(ownedGroups,ownedMembers,userId)}:{})};
 }

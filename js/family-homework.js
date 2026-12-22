@@ -20,6 +20,24 @@ function showDraft(text,retry,blocked=false){
     out.append(' ',button);
   }
 }
+let classLabel='';
+async function loadClassLabel(item){
+  if(!item.class_id || !item.teacher_id)return;
+  // Read only the authorised assignment and class. Labels never control access.
+  const [group,activity]=await Promise.all([
+    supabase.from('classes').select('name').eq('id',item.class_id).eq('teacher_id',item.teacher_id).maybeSingle(),
+    supabase.rpc('get_homework_activity').select('sender_name').eq('id',item.id).maybeSingle()
+  ]);
+  if(!locked)classLabel=[activity.data?.sender_name,group.data?.name].filter(Boolean).join(' · ');
+}
+function showClassLabel(){
+  const heading=host.querySelector('h1');
+  if(!heading||!classLabel||locked)return;
+  const label=document.createElement('p');
+  label.className='homework-class';
+  label.textContent=classLabel;
+  heading.after(label);
+}
 let work, answers=[],index=0,busy=false,ownerId=null,locked=false;
 function lockHomework(){
  locked=true;choiceStore?.close();answers=[];if(work&&ownerId){try{sessionStorage.removeItem(draftKey(ownerId,work.id));}catch{}}
@@ -91,6 +109,7 @@ function renderWriting(){
       ${writingStore?'<button type="button" id="saveHomeworkDraft" class="secondary-button">Save draft</button>':''}
       <button id="homeworkSubmit" type="button" class="primary-button">Submit writing</button>
       <p id="homeworkStatus" role="status"></p>`}`;
+  showClassLabel();
   if(done){
     writingStore?.discard(writingKey);
     try{sessionStorage.removeItem(draftKey(ownerId,work.id));}catch{}
@@ -141,7 +160,7 @@ async function result() {
     await verifyOwner();
     if(error)throw error;
     if(!validReview(submitted,data))throw new Error('Question review could not load.');
-    if(!locked)renderHomeworkReview(host,submitted,data);
+    if(!locked){renderHomeworkReview(host,submitted,data);showClassLabel();}
   } catch(error) {
     if(locked)return;
     const missing=error.code==='PGRST202'||/review_family_homework.*(not|find|exist)/i.test(error.message||'');
@@ -154,6 +173,7 @@ function render(focus=false) {
   if(work.subject==='Writing')return renderWriting();
   const q=work.questions[index],answered=answers.filter(Number.isInteger).length;
   host.innerHTML=`<p>${work.teacher_id?'TEACHER HOMEWORK':'FAMILY HOMEWORK'} · ${esc(work.subject)} · ${work.year_level==='K'?'Kindergarten':'Year '+esc(work.year_level)} · ${['OC','Selective'].includes(work.subject)?'Original exam-style practice':(work.topic_ids.length>1?'Mixed topics':'Topic homework')}</p><h1>${esc(work.title)}</h1>${work.instructions?`<p class="homework-notice">${esc(work.instructions)}</p>`:''}<div class="homework-progress"><span>Question ${index+1} of ${work.questions.length} · ${answered} answered</span><span>Due ${esc(formatDate(work.due_at,true))}</span></div>${q.passage?`<p class="homework-passage">${esc(q.passage)}</p>`:''}${['OC','Selective'].includes(work.subject)?`<p class="homework-section-tag">${esc(({reading:'Reading',maths:'Mathematical reasoning',thinking:'Thinking skills'})[q.topic]||q.topic)}</p>`:''}<h2 class="homework-question" tabindex="-1">${esc(q.text)}</h2><fieldset style="border:0;padding:0;margin:0"><legend class="panel-subtitle">Choose one answer</legend><div class="homework-answers">${q.choices.map((choice,i)=>`<label class="homework-answer"><input type="radio" name="answer" value="${i}" ${answers[index]===i?'checked':''}><span>${esc(choice)}</span></label>`).join('')}</div></fieldset><div class="homework-actions">${q.hint?'<button type="button" class="secondary-button" id="homeworkHint">Show hint</button>':''}<button class="secondary-button" id="homeworkPrevious" type="button" ${index===0?'disabled':''}>Previous</button><button class="primary-button" id="homeworkNext" type="button" ${index===work.questions.length-1?'disabled':''}>Next question</button></div><p id="homeworkHintText" class="homework-hint" hidden>${esc(q.hint)}</p><nav class="homework-nav" aria-label="Homework questions">${work.questions.map((_,i)=>`<button type="button" data-question="${i}" class="${Number.isInteger(answers[i])?'answered':''}" aria-current="${index===i}" aria-label="Question ${i+1}${Number.isInteger(answers[i])?', answered':''}">${i+1}</button>`).join('')}</nav><button type="button" class="primary-button" id="homeworkSubmit">Submit homework</button><p id="homeworkStatus" role="status"></p><p class="panel-subtitle" role="status" id="homeworkDraft"></p>`;
+  showClassLabel();
   host.querySelectorAll('[name="answer"]').forEach(input=>input.onchange=()=>{
     answers[index]=Number(input.value);saveDraft();
     const nav=host.querySelector(`[data-question="${index}"]`);nav.classList.add('answered');nav.setAttribute('aria-label','Question '+(index+1)+', answered');
@@ -204,6 +224,8 @@ async function init(){
   const id=new URLSearchParams(location.search).get('id');
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id||''))throw new Error('Open your homework from the dashboard.');
   work=await readWork(id);
+  await loadClassLabel(work);
+  if(locked)return;
   const writing=work.subject==='Writing';
   if(writing){
     if(work.questions?.length!==1||work.questions[0]?.type!=='writing'||!work.questions[0].text)throw new Error('Writing prompt unavailable.');

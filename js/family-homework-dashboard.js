@@ -1,6 +1,6 @@
 import {assignmentGroup} from './teacher-dashboard-model.js?v=scope2';
 import {sameChildScope} from './parent-dashboard-model.js';
-import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=classwriting1';
+import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=groups3';
 import {ensureTeacherGroups} from './teacher-groups-api.js';
 import {supabase, getProfile, friendlyError, formatDate} from './supabase-client.js?v=profile-setup-fix';
 import {examProgrammes, getExamHomeworkBank, makeExamHomework} from './exam-homework-bank.js?v=practice-7d80c0ec67';
