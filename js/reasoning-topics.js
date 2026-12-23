@@ -11,8 +11,10 @@ export const sections=[
   ]],
   ['Calculations',[
     ['Number Operations','plus',{number:'Four operations',operations:'Mental strategies'},'computation addition subtraction multiplication division'],
-    ['Multiplication','×',{sel_multiplication:''},'products times tables'],
-    ['Division & Remainders','÷',{sel_division:''},'sharing groups'],
+    ['Addition','+',{sel_addition_advanced:''},'addition mental compensation regrouping decimal sums missing addends'],
+    ['Subtraction','−',{sel_subtraction_advanced:''},'subtraction difference decimals regrouping inverse'],
+    ['Multiplication','×',{sel_multiplication_advanced:'Selective extension',sel_multiplication:'Original practice'},'products times tables long multiplication decimal multiplication'],
+    ['Division & Remainders','÷',{sel_division_advanced:'Selective extension',sel_division:'Original practice'},'sharing groups long division decimal division remainders'],
     ['Powers & Roots','√',{powers:'Squares & cubes',sel_exponents_order:'Order of operations'},'exponents indices BODMAS BIDMAS']
   ]],
   ['Fractions & decimals',[

@@ -2,7 +2,7 @@
 // accepted as deep links, but no longer appear as duplicate menu rows.
 import {catalogue as buildCatalogue, searchLesson} from './reasoning-topics.js?v=2';
 import {bank, introductions, strategies} from './naplan-five-content.js';
-import {questionFor, illustration, interactive} from './naplan-five-models.js?v=practice-d51b889a83';
+import {questionFor, illustration, interactive} from './naplan-five-models.js?v=practice-f5fd2edad9';
 
 export {searchLesson};
 export const sections=[

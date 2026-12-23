@@ -36,7 +36,8 @@ window.SKILLUP_SUPABASE = {
       for(let attempt=0;attempt<3;attempt++){
         const control=new AbortController(),limit=setTimeout(()=>control.abort(),22000);
         try{
-          const r=await fetch(url+'/functions/v1/acorn-practice',{method:'POST',signal:control.signal,
+          const endpoint=options.kind==='reason'&&options.course==='selective'&&/^sel_(addition|subtraction|multiplication|division)_advanced$/.test(options.topic)?'selective-arithmetic':'acorn-practice';
+          const r=await fetch(url+'/functions/v1/'+endpoint,{method:'POST',signal:control.signal,
             headers,body:JSON.stringify({...options,marking:1})});
           if(r.ok){if(!quiet)failed=false;return await r.json()}
           if(r.status<500)throw Object.assign(Error('Unavailable selection'),{status:r.status});

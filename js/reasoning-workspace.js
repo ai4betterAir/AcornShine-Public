@@ -10,7 +10,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const params=new URLSearchParams(location.search);
   let menu;
   try{
-    menu=profile||await import('./reasoning-topics.js?v=1');
+    menu=profile||await import('./reasoning-topics.js?v=arith1');
   }catch{
     const error=document.createElement('p');
     error.innerHTML='Maths topics could not load. <a href="">Reload this page</a>';
@@ -20,6 +20,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const requested=profile?.resolveTopic(params)||params.get('topic');
   const topic=index.has(requested)?requested:'mixed';
   const selected=index.get(topic),mixed=!selected;
+  const arithmetic=!profile&&/^sel_(addition|subtraction|multiplication|division)_advanced$/.test(topic);
   const title=mixed?'Mixed questions':selected.row.title;
   const lessonName=id=>{
     const match=index.get(id);
@@ -123,7 +124,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     if(!search.value)centre();
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=practice-d51b889a83'),import('./reasoning-voice.js?v=3')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=practice-f5fd2edad9'),import('./reasoning-voice.js?v=3')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -203,6 +204,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   // The question stays in the DOM throughout playback. A single control
   // pairs each calculation with its explanation, including on small screens.
   function teaching(q,repeatQuestion=true){
+    if(q.arithmetic)return '<div class="mr-solution">'+(repeatQuestion?'<h3>'+esc(q.text)+'</h3>':'')+'<ol class="mr-steps" style="padding-left:1.5rem">'+q.steps.map(step=>'<li style="padding:.6rem 0">'+esc(step)+'</li>').join('')+'</ol><div class="mr-result">Answer &nbsp; <strong>'+esc(q.answer)+'</strong></div></div>';
     const diagram=picture(q,true);
     return `<div class="mr-solution">
       ${repeatQuestion?`<h3>${esc(q.text)}</h3>`:''}
@@ -219,6 +221,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   function listenButton(){return '<button class="mr-listen" aria-label="Listen to Masrur">'+icon('listen')+' Listen</button><small class="mr-audio-note" role="status"></small>'}
   function bindSteps(q,host=panel){
+    if(q.arithmetic){const listen=find('.mr-listen',host);if(listen)listen.remove();return;}
     highlight(host,0);
     find('.mr-listen',host).onclick=()=>playing?.host===host?silence():speak(q,host);
     all('.mr-step',host).forEach((btn,i)=>btn.onclick=()=>speak(q,host,i,true));
@@ -299,7 +302,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   function prompt(q){
     const showDate=q.diagram?.type==='calendar'&&q.diagram.start===10||q.text.includes('first is on 10 March');
     const figure=['prism','rectangle','triangle'].includes(q.diagram?.type);
-    return `<div class="mr-question"><h3>${esc(q.text)}</h3>${showDate?crop('1121 339 361 225','mr-date'):figure?picture(q):''}</div>${figure?'':picture(q)}`;
+    return `<div class="mr-question">${q.arithmetic?'<p class="mr-badge">'+esc(q.difficulty)+' · '+esc(q.skill)+'</p>':''}<h3>${esc(q.text)}</h3>${showDate?crop('1121 339 361 225','mr-date'):figure?picture(q):''}</div>${figure?'':picture(q)}`;
   }
   function choices(q,index=-1){
     return `<div class="mr-choices">${q.choices.map((v,i)=>`<button aria-pressed="${index===i}"><b>${'ABCDE'[i]}</b><span>${esc(v)}</span></button>`).join('')}</div>`;
@@ -313,10 +316,10 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   // Mixed practice preserves its historical generator for saved practice. New tests use the separate assessment service.
   const short=globalThis.MathsResponse;
-  const challenge=mode!=='mock'&&params.get('level')==='challenge';
+  const challenge=!arithmetic&&mode!=='mock'&&params.get('level')==='challenge';
   const levels=document.createElement('div');
   levels.className='as-level';
-  if(mode!=='mock'){
+  if(!arithmetic&&mode!=='mock'){
     for(const [key,label] of [['core','Core practice'],['challenge','Challenge']]){
       const a=document.createElement('a');
       const dest=new URL(url(topic,'practice'),location.href);
@@ -361,6 +364,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
       const check=find('#check'),next=find('#next'),feedback=find('.mr-feedback'),hint=find('#hint'),note=find('.mr-hint');
       next.disabled=!mixed;
       note.textContent=q.hint||'Identify the known amounts and the missing value.';
+      if(q.arithmetic){const clue={sel_addition_advanced:'Combine the known parts. For a missing addend, subtract the known parts from the total.',sel_subtraction_advanced:'Find the difference or work backwards. For a transfer, remember that both quantities change.',sel_multiplication_advanced:'Split a factor into useful parts, or determine the size and number of equal groups.',sel_division_advanced:'Find the number or size of equal groups. Decide what the remainder means in this question.'};note.textContent=clue[topic];}
       hint.setAttribute('aria-expanded','false');
       hint.onclick=()=>{
         note.hidden=!note.hidden;hint.innerHTML=icon('hint')+(note.hidden?' Show hint':' Hide hint');
@@ -400,7 +404,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
             box.scrollIntoView({block:box.offsetHeight>innerHeight?'start':'nearest'});
             speak(q,box);
           }
-        }else box.textContent=q.reason||'';
+        }else if(q.arithmetic)box.innerHTML='<h3>How it works</h3>'+teaching(q,false);else box.textContent=q.reason||'';
         if(!ok&&!restoring&&!q.method)feedback.scrollIntoView({block:'nearest'});
       };
       check.onclick=()=>mark(false);
@@ -431,7 +435,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
         ${button('startMock','Start test →','navy')}`;
       const start=find('#startMock');
       start.onclick=()=>launch(null,null);
-      if(!sync)window.MockProgress?.bind({course,paper:'maths',topic,assessmentV2:course==='selective',host:panel,button:start,launch});
+      if(!sync)window.MockProgress?.bind({course,paper:'maths',topic,assessmentV2:course==='selective'&&!arithmetic,host:panel,button:start,launch});
       else start.onclick=()=>sync.restart();
     }
     async function launch(connection,saved){
@@ -497,9 +501,17 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     window.addEventListener('pageshow',tick);
     intro();
   }
+  if(arithmetic&&mode==='explore'){
+    try{
+      const module=await import('./selective-arithmetic-notes.js?v=1');
+      const examples=await acornDraw({kind:'reason',course:'selective',mode:'learn',topic});
+      module.mount({topic,title,panel,esc,url,examples,teaching});
+    }catch(error){console.error(error);panel.innerHTML='Explore could not load. <a href="">Reload this page</a>';}
+    return;
+  }
   if(mode==='explore'){
     try{
-      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-d51b889a83'),import('./exam-explore.js?v=1')]);
+      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-f5fd2edad9'),import('./exam-explore.js?v=1')]);
       const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
         speak(null,host,0,false,tracks,files,activate,reset);
       const explain=(q,host)=>{
