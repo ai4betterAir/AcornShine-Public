@@ -2,6 +2,11 @@
 import('./accessibility-core.js').catch(error => console.error('Accessibility setup failed', error));
 (() => {
   const root = location.pathname.includes('/YR5/') ? '../' : '';
+  // Every timed activity uses this palette, including dynamically mounted tests.
+  const timerStyle = document.createElement('link');
+  timerStyle.rel = 'stylesheet';
+  timerStyle.href = root + 'css/test-timers.css?v=1';
+  if (!document.querySelector('link[href*="test-timers.css"]')) document.head.append(timerStyle);
   const main = document.querySelector('main');
   const pageName = location.pathname.split('/').pop() || 'index.html';
 
@@ -13,7 +18,7 @@ import('./accessibility-core.js').catch(error => console.error('Accessibility se
       link.href = `${root}${href}`;
       document.head.appendChild(link);
     });
-    ['js/selective-writing-vocab-bank.js?v=practice-0323ab37e9', 'js/selective-writing-workshop.js', 'js/selective-writing-boot.js', 'js/selective-writing-punct-help.js', 'js/selective-writing-save.js'].forEach((src) => {
+    ['js/selective-writing-vocab-bank.js?v=practice-df4dc4f0e9', 'js/selective-writing-workshop.js', 'js/selective-writing-boot.js', 'js/selective-writing-punct-help.js', 'js/selective-writing-save.js'].forEach((src) => {
       if (document.querySelector(`script[src*="${src.split('/').pop()}"]`)) return;
       const s = document.createElement('script');
       s.src = `${root}${src}`;
@@ -153,3 +158,4 @@ import('./accessibility-core.js').catch(error => console.error('Accessibility se
     }).catch(() => {});
   } catch {}
 })();
+

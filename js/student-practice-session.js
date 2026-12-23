@@ -1,8 +1,8 @@
-import { getPracticeBank, makePractice } from './student-practice-bank.js?v=practice-0323ab37e9';
+import { getPracticeBank, makePractice } from './student-practice-bank.js?v=practice-df4dc4f0e9';
 import { photos } from './practice-photos.js?v=gk2';
 import { practiceStore } from './student-practice-store.js?v=gk1';
-import { progress, label, newSession, choose, check, move, YEARS, SUBJECTS } from './student-practice-model.js?v=practice-0323ab37e9';
-import { guidance } from './practice-guidance.js?v=practice-0323ab37e9';
+import { progress, label, newSession, choose, check, move, YEARS, SUBJECTS } from './student-practice-model.js?v=practice-df4dc4f0e9';
+import { guidance } from './practice-guidance.js?v=practice-df4dc4f0e9';
 import { practiceRecommendations } from './adaptive-practice.js?v=20261212';
 const host = document.getElementById('studentPracticeSession'),
   saveStatus = document.getElementById('sessionSaveStatus');

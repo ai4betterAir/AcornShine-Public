@@ -1,0 +1,47 @@
+/* Acorn & Shine timer palette. Target live time displays, never clock artwork. */
+:root {
+  --as-timer-bg: #000;
+  --as-timer-digits: #ff4040;
+}
+
+/* Existing timer cards: labels stay white and only the time is red. */
+html body :is(.timer-box:has(#testTimer), .timer:has(#timer, #mockTimer),
+  .stat:has(> #timerText), .sw-clock) {
+  background: var(--as-timer-bg) !important;
+  color: #fff !important;
+  border-color: var(--as-timer-bg) !important;
+  border-radius: 12px;
+}
+html body :is(.timer-box:has(#testTimer), .timer:has(#timer, #mockTimer),
+  .stat:has(> #timerText), .sw-clock) > :is(span, small):not([id]) {
+  color: #fff !important;
+}
+html body :is(#testTimer, #timer, #mockTimer, #timerText, #sw-time,
+  #englishTestClock, #vocabularyTestClock, #topic-clock, #nw-elapsed,
+  #session #clock, .mm-timer, .yp-time, .gkx-time, .fl-clock,
+  .rs-time > strong, [role="timer"]):not(img) {
+  background: var(--as-timer-bg) !important;
+  color: var(--as-timer-digits) !important;
+  font-variant-numeric: tabular-nums;
+  border-color: var(--as-timer-bg) !important;
+}
+
+/* Compact standalone displays need their own padding. Do not unhide empty
+   timers or change the layout of the existing test cards and controls. */
+html body :is(.mm-timer, .yp-time, .fl-clock, .gkx-time, #topic-clock,
+  #nw-elapsed, #session #clock, .rs-time > strong,
+  #vocabularyTestClock, #elapsed, .writing-badge[role="timer"],
+  time#mockTimer):not(:empty) {
+  border-radius: 8px;
+  padding: .25em .55em;
+}
+html body .sw-clock {
+  padding: .25em .55em;
+}
+html body .sw-clock > svg {
+  color: var(--as-timer-digits) !important;
+}
+html body #session #clock {
+  width: fit-content;
+  max-width: 100%;
+}
