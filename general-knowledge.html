@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head><script src="js/practice-service.js?v=marks1"></script><script src="js/year-tests.js?v=yt2"></script>
+<style>
+html.sg-starting .science-hero,html.sg-starting #work{display:none!important}
+#sg-startup{display:none;margin:1.25rem auto;padding:1rem;max-width:72rem}
+html.sg-starting #sg-startup{display:block}
+</style>
+<script>
+(()=>{const root=document.documentElement;root.classList.add('sg-starting');
+const p=new URLSearchParams(location.search);
+let y=p.get('year')||p.get('grade');if(!y&&location.pathname.endsWith('science-practice.html'))try{y=localStorage.getItem('skillupYear')}catch{}
+if(!/^[K1-6]$/.test(y||''))y=location.pathname.endsWith('general-knowledge.html')?'K':'1';
+const label=y==='K'?'Kindergarten':'Year '+y;
+const subject=location.pathname.endsWith('general-knowledge.html')?'General Knowledge':'Science';
+let timer;
+window.sgStartup={
+ ready(){clearTimeout(timer);root.classList.remove('sg-starting')},
+ fail(){clearTimeout(timer);const el=document.getElementById('sg-startup');if(el){el.replaceChildren();const h=document.createElement('h2');h.textContent=label+' '+subject;const p=document.createElement('p');p.textContent='This activity could not be loaded. Check your connection and try again.';const retry=document.createElement('button');retry.textContent='Try again';retry.onclick=()=>location.reload();el.append(h,p,retry)}},
+};
+document.addEventListener('DOMContentLoaded',()=>{const h=document.getElementById('sg-startup-title');if(h)h.textContent=label+' '+subject;});
+timer=setTimeout(()=>window.sgStartup.fail(),90000);
+})();
+</script><noscript><style>html.sg-starting .science-hero,html.sg-starting #work{display:block!important}#sg-startup{display:none!important}</style></noscript>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#005E64">
@@ -54,6 +75,7 @@
     </div>
   </div>
 </header>
+<section id="sg-startup" class="studio-container" aria-live="polite"><h2 id="sg-startup-title">General Knowledge</h2><p>Preparing this activity…</p></section>
 
 <aside class="studio-container" id="gk-profile" aria-label="General Knowledge learner"></aside>
 <main id="work" tabindex="-1" class="studio-container sc sc-unit"><h1>General Knowledge</h1><p><a href="subject.html?subject=general-knowledge">Choose your topics</a></p></main>
@@ -66,19 +88,19 @@
 <script src="js/gk-timeline.js?v=gk9"></script>
 <script src="js/gk-speech.js?v=gk9"></script>
 <script src="js/gk-coach.js?v=22"></script>
-<script src="js/gk-trails.js?v=practice-df4dc4f0e9"></script>
+<script src="js/gk-trails.js?v=practice-d0dafc57be"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/gk-identity.js?v=22"></script>
 <script src="js/gk-references.js?v=24"></script>
 <script src="js/gk-gallery.js?v=1"></script>
-<script src="js/gk-session.js?v=practice-df4dc4f0e9"></script>
-<script src="js/gk-discover.js?v=practice-df4dc4f0e9"></script>
-<script src="js/gk-quiz-packs.js?v=practice-df4dc4f0e9"></script>
-<script src="js/gk-pack-player.js?v=practice-df4dc4f0e9"></script>
+<script src="js/gk-session.js?v=practice-d0dafc57be"></script>
+<script src="js/gk-discover.js?v=practice-d0dafc57be"></script>
+<script src="js/gk-quiz-packs.js?v=practice-d0dafc57be"></script>
+<script src="js/gk-pack-player.js?v=practice-d0dafc57be"></script>
 <script src="js/knowledge-home.js?v=atlas1"></script>
 <script src="js/gk-explore.js?v=1"></script>
 <script src="js/explore-lesson.js?v=1"></script>
 <script src="js/knowledge.js?v=yt1"></script>
 
-<script src="js/site-shell.js?v=practice-df4dc4f0e9"></script>
+<script src="js/site-shell.js?v=practice-d0dafc57be"></script>
 </body></html>

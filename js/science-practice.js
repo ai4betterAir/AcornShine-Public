@@ -14,7 +14,7 @@ const all=[...core[year],...(visuals?.enrich(year)||[])];
 const topics=[...new Set(all.map(q=>q.topic))];
 let topic=params.get('topic')||'mixed';
 if(!topics.includes(topic))topic='mixed';
-let mode='practice',questions=[],index=0,selected=null,score=0,reviewed=new Map();
+let mode=params.get('mode')==='test'?'test':'practice',questions=[],index=0,selected=null,score=0,reviewed=new Map();
 let timer=null,seconds=1200,testAnswers=[];
 const questionKey=q=>q.text+' | '+q.topic;
 function shuffle(a){
@@ -55,7 +55,7 @@ function renderOptions(hostId,q,selectedValue,onselect){
 function selectHost(host,value){
  host.querySelectorAll('button').forEach(b=>{const yes=b.dataset.value===value;b.classList.toggle('selected',yes);b.setAttribute('aria-pressed',String(yes))});
 }
-function setTopic(t, updateAddress = true){
+function setTopic(t, updateAddress = true, draw=true){
  if(t!=='mixed'&&!topics.includes(t))t='mixed';
  topic=t;
  $('activeTopicLabel').textContent=t==='mixed'?'All science topics':t;
@@ -74,7 +74,7 @@ function setTopic(t, updateAddress = true){
   uri.searchParams.set('year',year);uri.searchParams.delete('grade');
   history.replaceState(null,'',uri.pathname+uri.search+uri.hash);
  }
- reset();
+ if(draw)reset();
 }
 function buildTopics(){
  const host=$('topicPills');host.replaceChildren();
@@ -92,6 +92,7 @@ function buildTopics(){
 function setMode(next){
  if(!['practice','test'].includes(next))return;
  mode=next;
+ const uri=new URL(location.href);uri.searchParams.set('mode',mode);history.replaceState(null,'',uri.pathname+uri.search+uri.hash);
  document.querySelectorAll('.mode').forEach(b=>{
   const active=b.dataset.mode===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
  });
@@ -114,6 +115,7 @@ let rev=0;async function reset(){const id=++rev;
   $('startTest').textContent='Start timed test →';
   if(!restart)YearTests.label($('startTest'),year,'science',paper());
  }
+ window.sgStartup?.ready();
 }
 // Offer related animated demonstrations only after the question has been marked.
 function spaceHelp(host,q){
@@ -278,11 +280,12 @@ function boot(){
  document.title=label+' Science Studio | Acorn & Shine';
  buildTopics();
  // Keep the public landing URL stable until the visitor chooses a year or topic.
- setTopic(topic, ['year','grade','topic'].some(key=>params.has(key)));
+ setTopic(topic, ['year','grade','topic'].some(key=>params.has(key)),false);
+ setMode(mode);
  $('yearSelect').onchange=e=>{
   const next=e.target.value,newTopics=new Set((core[next]||[]).map(q=>q.topic));
   const targetTopic=newTopics.has(topic)?topic:null;
-  location.href='science-practice.html?year='+encodeURIComponent(next)+(targetTopic?'&topic='+encodeURIComponent(targetTopic):'');
+  location.href='science-practice.html?year='+encodeURIComponent(next)+(targetTopic?'&topic='+encodeURIComponent(targetTopic):'')+'&mode='+mode;
  };
  document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
  $('check').onclick=markPractice;

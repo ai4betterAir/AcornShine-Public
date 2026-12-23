@@ -165,6 +165,7 @@
       img.addEventListener('error',recover);
       if (img.complete && !img.naturalWidth) recover();
     }
+    if(studio)window.sgStartup?.ready();
     const target = document.getElementById(location.hash.slice(1));
     if (target) requestAnimationFrame(() => target.scrollIntoView({behavior:'instant'}));
   }

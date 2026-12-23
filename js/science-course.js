@@ -41,7 +41,8 @@ const projectData={
  6:'Model results at noon on two days. Bare paving 42 and 39 °C, $0. Shade sail 34 and 32 °C, $520. Trees 33 and 30 °C, $650. Budget $600. Explain the cost constraint and the limits of two days of data.'
 };
 if(params.has('studio')){
-  window.ScienceWorkshop.open({main,year,course,hub,label,params,link,html,shuffle,words,pairFor,save,get});
+  await window.ScienceWorkshop.open({main,year,course,hub,label,params,link,html,shuffle,words,pairFor,save,get});
+  window.sgStartup?.ready();
   return;
 }
 if(!unit){
@@ -69,11 +70,12 @@ if(!unit){
   if(location.hash==='#discovery')requestAnimationFrame(()=>$('#discovery')?.scrollIntoView());
   if(location.hash==='#hazards')requestAnimationFrame(()=>$('#hazards')?.scrollIntoView());
   if(location.hash==='#project')requestAnimationFrame(()=>$('#project').scrollIntoView());
+  setTimeout(()=>{if(document.querySelector('.sc-index'))window.sgStartup?.ready()},2500);
   return;
 }
 
  function pairFor(){}
- const {row,pairs}=await acornDraw({kind:'science-lesson',year,unit:number});
+ const {row,pairs}=await acornDraw({kind:'science-lesson',year,unit:number,quiet:true});
  Object.assign(unit,row);
  const examples=pairs.flatMap(p=>[0,1].map(side=>({p,side,steps:[p[2+side*2],p[3+side*2],p[6]],other:p[5-side*2]})));
 let mode=params.get('mode')==='learn'||params.get('mode')==='explore'&&params.get('section')==='examples'?'learn':modes.map(x=>x.toLowerCase()).includes(params.get('mode'))?params.get('mode'):first;
@@ -181,7 +183,7 @@ function diagram({p,side}){
 // Additional revision is optional and never changes a student's test score.
 let account=mode==='test'?await YearTests.open(year,'science','unit.'+number,area):null;
 const fetchRound=async()=>{const set=await acornDraw({kind:'science',year,unit:number,test:mode==='test',seed:account?.seed});for(const q of set.items)q.ex.p=pairs[q.ex.p];return set};
- const batch=await fetchRound(),extra=batch.extra;
+ const batch=mode==='explore'||mode==='learn'?{items:[],extra:[]}:await fetchRound();let extra=batch.extra;
  const notebook=number+'.response';
 // Also retain the longer original investigations and the animated space player.
 const related={
@@ -198,7 +200,7 @@ function extension(){
     '<div class="sc-row">'+button('note','Save on this device')+'<span role="status" id="sc-status"></span></div>'+
     '<details class="sc-word"><summary>Compare with a sample answer</summary>'+html(unit.key)+'</details>'+
     (labLinks?'<div class="sc-row">'+labLinks+'</div>':'')+
-    (extra.length?'<h3>Extra revision · '+extra.length+'</h3><div id="sc-revision"></div>':'')+'</details>';
+    '<h3>Extra revision</h3><div id="sc-revision"></div>'+(!extra.length?button('loadrevision','Load revision questions'):'')+'</details>';
 }
 let revision=0,order=[],response=null;
 function revise(){
@@ -400,7 +402,7 @@ function quiz(speak=true){
   const batch=!senior&&!testing?' · SET '+(1+Math.floor(at/5))+' OF 4':'';
   show('<small>'+(submitted?'REVIEW':testing?'TEST':'PRACTICE')+batch+' · '+(at+1)+' OF 20</small>'+
     '<progress aria-label="Answered" value="'+(20-remaining)+'" max="20"></progress>'+
-    (photos?photos.lesson(number,unit.keys[pairs.indexOf(q.ex.p)],words(q.ex.steps[0])):'')+'<h2>'+q.cue.map(line).join(' ')+'</h2>'+voice(ids)+
+    (photos&&review?photos.lesson(number,unit.keys[pairs.indexOf(q.ex.p)],words(q.ex.steps[0])):'')+'<h2>'+q.cue.map(line).join(' ')+'</h2>'+voice(ids)+
     '<div class="sc-options">'+q.choices.map((s,i)=>button('answer-'+i,words(s),review&&s===q.correct?'sc-right':'',choose(q.pick,s)+(review?' disabled':''))).join('')+'</div>'+
     (review?'<div class="sc-result" role="status"><b>'+(q.pick===q.correct?'Correct. ':'Check the evidence. ')+'</b>'+html(words(q.correct))+'</div>'+diagram(q.ex)+steps(q.ex.steps):
       testing?'<p>'+remaining+' unanswered · You can change your answers until you submit.</p>':'<p>Choose an answer to see the explanation.</p>')+
@@ -467,7 +469,7 @@ main.addEventListener('click',async e=>{
       $('#sc-status').textContent=save(notebook,$('#sc-reason').value)?'Saved in this browser.':'Storage unavailable.';
       return;
     case 'option':response=i;revise();$('#sc-revision .sc-result').scrollIntoView({block:'nearest'});return;
-    case 'another':response=null;revision=(revision+1)%extra.length;revise();$('#sc-revision').scrollIntoView({block:'start'});return;
+    case 'loadrevision':target.disabled=true;try{extra=(await fetchRound()).extra;target.remove();if(extra.length)revise();else $('#sc-revision').textContent='No additional revision questions for this unit.'}catch{target.disabled=false}return;case 'another':response=null;revision=(revision+1)%extra.length;revise();$('#sc-revision').scrollIntoView({block:'start'});return;
     case 'retry':delete questions[at].pick;quiz();follow();return;
     case 'listen':
       if(target.textContent==='Stop'){auto=false;stop()}
@@ -521,7 +523,6 @@ main.addEventListener('click',async e=>{
 if(mode==='explore')investigate();
 else if(mode==='learn')learn();
 else if(submitted)finish();else quiz();
-})();
-
-
+window.sgStartup?.ready();
+})().catch(error=>{window.sgStartup?.fail();console.error("Science activity failed",error)});
 

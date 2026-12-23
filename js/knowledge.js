@@ -16,7 +16,7 @@ function load(src){
 }
 Promise.all([load('js/knowledge-'+year+'.js?v=story2'),load('js/gk-bonus-'+year+'.js?v=gk22'),window.GKIdentity.open(year,params)])
  .then(([, ,identity])=>{if(identity)return start(window.KnowledgeYear,identity)})
- .catch(()=>{main.innerHTML='<h1>General Knowledge</h1><p role="alert">Unable to load this profile or its lessons. Check your connection and refresh to retry.</p><button id="gk-retry">Try again</button>';$('#gk-retry').onclick=()=>location.reload()});
+ .catch(()=>{main.innerHTML='<h1>General Knowledge</h1><p role="alert">Unable to load this profile or its lessons. Check your connection and refresh to retry.</p><button id="gk-retry">Try again</button>';$('#gk-retry').onclick=()=>location.reload();window.sgStartup?.ready()});
 async function start(course,identity){
 const gallery=window.GKGallery.forYear(year);
 const senior=Number(year)>=3,label=year==='K'?'Kindergarten':'Year '+year;
@@ -66,7 +66,8 @@ const context={main,year,hub,label,yearPicker,params,link,shuffle,html,get,save,
 const session=window.GKSession(context);
 if(extra){
  const custom=params.has('studio')?session.open():null;
- if(!params.has('studio')||custom)window.gkPacks({...context,session,custom});
+ if(!params.has('studio')||custom)await window.gkPacks({...context,session,custom});
+ window.sgStartup?.ready();
  return;
 }
 if(!unit){
@@ -84,6 +85,7 @@ if(!unit){
  $('#discover').insertAdjacentHTML('beforebegin',session.help());
  main.insertAdjacentHTML('beforeend',window.gkReferences(context));
  window.KnowledgeHome?.render(year,main);
+ window.sgStartup?.ready();
  main.querySelector('.kh-actions')?.insertAdjacentHTML('beforeend',link('subject.html?year='+year+'&subject=general-knowledge#country','First Nations perspectives'));
  if(location.hash==='#sources'){
    $('#sources').open=true;
@@ -93,7 +95,7 @@ if(!unit){
  if(location.hash==='#project')requestAnimationFrame(()=>$('#project').scrollIntoView());
  return;
 }
-Object.assign(unit,await acornDraw({kind:'gk-story',year,unit:number}));
+Object.assign(unit,await acornDraw({kind:'gk-story',year,unit:number,quiet:true}));
 const testing=mode==='test',story=unit.story,rec=window.ReadersVoice.ids[story.id];
 const related=sources[key]||({
   '4-16':['UNESCO World Book Capitals','https://www.unesco.org/en/world-book-capital'],
@@ -295,7 +297,7 @@ function card(){
 
 // The two rounds use independent clue sets. Tests vary the direction, choice set and order.
 let account=testing?await YearTests.open(year,'knowledge','unit.'+number,area):null;
-const build=test=>acornDraw({kind:'knowledge',year,unit:number,test,seed:account?.seed});let items=await build(testing),position=0,submitted=false;
+const build=test=>acornDraw({kind:'knowledge',year,unit:number,test,seed:account?.seed});let items=mode==='explore'?[]:await build(testing),position=0,submitted=false;
 function restoreTest(){
   if(!account)return;
   account.attach(items.map(q=>[q.i,q.round,q.stem,q.choices,q.correct]));
@@ -434,6 +436,7 @@ if(mode==='explore'&&(params.get('mode')==='learn'||params.get('section')==='sto
 else if(mode==='explore'&&params.get('section')==='examples')newCard(0);
 else if(mode==='explore')explore();
 else if(submitted)finish();else quiz();
+window.sgStartup?.ready();
 }
 })();
 

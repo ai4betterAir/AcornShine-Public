@@ -103,7 +103,7 @@ const now=new Date();
   round(list,'Weekly challenge · New each Monday','week.'+week);
  }
  async function daily(){
-  const i=(day*71+grade*17)%240,a=await acornDraw({kind:'gk-daily',year,unit:i});
+  const i=(day*71+grade*17)%240;let a;try{a=await acornDraw({kind:'gk-daily',year,unit:i,quiet:true})}catch{box.textContent='Today’s fact is temporarily unavailable.';return;}
   const best=get('week.'+week);
   box.innerHTML='<div class="daily"><div>'+gallery.picture(gallery.example(i%16+1,a[0]))+'<small>FACT OF THE DAY · '+html(now.toLocaleDateString('en-AU',{day:'numeric',month:'long'}))+'</small><h2>'+html(a[0])+'</h2><p>'+html(a[1])+' · '+html(a[2])+'</p><div class="sc-row">'+link(hub+'&unit='+(i%16+1),'Visit this unit')+link(hub+'&activity=weekly#discover','Weekly challenge →','primary')+'</div></div>'+
   '<div class="badge-box"><b>'+(best===null?'🌱 Your weekly goal':reward(Number(best),grade<3?5:10))+'</b><p>'+(best===null?'Try '+(grade<3?5:10)+' questions and earn a badge.':'Best on this device · '+best+'/'+(grade<3?5:10))+'</p><small>New each Monday</small></div></div>';

@@ -1,6 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head><script src="js/practice-service.js?v=marks1"></script><script src="js/year-tests.js?v=yt2"></script>
+<style>
+html.sg-starting .science-hero,html.sg-starting #work{display:none!important}
+#sg-startup{display:none;margin:1.25rem auto;padding:1rem;max-width:72rem}
+html.sg-starting #sg-startup{display:block}
+</style>
+<script>
+(()=>{const root=document.documentElement;root.classList.add('sg-starting');
+const p=new URLSearchParams(location.search);
+let y=p.get('year')||p.get('grade');if(!y&&location.pathname.endsWith('science-practice.html'))try{y=localStorage.getItem('skillupYear')}catch{}
+if(!/^[K1-6]$/.test(y||''))y=location.pathname.endsWith('general-knowledge.html')?'K':'1';
+const label=y==='K'?'Kindergarten':'Year '+y;
+const subject=location.pathname.endsWith('general-knowledge.html')?'General Knowledge':'Science';
+let timer;
+window.sgStartup={
+ ready(){clearTimeout(timer);root.classList.remove('sg-starting')},
+ fail(){clearTimeout(timer);const el=document.getElementById('sg-startup');if(el){el.replaceChildren();const h=document.createElement('h2');h.textContent=label+' '+subject;const p=document.createElement('p');p.textContent='This activity could not be loaded. Check your connection and try again.';const retry=document.createElement('button');retry.textContent='Try again';retry.onclick=()=>location.reload();el.append(h,p,retry)}},
+};
+document.addEventListener('DOMContentLoaded',()=>{const h=document.getElementById('sg-startup-title');if(h)h.textContent=label+' '+subject;});
+timer=setTimeout(()=>window.sgStartup.fail(),90000);
+})();
+</script><noscript><style>html.sg-starting .science-hero,html.sg-starting #work{display:block!important}#sg-startup{display:none!important}</style></noscript>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#005E64">
@@ -42,7 +63,8 @@
     layout.href = 'css/science-home.css?v=field1';
     document.head.append(layout);
     const script = document.createElement('script');
-    script.src = 'js/science-home.js?v=core3';
+    script.src = 'js/science-home.js?v=sg-startup2';
+    script.onerror=()=>{if(document.querySelector('.sc-index'))window.sgStartup?.ready()};
     document.head.append(script);
   }
 })();
@@ -56,7 +78,7 @@
 #sc-lesson.sc-apply h2 { font-size:clamp(1.08rem, 2.5vw, 1.38rem); line-height:1.5; }
 </style>
 </head>
-<body class="science-studio" data-year="3">
+<body class="science-studio" data-year="1">
 <a class="skip-link" href="#work">Skip to science activities</a>
 <header class="studio-header as-public-header">
   <div class="studio-container nav-inner">
@@ -74,20 +96,21 @@
     </div>
   </div>
 </header>
+<section id="sg-startup" class="studio-container" aria-live="polite"><h2 id="sg-startup-title">Science</h2><p>Preparing this activity…</p></section>
 
 <section class="science-hero" aria-labelledby="heroTitle">
   <div class="studio-container science-hero-layout">
     <div class="science-hero-copy">
-      <div class="crumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a id="learningBack" href="learn.html?year=3">Learning</a><span aria-hidden="true">/</span><span id="yearLabel">Year 3</span><span aria-hidden="true">/</span><strong>Science</strong></div>
+      <div class="crumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a id="learningBack" href="learn.html?year=1">Learning</a><span aria-hidden="true">/</span><span id="yearLabel">School year</span><span aria-hidden="true">/</span><strong>Science</strong></div>
       <span class="hero-eyebrow"><span class="eyebrow-dot"></span> EXPLORE · OBSERVE · DISCOVER</span>
-      <h1 id="heroTitle">Year 3 <span>Science Studio</span></h1>
+      <h1 id="heroTitle"><span>Science Studio</span></h1>
       <p id="heroCopy">Explore the natural world through colourful diagrams, curious questions and activities that help ideas make sense.</p>
       <div class="hero-tools">
         <label class="year-picker" for="yearSelect"><span>School year</span>
           <select id="yearSelect"><option value="K">Kindy</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option></select>
         </label>
         <a class="back-button" id="scienceLessons" href="early-topic.html?year=3&amp;subject=science&amp;lesson=0">Animated lessons →</a>
-        <a class="back-button" id="hubBack" href="learn.html?year=3">← Back to learning hub</a>
+        <a class="back-button" id="hubBack" href="learn.html?year=1">← Back to learning hub</a>
       </div>
       <div class="hero-proof"><span>Original science illustrations</span><span>Instant answer explanations</span></div>
     </div>
@@ -116,27 +139,27 @@
   <div class="science-hub-note"><strong>Explore. Ask. Discover.</strong> Every science topic includes guided diagrams, answer explanations and practice. Use the timed test whenever you're ready.</div>
 </main>
 <footer class="studio-footer"><div class="studio-container"><span>© 2026 Acorn &amp; Shine</span><span>Discover · Observe · Question · Learn</span></div></footer>
-<script src="js/science-bank.js?v=practice-df4dc4f0e9"></script>
-<script src="js/science-visuals-2026.js?v=practice-df4dc4f0e9"></script>
+<script src="js/science-bank.js?v=practice-d0dafc57be"></script>
+<script src="js/science-visuals-2026.js?v=practice-d0dafc57be"></script>
 <script src="js/science-year4.js?v=core3"></script>
 <script src="js/science-home-2026.js?v=k6a"></script>
-<script src="js/science-path.js?v=practice-df4dc4f0e9"></script>
-<script src="js/science-hazards.js?v=practice-df4dc4f0e9"></script>
-<script src="js/science-discovery.js?v=practice-df4dc4f0e9"></script>
+<script src="js/science-path.js?v=practice-d0dafc57be"></script>
+<script src="js/science-hazards.js?v=practice-d0dafc57be"></script>
+<script src="js/science-discovery.js?v=practice-d0dafc57be"></script>
 <script src="js/science-illustrations.js?v=1"></script>
 <script src="js/science-lessons.js?v=1"></script>
 <script src="js/space-data.js?v=1"></script>
 <script src="js/science-scenes.js?v=space1"></script>
-<script src="js/science-models.js?v=practice-df4dc4f0e9"></script>
-<script src="js/science-revision.js?v=practice-df4dc4f0e9"></script>
-<script src="js/science-hazard-pairs.js?v=practice-df4dc4f0e9"></script>
+<script src="js/science-models.js?v=practice-d0dafc57be"></script>
+<script src="js/science-revision.js?v=practice-d0dafc57be"></script>
+<script src="js/science-hazard-pairs.js?v=practice-d0dafc57be"></script>
 <script src="js/science-hazard-lab.js?v=1"></script>
 <script src="js/science-experiments.js?v=core3"></script>
-<script src="js/science-workshop.js?v=practice-df4dc4f0e9"></script>
+<script src="js/science-workshop.js?v=practice-d0dafc57be"></script>
 <script src="js/science-explore.js?v=core3"></script>
 <script src="js/explore-lesson.js?v=1"></script>
-<script src="js/science-applications.js?v=practice-df4dc4f0e9"></script>
+<script src="js/science-applications.js?v=practice-d0dafc57be"></script>
 <script src="js/science-course.js?v=yt1"></script>
-<script src="js/supabase-config.js"></script><script src="js/site-shell.js?v=practice-df4dc4f0e9"></script>
+<script src="js/supabase-config.js"></script><script src="js/site-shell.js?v=practice-d0dafc57be"></script>
 <script defer src="js/fraction-display.js?v=20261118"></script>
 </body></html>

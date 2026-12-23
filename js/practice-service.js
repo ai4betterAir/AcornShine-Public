@@ -23,8 +23,9 @@ window.SKILLUP_SUPABASE = {
   };
   let failed=false;
   window.acornDraw=async options=>{
-    ++pending;
-    const timer=setTimeout(()=>{if(!failed)status('Loading questions…')},600);
+    const quiet=options.quiet===true;
+    if(!quiet)++pending;
+    const timer=quiet?null:setTimeout(()=>{if(!failed)status('Loading questions…')},600);
     try{
       const headers={apikey:anonKey,'Content-Type':'application/json'};
       if(['homework','assignment'].includes(options.kind)){
@@ -37,7 +38,7 @@ window.SKILLUP_SUPABASE = {
         try{
           const r=await fetch(url+'/functions/v1/acorn-practice',{method:'POST',signal:control.signal,
             headers,body:JSON.stringify({...options,marking:1})});
-          if(r.ok){failed=false;return await r.json()}
+          if(r.ok){if(!quiet)failed=false;return await r.json()}
           if(r.status<500)throw Object.assign(Error('Unavailable selection'),{status:r.status});
         }catch(e){if(e.status||attempt===2)throw e}
         finally{clearTimeout(limit)}
@@ -45,6 +46,7 @@ window.SKILLUP_SUPABASE = {
       }
       throw Error('Unable to load practice');
     }catch(e){
+      if(quiet)throw e;
       if(options.kind==='submit'){
         status(e.status===429?'Please wait a minute and submit again.':e.status===422?'This response is already locked or expired. Start a new set.':'Could not check your answer. Please submit again.');
         failed=true;
@@ -55,7 +57,7 @@ window.SKILLUP_SUPABASE = {
       const retry=document.createElement('button');
       retry.textContent='Reload';retry.onclick=()=>location.reload();banner?.append(retry);
       throw e;
-    }finally{clearTimeout(timer);if(!--pending&&!failed&&banner)status('')}
+    }finally{clearTimeout(timer);if(!quiet&&!--pending&&!failed&&banner)status('')}
   };
 })();
 
