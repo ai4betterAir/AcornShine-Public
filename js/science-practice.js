@@ -22,7 +22,7 @@ function shuffle(a){
  for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
  return out;
 }
-const pickSet=(count,topic)=>acornDraw({kind:'science-set',year,topic,count,test:mode==='test'});function saveProgress(){
+const pickSet=(count,topic)=>acornDraw({kind:'science-set',year,topic,count,test:mode==='test',assessment:'sg2'});function saveProgress(){
  try{
   const key=window.AcornDeviceProgress.key('tyScienceProgress'), data=JSON.parse(localStorage.getItem(key)||'{}');
   data[year]={score,total:questions.length,date:new Date().toISOString(),mode,topic};
@@ -32,7 +32,7 @@ const pickSet=(count,topic)=>acornDraw({kind:'science-set',year,topic,count,test
 function showFigure(figureId,imgId,q){
  const fig=$(figureId),img=$(imgId);
  if(!fig||!img)return;
- const item=q?(photos?.question(q)||visuals?.illustrate(q)):null;
+ const item=q&&!q.noIllustration?(photos?.question(q)||visuals?.illustrate(q)):null;
  if(!item){fig.hidden=true;img.removeAttribute('src');img.alt='';return}
  img.src=item.src||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(item.svg);
  img.alt=item.alt;
@@ -62,7 +62,7 @@ function setTopic(t, updateAddress = true, draw=true){
  $('topicDescription').textContent=t==='mixed'?'Discover life, materials, Earth, energy and scientific thinking.':(visuals?.description(t)||'Explore this science topic.');
  $('notebookArt').innerHTML=photos?photos.image(photos.topicKey(t),false,true):visuals?.thumbnail(t)||'';
  const n=t==='mixed'?all.length:all.filter(q=>q.topic===t).length;
- $('topicCount').textContent=n+' original questions available';
+ $('topicCount').textContent='10 practice questions · 20 test questions';
  document.querySelectorAll('.topic-pill').forEach(b=>{
   const active=b.dataset.topic===t;
   b.classList.toggle('active',active);
@@ -83,7 +83,7 @@ function buildTopics(){
   const b=document.createElement('button');b.type='button';b.className='topic-pill';
   b.dataset.topic=t;
   const span=document.createElement('span');span.textContent=t==='mixed'?'All topics':t;
-  const badge=document.createElement('span');badge.className='pill-count';badge.textContent=n;
+  const badge=document.createElement('span');badge.className='pill-count';badge.textContent='10 / 20';
   b.append(span,badge);
   b.addEventListener('click',()=>{setTopic(t);$('work').scrollIntoView({behavior:'smooth',block:'start'})});
   host.appendChild(b);
@@ -181,7 +181,7 @@ async function markPractice(){
  $('score').textContent=score+' / '+reviewed.size;$('check').disabled=true;saveProgress();
 }
 let account,deadline,loading=false,restart=false;
-const paper=()=>'timed.'+YearTests.hash(topic);
+const paper=()=>'timed.sg2.'+YearTests.hash(topic);
 function checkpoint(mark=null){
  account?.save(questions.map((q,i)=>testAnswers[i]==null?null:q.options.indexOf(testAnswers[i])),index,mark);
 }
@@ -192,7 +192,7 @@ async function startTest(){
  try{
   account=await YearTests.open(year,'science',paper(),$('testIntro'),restart);
   if(account){
-    const rows=await acornDraw({kind:'science-set',year,topic,count:20,test:true,seed:account.seed});
+    const rows=await acornDraw({kind:'science-set',year,topic,count:20,test:true,seed:account.seed,assessment:'sg2'});
     if(stamp!==rev)return;
     questions=rows;
   }

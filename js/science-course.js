@@ -181,8 +181,8 @@ function diagram({p,side}){
 }
 
 // Additional revision is optional and never changes a student's test score.
-let account=mode==='test'?await YearTests.open(year,'science','unit.'+number,area):null;
-const fetchRound=async()=>{const set=await acornDraw({kind:'science',year,unit:number,test:mode==='test',seed:account?.seed});for(const q of set.items)q.ex.p=pairs[q.ex.p];return set};
+let account=mode==='test'?await YearTests.open(year,'science','unit.'+number+'.sg2',area):null;
+const fetchRound=async()=>{const set=await acornDraw({kind:'science',year,unit:number,test:mode==='test',seed:account?.seed,assessment:'sg2'});for(const q of set.items)q.ex.p=pairs[q.ex.p];return set};
  const batch=mode==='explore'||mode==='learn'?{items:[],extra:[]}:await fetchRound();let extra=batch.extra;
  const notebook=number+'.response';
 // Also retain the longer original investigations and the animated space player.
@@ -468,7 +468,7 @@ main.addEventListener('click',async e=>{
     case 'note':
       $('#sc-status').textContent=save(notebook,$('#sc-reason').value)?'Saved in this browser.':'Storage unavailable.';
       return;
-    case 'option':response=i;revise();$('#sc-revision .sc-result').scrollIntoView({block:'nearest'});return;
+    case 'option':if(!await acornMark(extra[revision],order[i]))return;response=i;revise();$('#sc-revision .sc-result').scrollIntoView({block:'nearest'});return;
     case 'loadrevision':target.disabled=true;try{extra=(await fetchRound()).extra;target.remove();if(extra.length)revise();else $('#sc-revision').textContent='No additional revision questions for this unit.'}catch{target.disabled=false}return;case 'another':response=null;revision=(revision+1)%extra.length;revise();$('#sc-revision').scrollIntoView({block:'start'});return;
     case 'retry':delete questions[at].pick;quiz();follow();return;
     case 'listen':
@@ -510,7 +510,7 @@ main.addEventListener('click',async e=>{
     case 'continue':quiz();break;
     case 'missing':at=questions.findIndex(q=>q.pick===undefined);quiz();break;
     case 'finish':finish();break;
-    case 'again':if(account)account=await YearTests.open(year,'science','unit.'+number,area,true);if(testing)$('[data-do="sheet"]').hidden=true;questions=(await fetchRound()).items;submitted=false;at=0;restoreTest();if(submitted)finish();else quiz();break;
+    case 'again':if(account)account=await YearTests.open(year,'science','unit.'+number+'.sg2',area,true);if(testing)$('[data-do="sheet"]').hidden=true;questions=(await fetchRound()).items;submitted=false;at=0;restoreTest();if(submitted)finish();else quiz();break;
   }
   const replacement=area.querySelector('[data-do="'+target.dataset.do+'"]');
   if(replacement&&!replacement.disabled)replacement.focus({preventScroll:true});

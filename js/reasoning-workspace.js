@@ -123,7 +123,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     if(!search.value)centre();
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=practice-d0dafc57be'),import('./reasoning-voice.js?v=3')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=practice-d51b889a83'),import('./reasoning-voice.js?v=3')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -499,7 +499,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   if(mode==='explore'){
     try{
-      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-d0dafc57be'),import('./exam-explore.js?v=1')]);
+      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-d51b889a83'),import('./exam-explore.js?v=1')]);
       const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
         speak(null,host,0,false,tracks,files,activate,reset);
       const explain=(q,host)=>{

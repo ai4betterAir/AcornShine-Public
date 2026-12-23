@@ -296,8 +296,8 @@ function card(){
 }
 
 // The two rounds use independent clue sets. Tests vary the direction, choice set and order.
-let account=testing?await YearTests.open(year,'knowledge','unit.'+number,area):null;
-const build=test=>acornDraw({kind:'knowledge',year,unit:number,test,seed:account?.seed});let items=mode==='explore'?[]:await build(testing),position=0,submitted=false;
+let account=testing?await YearTests.open(year,'knowledge','unit.'+number+'.sg2',area):null;
+const build=test=>acornDraw({kind:'knowledge',year,unit:number,test,seed:account?.seed,assessment:'sg2'});let items=mode==='explore'?[]:await build(testing),position=0,submitted=false;
 function restoreTest(){
   if(!account)return;
   account.attach(items.map(q=>[q.i,q.round,q.stem,q.choices,q.correct]));
@@ -319,10 +319,10 @@ function quiz(read=true){
   gallery.picture(!review&&(testing||!item.reverse)?gallery.test(number):gallery.example(number,row[0]))+
   '<p>'+title+'</p><h2>'+html(item.stem)+'</h2>'+
   (senior&&!review&&!testing?window.GKCoach.think(html,item.stem):'')+
-  recorded([cue(review?right?7:6:10)],review?[0,1,2].map(k=>'fact'+item.i+'-'+k):[item.reverse?'reverse':'match','fact'+item.i+'-'+(item.reverse?0:item.round)])+options(item.choices,'pick',item.pick,review?item.correct:null)+
+  recorded([cue(review?right?7:6:10)],review?(testing?[0,1,2]:[0,item.round]).map(k=>'fact'+item.i+'-'+k):[item.reverse?'reverse':'match','fact'+item.i+'-'+(item.reverse?0:item.round)])+options(item.choices,'pick',item.pick,review?item.correct:null)+
   (review?'<div class="sc-result" role="status"><strong>'+(right?'Correct. ':'Look again. ')+'</strong>'+html(item.choices[item.correct])+'</div>'+
-   (senior?window.GKCoach.steps(html,row[item.round],row[0],row[3-item.round]):steps([row[item.round],row[0],row[3-item.round]],['Clue','Answer','Another connection'])):
-   testing?'<p>'+missing+' unanswered · You may change your answers before submitting.</p>':'<p>Choose an answer to see both clues.</p>')+
+   (testing?(senior?window.GKCoach.steps(html,row[item.round],row[0],row[3-item.round]):steps([row[item.round],row[0],row[3-item.round]],['Clue','Answer','Another connection'])):steps([row[item.round],row[0]],['Clue','Answer'])):
+   testing?'<p>'+missing+' unanswered · You may change your answers before submitting.</p>':'<p>Choose an answer to see the explanation.</p>')+
   '<div class="sc-row">'+button('prev','← Previous','',position===0?'disabled':'')+
   (review&&!right&&!submitted?button('retry','Try again'):'')+
   (position===29?button('finish',submitted?'Results':testing?'Submit test':'See results','primary',missing?'disabled':''):
@@ -421,7 +421,7 @@ main.addEventListener('click',async e=>{
   case 'continue':quiz();break;
   case 'missing':position=items.findIndex(q=>q.pick===null);quiz();break;
   case 'finish':finish();break;
-  case 'restart':if(account)account=await YearTests.open(year,'knowledge','unit.'+number,area,true);items=await build(testing);position=0;submitted=false;restoreTest();if(submitted){finish();break}$('[data-do="sheet"]').hidden=testing;quiz();break;
+  case 'restart':if(account)account=await YearTests.open(year,'knowledge','unit.'+number+'.sg2',area,true);items=await build(testing);position=0;submitted=false;restoreTest();if(submitted){finish();break}$('[data-do="sheet"]').hidden=testing;quiz();break;
   default:return;
  }
  const replacement=area.querySelector('[data-do="'+target.dataset.do+'"]');
