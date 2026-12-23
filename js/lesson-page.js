@@ -275,7 +275,7 @@ window.lessonPageReady=(async function(){
   if (document.querySelector('#lesson .ex-card')) window.EnglishExplore.sync('explore',false);
   if (lesson && (window.spellingLesson||window.grammarLesson||['reading','vocabulary'].includes(subject)) &&
       document.querySelector('.as-view-switch') && document.getElementById('activity')) {
-    // The public build extracts this block into js/lesson-page.js?v=lesson-ready1.
+    // The public build extracts this block into js/lesson-page.js?v=lesson-ready2.
     // Resolve from the page URL so both forms load the same module.
     await import(new URL('js/reading-studio.js?v=practice-0323ab37e9',location.href).href);
     await window.readingStudioReady;
