@@ -68,10 +68,8 @@ if(engExpanded){
       document.body.append(script);
     });
   }
-  const bankFile=year==='2'?'js/english2-bank.js?v=practice-7d80c0ec67':'js/english4-bank.js?v=practice-7d80c0ec67';
-  window.topicLayoutReady=Promise.all([englishReady,loadEnglish(bankFile)]).then(()=>loadEnglish('js/english4-lesson.js?v=yt1')).then(()=>window.openEnglishTopic(engIndex,year)).catch(()=>{
-    el.querySelector('p').textContent='Please reload to open this lesson.';
-  });
+  const bankFile=year==='2'?'js/english2-bank.js?v=practice-e300d3d114':'js/english4-bank.js?v=practice-e300d3d114';
+  window.topicLayoutReady=Promise.all([englishReady,loadEnglish(bankFile)]).then(()=>loadEnglish('js/english4-lesson.js?v=yt1')).then(()=>window.openEnglishTopic(engIndex,year));
 }else if(lesson){
   document.getElementById('lesson').innerHTML = lesson.html;
   if(engUnit){
@@ -154,8 +152,8 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     window.topicLayoutReady = Promise.all([
       !pictureExtra && load('js/maths-investigations.js?v=3'),
       !pictureExtra && load('js/maths-investigate.js?v=3'),
-      year==='4' && params.has('op') && load('js/year4-extra.js?v=practice-7d80c0ec67'),
-      year==='2' && !pictureExtra && params.has('op') && load('js/year2-extra.js?v=practice-7d80c0ec67'),
+      year==='4' && params.has('op') && load('js/year4-extra.js?v=practice-e300d3d114'),
+      year==='2' && !pictureExtra && params.has('op') && load('js/year2-extra.js?v=practice-e300d3d114'),
       year==='K' && load('js/k-path.js?v=toolbar1'),
       load('js/year2-mental-voice.js?v=1'),
       columns && load('js/column-arithmetic.js?v=2'),
@@ -163,8 +161,8 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       groups && load('js/group-voice.js?v=1'),
       (columns||groups) && load('js/carry-voice.js?v=1'),
       !pictureExtra ? Promise.all(guides.map(name=>load('js/'+name+'.js?v='+(versions[name]||2)))) :
-      Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=practice-7d80c0ec67') : Promise.all([
-        load('js/year2-orchard-data.js?v=practice-7d80c0ec67'),
+      Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=practice-e300d3d114') : Promise.all([
+        load('js/year2-orchard-data.js?v=practice-e300d3d114'),
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
@@ -185,7 +183,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   style.href = 'css/k-english.css?v=6';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=yt1';
+  course.src = 'js/k-english.js?v=lesson-ready1';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     englishReady.then(()=>document.body.append(course));
@@ -213,7 +211,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   window.topicLayoutReady = Promise.all([
     window.topicLayoutReady,
     englishReady,
-    load('js/year1-questions.js?v=practice-7d80c0ec67'),
+    load('js/year1-questions.js?v=practice-e300d3d114'),
     load('js/year1-voice.js?v=2')
   ]).then(async()=>{
  const index=hub?0:Number(q.get('lesson')),row=window.YearOneQuestions[subject+index];
@@ -242,7 +240,7 @@ if(lesson && subject==='science'){
       const current=topics?.[Number(params.get('lesson'))];
       if(!current)return;
       return Promise.all([script('js/space-scenes.js?v=1'),script('js/space-player.js?v=2'),script('js/science-studio.js?v=1')]);
-    }).then(()=>script('js/science-lab.js?v=practice-7d80c0ec67'));
+    }).then(()=>script('js/science-lab.js?v=practice-e300d3d114'));
 }else if (lesson && !engExpanded && subject !== 'maths' &&
     !(year==='K' && subject==='english') &&
     !(year==='1' && ['reading','english'].includes(subject))) {
@@ -261,7 +259,7 @@ if(lesson && subject==='science'){
 
 ;
 
-(function(){
+window.lessonPageReady=(async function(){
   // Include the shared layout in the first paint. Waiting until the dynamic
   // module mounts lets the full-size lesson image overflow narrow screens.
   if(window.grammarLesson||window.spellingLesson||window.readingLesson){
@@ -271,16 +269,31 @@ if(lesson && subject==='science'){
     sheet.href='css/reading-studio.css?v=r2';
     document.head.append(sheet);
   }
-  const root=document.documentElement;
+  await window.topicLayoutReady;
+  await Promise.all([window.scienceLessonReady,window.kEnglishReady]);
+  window.lessonTools?.install(lesson);
+  if (document.querySelector('#lesson .ex-card')) window.EnglishExplore.sync('explore',false);
+  if (lesson && (window.spellingLesson||window.grammarLesson||['reading','vocabulary'].includes(subject)) &&
+      document.querySelector('.as-view-switch') && document.getElementById('activity')) {
+    // The public build extracts this block into js/lesson-page.js?v=lesson-ready1.
+    // Resolve from the page URL so both forms load the same module.
+    await import(new URL('js/reading-studio.js?v=practice-e300d3d114',location.href).href);
+    await window.readingStudioReady;
+  }
+  // Wait for styles inserted by the final player, not just the introductory page.
   const styles=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).filter(link=>!link.sheet && link.href.startsWith(location.origin+'/'));
   const waiting=styles.map(link=>new Promise(resolve=>{
     link.addEventListener('load',resolve,{once:true});
     link.addEventListener('error',resolve,{once:true});
+    // A stylesheet that already failed must not leave the page permanently hidden.
+    setTimeout(resolve,5000);
   }));
-  waiting.push(Promise.resolve(window.topicLayoutReady).then(() => {
-    window.lessonTools?.install(lesson);
-    if (document.querySelector('#lesson .ex-card')) window.EnglishExplore.sync('explore',false);
-  }).catch(error => console.error('Lesson navigation failed',error)));
-  Promise.all(waiting).then(()=>root.classList.remove('preparing-section'));
-})();
-})().catch(error=>{document.documentElement.classList.remove("preparing-section");throw error});
+  await Promise.all(waiting);
+  // Maths must have mounted its actual interactive interface before revealing it.
+  if (lesson && subject==='maths' && !document.querySelector('#lesson .yp-lesson')) {
+    throw Error('Maths lesson player did not mount');
+  }
+  window.lessonStartup.ready();
+})().catch(error=>{window.lessonStartup.fail();console.error('Lesson navigation failed',error)});
+
+;await window.lessonPageReady;})().catch(error=>{window.lessonStartup.fail();console.error("Lesson loading failed",error);throw error});

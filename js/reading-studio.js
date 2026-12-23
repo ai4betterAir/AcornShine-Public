@@ -1,13 +1,13 @@
 import './device-progress.js?v=1';
-import {trackReading} from './reading-progress.js?v=practice-7d80c0ec67';
-import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-7d80c0ec67';
+import {trackReading} from './reading-progress.js?v=practice-e300d3d114';
+import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-e300d3d114';
 import {trackVocabulary} from './vocabulary-progress.js?v=vn1';
 import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1';
 // Shared reading workspace. The adapters keep the question banks and their original identifiers.
-import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-7d80c0ec67';
+import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-e300d3d114';
 import {trackSpelling} from './spelling-progress.js?v=ep1';
 import {shortSpellingNotes} from './spelling-notes.js?v=sn1';
-import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-7d80c0ec67';
+import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-e300d3d114';
 import { artwork, artFor, concept, animal, examArt, examTitle } from './reading-art.js?v=r1';
 
 const $ = (q, at=document) => at.querySelector(q);
@@ -772,7 +772,7 @@ export async function exam(){
     guide.append(block('summary','','Four guided examples with Masrur'));
     extra.prepend(guide);
     const resources=await Promise.all([
-      import('./reading-explore.js?v=practice-7d80c0ec67'),import('./thinking-player.js?v=reading1')
+      import('./reading-explore.js?v=practice-e300d3d114'),import('./thinking-player.js?v=reading1')
     ]).catch(()=>null);
     if(!resources){
       guide.replaceChildren(block('summary','','Guided examples unavailable'),
@@ -1156,7 +1156,9 @@ function guided(y){
       if(spelling){
         const stimulus=$('.e4-stimulus',activity)?.textContent;
         const unit=window['English'+y+'Bank']?.[i];
-        const row=unit?.groups?.flat().find(q=>q.text===stimulus&&q.ask===$('h2',activity)?.textContent);
+        // Some protected practice responses expose learn/practice sections
+        // instead of groups. The illustration can use the stimulus directly.
+        const row=unit?.groups?.flat()?.find(q=>q.text===stimulus&&q.ask===$('h2',activity)?.textContent);
         const art=spellingPicture(row?.answer)??spellingPicture(stimulus);
         const clue=art!=null;
         const image=photo(art??model.art,'Spelling illustration');
@@ -1253,7 +1255,7 @@ async function init(){
   if(isOne||isTwo){style();libraries();return}
   if(file==='oc-reading.html'){style();ocSample();return}
   if(writingWords||file.startsWith('vocabulary')){
-    const {mount}=await import('./vocabulary-studio.js?v=practice-7d80c0ec67');
+    const {mount}=await import('./vocabulary-studio.js?v=practice-e300d3d114');
     style();
     await mount({$,all,params,file,block,link,button,photo,yearName,libraryUrl,sizeButton,bookmark,listen,progress,passage,split,choices,hint,footer,tabs,shuffle,moveTo,setQuery,test,remember,recall,
       setup(name,home,young){
@@ -1283,7 +1285,8 @@ async function init(){
   });
   if(isEarly)guided(y);else homePage(y);
 }
-if(writingWords||!['selective-practice.html','selective-reading-practice.html'].includes(file))init();
+if(writingWords||!['selective-practice.html','selective-reading-practice.html'].includes(file))window.readingStudioReady=init();
+
 
 
 

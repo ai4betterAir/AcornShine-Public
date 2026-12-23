@@ -1,5 +1,5 @@
 // Kindergarten English. All authored text is local. URL input only selects known units.
-(async () => {
+window.kEnglishReady=(async () => {
   const query = new URLSearchParams(location.search);
   const home = 'subject.html?year=K&subject=english';
   const book = 'subject.html?year=K&subject=reading';

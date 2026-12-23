@@ -1,6 +1,6 @@
 // Each pair shares one explanation. Clip indices are also the answer IDs,
 // so shuffling a test cannot disconnect a picture, voice line or answer.
-(async () => {
+window.scienceLessonReady=(async () => {
   
  const {params,year,lesson}=window.acornLesson;
  const questions=(_,test=false)=>acornDraw({kind:'science-lab',year,unit:index,test});

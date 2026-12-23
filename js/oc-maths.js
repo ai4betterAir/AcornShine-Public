@@ -1,9 +1,9 @@
 // OC has a separate course, sample sequence, storage and test mix. Individual
 // methods share the maths diagrams and Masrur recordings already on the site.
 import {catalogue as buildCatalogue,searchLesson} from './reasoning-topics.js?v=2';
-import {prepare as sharedSkills} from './naplan-five.js?v=practice-7d80c0ec67';
+import {prepare as sharedSkills} from './naplan-five.js?v=practice-e300d3d114';
 import {bank,strategies,introductions} from './oc-maths-content.js';
-import {problem,interactive,illustration} from './oc-maths-models.js?v=practice-7d80c0ec67';
+import {problem,interactive,illustration} from './oc-maths-models.js?v=practice-e300d3d114';
 export {searchLesson};
 export const exam='oc';
 
