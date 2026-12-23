@@ -105,7 +105,7 @@
       tabs.prepend(discover);
       learn.remove();
       lesson.after(gallery);
-      const notes=document.createElement('button');notes.type='button';notes.textContent='← Topic notes';notes.className='mi-k-tab';notes.onclick=()=>switchView(false,true);lesson.prepend(notes);
+      const notes=document.createElement('button');notes.type='button';notes.textContent='← Topic notes';notes.className='mi-topic-notes';notes.onclick=()=>switchView(false,true);lesson.prepend(notes);
       discover.onclick = () => switchView(false,true);
     }
     function switchView(singing,exploring=false) {
