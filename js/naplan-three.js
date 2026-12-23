@@ -1,10 +1,10 @@
 // A Year 3 menu and question set. The Year 5 and Selective banks supply
 // reusable diagrams, worked cards and voice cues for individual skills.
 import {catalogue as buildCatalogue,searchLesson} from './reasoning-topics.js?v=2';
-import {prepare as sharedSkills} from './naplan-five.js?v=practice-d1ba133c71';
+import {prepare as sharedSkills} from './naplan-five.js?v=practice-0323ab37e9';
 import {bank,strategies,introductions} from './naplan-three-content.js';
 import {rules} from './explore-content.js';
-import {make,illustration,interactive} from './naplan-three-models.js?v=practice-d1ba133c71';
+import {make,illustration,interactive} from './naplan-three-models.js?v=practice-0323ab37e9';
 export {searchLesson};
 export const year=3;
 

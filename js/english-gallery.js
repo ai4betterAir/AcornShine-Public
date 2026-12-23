@@ -5,7 +5,7 @@
   if (query.get('subject') !== 'english') return;
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = 'css/english-gallery.css?v=discover1';
+  style.href = 'css/english-gallery.css?v=discover2';
   document.head.append(style);
 
   const years = [...'K123456'];
