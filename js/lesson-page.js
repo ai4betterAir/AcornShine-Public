@@ -246,7 +246,7 @@ if(lesson && subject==='science'){
     !(year==='1' && ['reading','english'].includes(subject))) {
   const css=document.createElement('link');
   css.rel='stylesheet';
-  css.href='css/lesson-reader.css?v=1';
+  css.href='css/lesson-reader.css?v=passage2';
   document.head.append(css);
   const loadReader=name=>new Promise(resolve=>{
     const script=document.createElement('script');

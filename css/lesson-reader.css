@@ -25,9 +25,7 @@
 .guide-content {display:grid;gap:clamp(13px,1.8cqw,22px);text-align:center;grid-template-columns:minmax(0,1fr)}
 .guide-scene {display:grid;place-items:center;position:relative;min-height:13cqw}
 .guide .passage {font-size:clamp(20px,2.75cqw,32px);line-height:1.45;margin:0;text-wrap:balance;max-width:44em;padding:.35em;border-radius:15px}
-.guide[data-level=early] .guide-scene {min-height:21cqw;padding:0 22%}
-.guide[data-level=early] .guide-scene::before,.guide[data-level=early] .guide-scene::after {content:"";width:22%;aspect-ratio:390/332;position:absolute;background:url(../assets/year2-orchard.webp) 3.85% 32.6%/406.6667% auto;left:-1%;mask-image:radial-gradient(ellipse 70% 70%,black 65%,transparent 81%)}
-.guide[data-level=early] .guide-scene::after {left:auto;right:-1%;background-position:95.4% 34%}
+/* Keep lesson passages free of decorative overlays at every viewport size. */
 .guide mark {background:transparent;color:inherit;border-radius:6px}
 .guide mark.marked {background:#ffdf74;box-shadow:0 0 0 2px #ffdf74}
 .guide .ask {font-size:clamp(19px,2.5cqw,30px);margin:0;color:var(--accent);text-wrap:balance}
@@ -63,8 +61,6 @@
   .guide-play span {display:none}
   .guide-play[aria-label="Stop narration"] svg {display:none}
   .guide-play[aria-label="Stop narration"]::before {content:"■"}
-  .guide[data-level=early] .guide-scene {padding:0}
-  .guide[data-level=early] .guide-scene::before,.guide[data-level=early] .guide-scene::after {display:none}
   .guide-frame h1 {margin-top:.7em}
   .guide-options button {padding:10px}
   .guide-actions button,.guide-actions .forward {padding:9px 12px}
