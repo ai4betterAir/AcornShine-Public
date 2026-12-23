@@ -17,7 +17,8 @@ const html=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,
 // Scores belong to the investigation, even if a unit number has been reused.
 const storageKey=k=>{
   const entry=course.units[Number(String(k).split('.')[0])-1];
-  return 'as.science.v1.'+year+'.'+(entry?.core?entry.topic+'.':'')+k;
+  const name='as.science.v1.'+year+'.'+(entry?.core?entry.topic+'.':'')+k;
+  return window.AcornDeviceProgress?.key(name)||name;
 };
 const get=k=>{try{return localStorage.getItem(storageKey(k))}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem(storageKey(k),v);return true}catch{return false}};
