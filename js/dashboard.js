@@ -345,7 +345,7 @@ async function init() {
   renderReminders();
   if (!demoRole && ['parent','teacher'].includes(profile.role) && $('studentInvites')) {
     const host = $('studentInvites');
-    import('./invite-dashboard.js?v=3').then(({mountInvitations})=>{
+    import('./invite-dashboard.js?v=teacher-authority1').then(({mountInvitations})=>{
       if (!dashboardLocked && !teacherLocked && !parentAccessLocked)
         return mountInvitations(supabase,host,verifyDashboardAccount,user,profile.role,classes);
     }).catch(()=>{
@@ -356,7 +356,7 @@ async function init() {
     });
   }
   if (!demoRole && ['parent','teacher'].includes(profile.role) && $('familyRequests')) {
-    import('./family-registration.js?v=review3').then(({mountFamilyInbox})=>{
+    import('./family-registration.js?v=teacher-authority1').then(({mountFamilyInbox})=>{
       if(!dashboardLocked && !parentAccessLocked && !teacherLocked) return mountFamilyInbox(supabase,$('familyRequests'),verifyDashboardAccount,user,profile.role,classes);
     }).catch(()=>{
       if(!dashboardLocked){$('familyRequests').hidden=false;$('familyRequests').textContent='Student requests could not load. Refresh your dashboard.';}

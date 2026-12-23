@@ -54,7 +54,7 @@ export function mountFamilyInbox(client,host,verify,user,role='parent',classes=[
     const declaration=add(form,'label','','check');
     const agree=add(declaration,'input');
     agree.type='checkbox';agree.required=true;
-    const statement=add(declaration,'span',teacher?'I am authorised to supervise this student. I approve their account and enrolment in my class under the ':'I am the parent or guardian with parental responsibility. I authorise this account, the use of learning information and the link to my dashboard under the ');
+    const statement=add(declaration,'span',teacher?'I have school or guardian authorisation for this student and Master Admin approval for teacher-only registration. I approve their account and enrolment in my class under the ':'I am the parent or guardian with parental responsibility. I authorise this account, the use of learning information and the link to my dashboard under the ');
     for(const [title,path] of [['Terms','terms.html'],['Privacy Policy','privacy.html']]){
       if(title==='Privacy Policy')statement.append(' and ');
       const link=add(statement,'a',title);link.href=path;link.target='_blank';link.rel='noopener';
@@ -136,6 +136,12 @@ export function mountFamilyInbox(client,host,verify,user,role='parent',classes=[
     const status=add(host,'p','Checking requests…');status.setAttribute('role','status');
     try{
       await verify();
+      if(teacher){
+        const {data:permitted,error:permissionError}=await client.rpc('can_issue_student_link');
+        if(permissionError)throw permissionError;
+        if(current!==revision||closed)return;
+        if(permitted!==true){status.textContent='Teacher-only registration requests are available after Master Admin approves your confirmed teacher account. Existing links remain in your dashboard.';return;}
+      }
       const [legacy,reviews]=await Promise.all([
         teacher?Promise.resolve({data:[]}):client.rpc('family_registration_inbox'),
         client.rpc('student_review_inbox')

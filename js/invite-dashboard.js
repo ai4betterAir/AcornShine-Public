@@ -37,7 +37,7 @@ export async function mountInvitations(client,host,verify,user,role,classes){
   };
   try{
     if(!await api('can_issue_student_link')){
-      note.textContent='Confirm your email and sign in with an active parent, guardian or teacher account to create invitations.';
+      note.textContent=teacher?'Teacher-only registration and sponsored password reset require a confirmed active account and explicit Master Admin approval. Ask your administrator to review your teacher account. Existing linked classes and learners are unchanged.':'Confirm your email and sign in with an active parent or guardian account to create invitations.';
       return;
     }
   }catch{note.textContent='Cannot check invitation permissions. Refresh your dashboard.';return;}
@@ -111,7 +111,7 @@ export async function mountInvitations(client,host,verify,user,role,classes){
   const declaration=add(form,'label','','as-span as-declaration');
   const consent=add(declaration,'input');consent.type='checkbox';consent.required=true;
   const words=add(declaration,'span',teacher?
-    'I am this student’s teacher and am authorised to approve their account. I will supervise their learning and share the link privately. No separate parent email will be sent. ':
+    'I have school or guardian authorisation for this student, and my teacher-only registration authority has been approved by Master Admin. I will supervise their learning and share the link privately. No separate parent email will be sent. ':
     'I have parental responsibility for this child and approve creating and linking their account. ');
   words.append('I agree to saving practice progress across devices and accept the ');
   for(const [label,href] of [['Terms','terms.html'],['Privacy Policy','privacy.html']]){

@@ -26,6 +26,7 @@ const views = {
   previews: ['Dashboard previews', 'Open each experience to review its layout and navigation.'],
   pages: ['Website pages', 'Choose a year and subject to review the corresponding page.'],
   users: ['Users & roles', 'Search the 100 most recent profiles by name or masked email.'],
+  'teacher-authority': ['Teacher approvals','Review teacher-only registration authority and revoke when needed.'],
   questions: ['Question banks', 'Review the learning activities and their source banks.'],
   results: ['Results & activity', 'Find an assignment in the 100 most recent submissions.'],
   design: ['Design settings', 'Review the shared palette and dashboard viewport styles.']
@@ -181,6 +182,13 @@ async function showView(view) {
       try{await verifyAdminSession();}catch(error){if(sequence===viewSequence)lockWorkspace(error.message);return;}
       if(sequence!==viewSequence||!authorised)return;
     }
+    if(view==='teacher-authority'){
+      if(!authorised||$('teacherAuthorityNav').hidden){host.textContent='Verified Master Admin sign-in required.';return;}
+      host.className='';
+      const {showTeacherAuthority}=await import('./teacher-authority.js?v=1');
+      if(sequence===viewSequence&&authorised)await showTeacherAuthority(host,supabase,verifyAdminSession,()=>sequence===viewSequence&&authorised);
+      return;
+    }
     if(view==='inbox'){
       if(!authorised||$('inboxNav').hidden){host.textContent='Master Admin sign-in required.';return;}
       host.className='';
@@ -301,6 +309,7 @@ async function initialise() {
   authorised = true;
   if(claim==='masteradmin'){
     $('inboxNav').hidden=false;
+    $('teacherAuthorityNav').hidden=!requireMfa;
     const updateInboxCount=async()=>{
       if(!authorised||document.hidden||$('inboxNav').getAttribute('aria-current'))return;
       try{

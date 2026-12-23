@@ -10,6 +10,7 @@
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=365d82eb">
   <link rel="stylesheet" href="css/admin-workspace.css?v=activity1">
   <link rel="stylesheet" href="css/master-inbox.css?v=1">
+  <link rel="stylesheet" href="css/teacher-authority.css?v=1">
   <script type="module" src="js/accessibility-core.js"></script>
 </head>
 <body>
@@ -24,6 +25,7 @@
         <button data-view="planning" data-icon="grid">Overview</button>
         <button id="inboxNav" data-view="inbox" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/></svg>Inbox<span id="inboxCount" hidden></span></button>
         <button data-view="users" data-icon="users">Users &amp; roles</button>
+        <button id="teacherAuthorityNav" data-view="teacher-authority" data-icon="shield" hidden>Teacher approvals</button>
         <button data-view="results" data-icon="chart">Results &amp; activity</button>
         <h2>Website</h2>
         <button data-view="pages" data-icon="pages">Website pages</button>
@@ -74,6 +76,6 @@
     </div>
   </div>
   <script src="js/supabase-config.js"></script>
-  <script type="module" src="js/masteradmin.js?v=inbox1"></script>
+  <script type="module" src="js/masteradmin.js?v=teacher-authority1"></script>
 </body>
 </html>
