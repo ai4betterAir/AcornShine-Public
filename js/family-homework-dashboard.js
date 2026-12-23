@@ -1,8 +1,9 @@
+import {deadlineTime,watchDeadlines} from './homework-deadlines.js?v=1';
 import {assignmentGroup} from './teacher-dashboard-model.js?v=scope2';
 import {sameChildScope} from './parent-dashboard-model.js';
-import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=groups3';
+import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=deadline1';
 import {ensureTeacherGroups} from './teacher-groups-api.js';
-import {supabase, getProfile, friendlyError, formatDate} from './supabase-client.js?v=profile-setup-fix';
+import {supabase, getProfile, friendlyError} from './supabase-client.js?v=profile-setup-fix';
 import {examProgrammes, getExamHomeworkBank, makeExamHomework} from './exam-homework-bank.js?v=practice-7d80c0ec67';
 import {subjects, getHomeworkBank, makeHomework} from './homework-bank.js?v=practice-7d80c0ec67';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -273,7 +274,7 @@ async function publish(event) {
     ? child.name+' · '+students.length+' selected '+(students.length===1?'student':'students')
       +' ('+names.slice(0,4).join(', ')+(names.length>4?' and '+(names.length-4)+' more':'')+')'
     : child.full_name || 'this learner';
-  if(!assignmentPreview&&!window.confirm('Assign '+(writing?'one writing task':count+' questions')+' to '+recipients+'? Due '+formatDate(due,true)+'.'))return;
+  if(!assignmentPreview&&!window.confirm('Assign '+(writing?'one writing task':count+' questions')+' to '+recipients+'? Due '+deadlineTime(due)+'. '+($('homeworkAllowLate').checked?'Late submissions allowed.':'No late submissions.')))return;
   busy=true; $('homeworkPublish').disabled=true; out.textContent='Preparing homework…';
   try {
     const subject=writing?'Writing':isExam()?$('homeworkProgramme').value:$('homeworkSubject').value;
@@ -321,7 +322,7 @@ async function publish(event) {
 }
 function setupModal() {
   const modal=document.createElement('div'); modal.id='familyHomeworkModal'; modal.className='modal'; modal.hidden=true;
-  modal.innerHTML=`<section class="modal-card homework-assignment-card" role="dialog" aria-modal="true" aria-labelledby="familyHomeworkTitle"><div class="modal-heading"><h2 id="familyHomeworkTitle">Assign homework</h2><button class="modal-close" id="closeFamilyHomework" type="button" aria-label="Close homework form">×</button></div><div class="homework-builder-intro"><span class="homework-eyebrow">A LITTLE PRACTICE. A BIG STEP FORWARD.</span><p>Choose the right challenge, set a due date and follow their progress.</p></div><form id="familyHomeworkForm" class="dashboard-form"><label>Child<select id="homeworkChild" required><option value="">Choose a child</option>${children.map(c=>`<option value="${c.id}">${esc(c.full_name)}</option>`).join('')}</select></label><p class="notice">School year: <strong id="homeworkYear"></strong> · From the student’s profile.</p><label>Learning pathway<select id="homeworkProgramme"><option value="curriculum">School topics</option></select></label><label>Title<input id="homeworkTitle" required maxlength="120" placeholder="This week’s homework"></label><div class="form-row"><label>Subject<select id="homeworkSubject">${subjects.map(s=>`<option>${s}</option>`).join('')}</select></label><label>Homework type<select id="homeworkMode"><option value="topic">One topic</option><option value="mixed">Mixed topics</option></select></label></div><fieldset><legend id="homeworkTopicsLegend">Choose your topics</legend><div id="homeworkTopics" class="homework-topics"></div></fieldset><p id="homeworkBankNote" class="panel-subtitle">Mixed homework combines selected topics within this subject. Small question banks may repeat questions for revision.</p><div class="form-row"><label>Questions<select id="homeworkCount"><option value="10">10 questions</option><option value="20">20 questions</option></select></label><label>Due date<input id="homeworkDue" type="datetime-local" value="${dueValue()}" required></label></div><label>Instructions<textarea id="homeworkInstructions" maxlength="1000" rows="3"></textarea></label><label class="checkbox-row"><input id="homeworkAllowLate" type="checkbox" checked><span>Allow completion after the due date</span></label><button id="homeworkPublish" class="primary-button" type="submit">Assign to child</button><p id="homeworkMessage" class="form-message" role="status" aria-live="polite"></p></form></section>`;
+  modal.innerHTML=`<section class="modal-card homework-assignment-card" role="dialog" aria-modal="true" aria-labelledby="familyHomeworkTitle"><div class="modal-heading"><h2 id="familyHomeworkTitle">Assign homework</h2><button class="modal-close" id="closeFamilyHomework" type="button" aria-label="Close homework form">×</button></div><div class="homework-builder-intro"><span class="homework-eyebrow">A LITTLE PRACTICE. A BIG STEP FORWARD.</span><p>Choose the right challenge, set a due date and follow their progress.</p></div><form id="familyHomeworkForm" class="dashboard-form"><label>Child<select id="homeworkChild" required><option value="">Choose a child</option>${children.map(c=>`<option value="${c.id}">${esc(c.full_name)}</option>`).join('')}</select></label><p class="notice">School year: <strong id="homeworkYear"></strong> · From the student’s profile.</p><label>Learning pathway<select id="homeworkProgramme"><option value="curriculum">School topics</option></select></label><label>Title<input id="homeworkTitle" required maxlength="120" placeholder="This week’s homework"></label><div class="form-row"><label>Subject<select id="homeworkSubject">${subjects.map(s=>`<option>${s}</option>`).join('')}</select></label><label>Homework type<select id="homeworkMode"><option value="topic">One topic</option><option value="mixed">Mixed topics</option></select></label></div><fieldset><legend id="homeworkTopicsLegend">Choose your topics</legend><div id="homeworkTopics" class="homework-topics"></div></fieldset><p id="homeworkBankNote" class="panel-subtitle">Mixed homework combines selected topics within this subject. Small question banks may repeat questions for revision.</p><div class="form-row"><label>Questions<select id="homeworkCount"><option value="10">10 questions</option><option value="20">20 questions</option></select></label><label>Due date and time (local)<input id="homeworkDue" type="datetime-local" value="${dueValue()}" required></label></div><label>Instructions<textarea id="homeworkInstructions" maxlength="1000" rows="3"></textarea></label><label class="checkbox-row"><input id="homeworkAllowLate" type="checkbox" checked><span>Allow completion after the due date</span></label><button id="homeworkPublish" class="primary-button" type="submit">Assign to child</button><p id="homeworkMessage" class="form-message" role="status" aria-live="polite"></p></form></section>`;
   modal.querySelector('.homework-assignment-card').insertAdjacentHTML('beforeend',`
     <div id="homeworkReceipt" hidden>
       <div class="homework-builder-intro" role="status">
@@ -410,11 +411,18 @@ function setupModal() {
 }
 document.addEventListener('dashboard-access-invalidated',()=>{
   boardLocked=true;
+  stopDeadlines?.();
   boardRows=[];
   document.querySelector('.dashboard-header-actions [data-assign-homework]')?.remove();
   document.querySelectorAll('[data-family-homework-list]').forEach(n=>n.replaceChildren());
 });
 let boardUserId,refreshQueued=false,refreshing=false,boardRows=[],boardSignature='',boardNotice='',boardChildIds=null,boardLocked=false,boardTeacherKey=null;
+let stopDeadlines;
+function updateBoards(){
+  if(boardLocked || !profile)return;
+  document.dispatchEvent(new CustomEvent('assignment-board-data',{detail:{rows:boardRows,complete:!boardNotice}}));
+  paintBoards(false,true);
+}
 function paintBoards(preview=false,keepReviews=false){
  const selected=$('parentChildScope')?.value||'all';
  const group=$('teacherGroupScope')?.value||'all',learner=$('teacherLearnerScope')?.value||'all';
@@ -470,11 +478,13 @@ async function refresh(force=true) {
     const signature=JSON.stringify(result);
     if(force||signature!==boardSignature){
       boardRows=result.rows;boardNotice=result.notice;boardSignature=signature;
-      document.dispatchEvent(new CustomEvent('assignment-board-data',{detail:{rows:boardRows,complete:!boardNotice}}));
-      paintBoards(false,true);
+      stopDeadlines?.();
+      stopDeadlines=watchDeadlines(boardRows,updateBoards);
+      updateBoards();
     }
   }catch(error){
     if(profile.role==='parent'||profile.role==='teacher'){boardLocked=true;boardRows=[];document.dispatchEvent(new CustomEvent(profile.role==='parent'?'parent-access-invalidated':'teacher-access-invalidated'));return;}
+    stopDeadlines?.();
     boardRows=[];boardSignature='';document.dispatchEvent(new CustomEvent('assignment-board-data',{detail:{rows:[],complete:false}}));
     document.querySelectorAll('[data-family-homework-list]').forEach(host=>renderAssignmentBoard(host,[],profile.role,{notice:'Could not refresh assignment activity. Try Refresh.',filter:host.dataset.boardFilter||'all'}));
   }finally{

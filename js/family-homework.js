@@ -1,6 +1,7 @@
+import {homeworkTiming,watchDeadlines} from './homework-deadlines.js?v=1';
 import {draftKey,completeAnswers,savedResult,validReview} from './homework-session-model.js';
 import {renderHomeworkReview, sampleHomeworkReview} from './homework-review.js?v=nav2';
-import {supabase, requireUser, getProfile, friendlyError, formatDate} from './supabase-client.js?v=profile-setup-fix';
+import {supabase, requireUser, getProfile, friendlyError} from './supabase-client.js?v=profile-setup-fix';
 const host=document.getElementById('homeworkApp');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 import {openChoices} from './homework-choices.js?v=1';
@@ -20,6 +21,26 @@ function showDraft(text,retry,blocked=false){
     out.append(' ',button);
   }
 }
+let stopDeadline;
+function syncDeadline(){
+  if(locked || !work)return;
+  const timing=homeworkTiming(work);
+  const heading=host.querySelector('h1');
+  if(!heading)return;
+  let note=host.querySelector('.homework-timing');
+  if(!note){
+    note=document.createElement('p');
+    note.className='homework-timing';
+    heading.after(note);
+  }
+  note.textContent=timing.text;
+  if(work.submitted_at)stopDeadline?.();
+  if(!timing.closed || busy)return;
+  host.querySelectorAll('button,input').forEach(el=>el.disabled=true);
+  const field=host.querySelector('textarea');
+  if(field)field.readOnly=true;
+  status('The deadline has passed. This assignment is closed.');
+}
 let classLabel='';
 async function loadClassLabel(item){
   if(!item.parent_id && !item.teacher_id)return;
@@ -37,6 +58,7 @@ async function loadClassLabel(item){
     : [sender,group?.data?.name].filter(Boolean).join(' · ');
 }
 function showClassLabel(){
+  syncDeadline();
   const heading=host.querySelector('h1');
   if(!heading||!classLabel||locked)return;
   const label=document.createElement('p');
@@ -46,6 +68,7 @@ function showClassLabel(){
 }
 let work, answers=[],index=0,busy=false,ownerId=null,locked=false;
 function lockHomework(){
+ stopDeadline?.();
  locked=true;choiceStore?.close();answers=[];if(work&&ownerId){try{sessionStorage.removeItem(draftKey(ownerId,work.id));}catch{}}
  work=null;host.textContent='Your homework access could not be confirmed. Return to the dashboard and sign in again.';
  const link=document.createElement('a');link.href='dashboard.html';link.textContent=' Back to dashboard';host.append(link);
@@ -101,7 +124,7 @@ function renderWriting(){
   const kind={narrative:'Narrative',persuasive:'Persuasive',informative:'Informative'}[work.topic_ids[0]];
   host.innerHTML=`<span class="homework-section-tag">${done?'Writing submitted':esc(kind||(work.teacher_id?'Class':'Family'))+' writing'}</span>
     <h1>${esc(work.title)}</h1>
-    <p>${done?'Submitted':'Due'} ${esc(formatDate(work.submitted_at||work.due_at,true))}</p>
+
     <div class="homework-passage">${esc(work.questions[0].text)}</div>
     ${work.instructions?`<p class="homework-notice writing-copy">${esc(work.instructions)}</p>`:''}
     ${done?`<h2>Your writing</h2><div class="writing-copy" id="submittedWriting">${esc(work.answers[0])}</div>
@@ -160,6 +183,7 @@ async function result() {
   choiceStore?.close();
   const submitted=work;
   host.innerHTML=`<p>HOMEWORK COMPLETE</p><h1>${esc(work.title)}</h1><p class="homework-score">${work.score} / ${work.questions.length}</p><p>Your result is saved. Loading your question review…</p><p id="homeworkReviewStatus" role="status"></p><button type="button" id="retryHomeworkReview" class="secondary-button" hidden>Load question review</button><a class="primary-button" href="dashboard.html">Back to dashboard</a>`;
+  syncDeadline();
   try {
     await verifyOwner();
     const {data,error}=await supabase.rpc('review_family_homework',{homework_input:submitted.id});
@@ -178,7 +202,7 @@ function render(focus=false) {
   if(work.submitted_at)return result();
   if(work.subject==='Writing')return renderWriting();
   const q=work.questions[index],answered=answers.filter(Number.isInteger).length;
-  host.innerHTML=`<p>${work.teacher_id?'TEACHER HOMEWORK':'FAMILY HOMEWORK'} · ${esc(work.subject)} · ${work.year_level==='K'?'Kindergarten':'Year '+esc(work.year_level)} · ${['OC','Selective'].includes(work.subject)?'Original exam-style practice':(work.topic_ids.length>1?'Mixed topics':'Topic homework')}</p><h1>${esc(work.title)}</h1>${work.instructions?`<p class="homework-notice">${esc(work.instructions)}</p>`:''}<div class="homework-progress"><span>Question ${index+1} of ${work.questions.length} · ${answered} answered</span><span>Due ${esc(formatDate(work.due_at,true))}</span></div>${q.passage?`<p class="homework-passage">${esc(q.passage)}</p>`:''}${['OC','Selective'].includes(work.subject)?`<p class="homework-section-tag">${esc(({reading:'Reading',maths:'Mathematical reasoning',thinking:'Thinking skills'})[q.topic]||q.topic)}</p>`:''}<h2 class="homework-question" tabindex="-1">${esc(q.text)}</h2><fieldset style="border:0;padding:0;margin:0"><legend class="panel-subtitle">Choose one answer</legend><div class="homework-answers">${q.choices.map((choice,i)=>`<label class="homework-answer"><input type="radio" name="answer" value="${i}" ${answers[index]===i?'checked':''}><span>${esc(choice)}</span></label>`).join('')}</div></fieldset><div class="homework-actions">${q.hint?'<button type="button" class="secondary-button" id="homeworkHint">Show hint</button>':''}<button class="secondary-button" id="homeworkPrevious" type="button" ${index===0?'disabled':''}>Previous</button><button class="primary-button" id="homeworkNext" type="button" ${index===work.questions.length-1?'disabled':''}>Next question</button></div><p id="homeworkHintText" class="homework-hint" hidden>${esc(q.hint)}</p><nav class="homework-nav" aria-label="Homework questions">${work.questions.map((_,i)=>`<button type="button" data-question="${i}" class="${Number.isInteger(answers[i])?'answered':''}" aria-current="${index===i}" aria-label="Question ${i+1}${Number.isInteger(answers[i])?', answered':''}">${i+1}</button>`).join('')}</nav><button type="button" class="primary-button" id="homeworkSubmit">Submit homework</button><p id="homeworkStatus" role="status"></p><p class="panel-subtitle" role="status" id="homeworkDraft"></p>`;
+  host.innerHTML=`<p>${work.teacher_id?'TEACHER HOMEWORK':'FAMILY HOMEWORK'} · ${esc(work.subject)} · ${work.year_level==='K'?'Kindergarten':'Year '+esc(work.year_level)} · ${['OC','Selective'].includes(work.subject)?'Original exam-style practice':(work.topic_ids.length>1?'Mixed topics':'Topic homework')}</p><h1>${esc(work.title)}</h1>${work.instructions?`<p class="homework-notice">${esc(work.instructions)}</p>`:''}<div class="homework-progress"><span>Question ${index+1} of ${work.questions.length} · ${answered} answered</span></div>${q.passage?`<p class="homework-passage">${esc(q.passage)}</p>`:''}${['OC','Selective'].includes(work.subject)?`<p class="homework-section-tag">${esc(({reading:'Reading',maths:'Mathematical reasoning',thinking:'Thinking skills'})[q.topic]||q.topic)}</p>`:''}<h2 class="homework-question" tabindex="-1">${esc(q.text)}</h2><fieldset style="border:0;padding:0;margin:0"><legend class="panel-subtitle">Choose one answer</legend><div class="homework-answers">${q.choices.map((choice,i)=>`<label class="homework-answer"><input type="radio" name="answer" value="${i}" ${answers[index]===i?'checked':''}><span>${esc(choice)}</span></label>`).join('')}</div></fieldset><div class="homework-actions">${q.hint?'<button type="button" class="secondary-button" id="homeworkHint">Show hint</button>':''}<button class="secondary-button" id="homeworkPrevious" type="button" ${index===0?'disabled':''}>Previous</button><button class="primary-button" id="homeworkNext" type="button" ${index===work.questions.length-1?'disabled':''}>Next question</button></div><p id="homeworkHintText" class="homework-hint" hidden>${esc(q.hint)}</p><nav class="homework-nav" aria-label="Homework questions">${work.questions.map((_,i)=>`<button type="button" data-question="${i}" class="${Number.isInteger(answers[i])?'answered':''}" aria-current="${index===i}" aria-label="Question ${i+1}${Number.isInteger(answers[i])?', answered':''}">${i+1}</button>`).join('')}</nav><button type="button" class="primary-button" id="homeworkSubmit">Submit homework</button><p id="homeworkStatus" role="status"></p><p class="panel-subtitle" role="status" id="homeworkDraft"></p>`;
   showClassLabel();
   host.querySelectorAll('[name="answer"]').forEach(input=>input.onchange=()=>{
     answers[index]=Number(input.value);saveDraft();
@@ -196,6 +220,7 @@ function render(focus=false) {
 }
 async function submit() {
   if(busy||locked)return;
+  if(homeworkTiming(work).closed){syncDeadline();return;}
   if(work.subject==='Writing' ? !answers[0]?.trim() : !completeAnswers(work.questions,answers))return status('Answer all questions before submitting. Use the numbered buttons to find unanswered questions.');
   busy=true;host.querySelectorAll('button,input,textarea').forEach(n=>n.disabled=true);status('Saving your result…');
   const id=work.id;
@@ -218,7 +243,7 @@ async function submit() {
     }catch{if(locked)return;}
     render();status('Submission could not be confirmed. Refresh or check your dashboard before retrying. '+friendlyError(error));
   }
-  finally{busy=false;}
+  finally{busy=false;syncDeadline();}
 }
 async function init(){
   if(new URLSearchParams(location.search).get('preview')==='review'){renderHomeworkReview(host,{title:'Addition & subtraction · Assignment review'},sampleHomeworkReview(),{preview:true});return;}
@@ -237,7 +262,11 @@ async function init(){
     if(work.questions?.length!==1||work.questions[0]?.type!=='writing'||!work.questions[0].text)throw new Error('Writing prompt unavailable.');
   }else if(!Array.isArray(work.questions)||!work.questions.length||work.questions.some(q=>!Array.isArray(q.choices)||!q.choices.length))throw new Error('Homework questions could not load.');
   if(work.submitted_at&&!submissionSaved(work))throw new Error('Saved result could not be verified.');
-  if(!work.submitted_at&&!work.allow_late&&new Date(work.due_at)<new Date())throw new Error('The due date has passed and this homework is closed.');
+  if(homeworkTiming(work).closed){
+    host.innerHTML='<h1>'+esc(work.title)+'</h1><p>The due date has passed and this homework is closed.</p><a href="dashboard.html">Back to dashboard</a>';
+    showClassLabel();
+    return;
+  }
   answers=Array(work.questions.length).fill(null);
   try{
     const draft=JSON.parse(sessionStorage.getItem(draftKey(ownerId,work.id)));
@@ -257,6 +286,7 @@ async function init(){
   }
   supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user?.id&&session.user.id!==ownerId))lockHomework();});
   window.addEventListener('focus',async()=>{if(locked||busy)return;try{const latest=await readWork(id);if(locked)return;if(latest.submitted_at){work=latest;await result();}}catch{lockHomework();}});
+  stopDeadline=watchDeadlines([work],syncDeadline);
   render();
 }
 init().catch(error=>{host.replaceChildren();const title=document.createElement('h1');title.textContent='Homework unavailable';const text=document.createElement('p');text.textContent=friendlyError(error);host.append(title,text);});
