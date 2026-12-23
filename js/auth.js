@@ -1,3 +1,4 @@
+import {mountRegion,regionValues} from './education-region.js';
 import { supabase, isSupabaseConfigured, showSetupNotice, friendlyError } from './supabase-client.js?v=profile-setup-fix';
 
 import { safeNext, recoveryState, genericSignupMessage } from './auth-guards.js?v=games2';
@@ -7,9 +8,10 @@ const setup = document.getElementById('setupNotice');
 const PUBLIC_SITE_URL = 'https://acornandshine.com/';
 const publicAuthUrl = (path) => new URL(path, PUBLIC_SITE_URL).href;
 const REMEMBERED_EMAIL = 'skillupRememberedEmail';
-const MIN_NEW_PASSWORD = 15;
+const MIN_NEW_PASSWORD = 11;
 const newPasswordError = password => Array.from(password).length < MIN_NEW_PASSWORD
-  ? 'Use a password with at least 15 characters. A unique passphrase is a good choice.' : '';
+  ? 'Use a password with at least 11 characters. A unique passphrase is a good choice.'
+  : new TextEncoder().encode(password).length > 72 ? 'Choose a shorter password within the 72-byte limit.' : '';
 const rateLimited = error => error?.status === 429 || ['over_request_rate_limit','over_email_send_rate_limit'].includes(error?.code);
 let signInRetryAfter = 0;
 if (!isSupabaseConfigured || !supabase) {
@@ -114,6 +116,7 @@ if (document.getElementById('signInForm') && new URLSearchParams(location.search
 
 const signUpForm = document.getElementById('signUpForm');
 if (signUpForm) {
+  mountRegion(signUpForm);
   const yearField = document.getElementById('yearField');
   const reviewer = document.getElementById('reviewer');
   const updateReviewer = () => {
@@ -168,6 +171,8 @@ if (signUpForm) {
     event.preventDefault();
     const data = new FormData(signUpForm);
     const role = data.get('role');
+    const region = regionValues(signUpForm);
+    if (!region.education_country) return message('Choose your country.');
 
     const email = document.getElementById('email').value.trim().toLowerCase();
     const fullName = document.getElementById('fullName').value.trim();
@@ -185,7 +190,6 @@ if (signUpForm) {
       if (!document.getElementById('terms').checked) return message('Check the email with your adult and read the Terms and Privacy Policy.');
       if(password!==confirm)return message('The passwords do not match.');
       if(newPasswordError(password))return message(newPasswordError(password));
-      if(new TextEncoder().encode(password).length>72)return message('Choose a shorter password of at most 72 bytes.');
       if (!supabase || signUpForm.dataset.submitting==='true') return;
       const kind=reviewer.value;
       signUpForm.dataset.submitting='true';
@@ -193,7 +197,8 @@ if (signUpForm) {
       types.disabled=true;setBusy(signUpForm,true);message('Sending your request…');
       try {
         const {data:result,error}=await supabase.functions.invoke('family-registration',{body:{
-          action:'start-review',reviewer:kind,password,nickname:fullName,username,parentEmail,year:yearLevel,terms:true
+          action:'start-review',country:region.education_country,region:region.education_state,
+          reviewer:kind,password,nickname:fullName,username,parentEmail,year:yearLevel,terms:true
         }});
         if (result?.status==='taken') return message('That username is in use or waiting for approval. Choose another username.');
         if (result?.status==='limited') return message('Too many requests. Please try again later.');
@@ -227,7 +232,7 @@ if (signUpForm) {
         email, password,
         options: {
           emailRedirectTo: publicAuthUrl('dashboard.html'),
-          data: { full_name: fullName, requested_role: role, year_level: yearLevel }
+          data: { full_name: fullName, requested_role: role, year_level: yearLevel, ...region }
         }
       });
       if (error) {
@@ -282,7 +287,6 @@ if (resetForm && learnerToken !== null) {
     const password = document.getElementById('password').value;
     if (password !== document.getElementById('confirmPassword').value) return message('The passwords do not match.');
     if (newPasswordError(password)) return message(newPasswordError(password));
-    if (new TextEncoder().encode(password).length > 72) return message('Choose a shorter password of at least 15 characters.');
     ready = false;
     button.disabled = true;
     message('Updating your password…');

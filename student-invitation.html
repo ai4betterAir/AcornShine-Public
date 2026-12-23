@@ -36,8 +36,11 @@
     </form>
     <form id="choosePassword" class="portal-form" hidden method="post">
       <p class="as-invite-note" id="invitationSummary"></p>
-      <label>New password<input id="newStudentPassword" type="password" autocomplete="new-password" required minlength="15"><small>Choose a phrase of at least 15 characters. Keep it private.</small></label>
-      <label>Confirm new password<input id="repeatStudentPassword" type="password" autocomplete="new-password" required minlength="15"></label>
+      <label>Country<select id="educationCountry" data-country autocomplete="country" required><option value="">Select country</option></select></label>
+<div data-state-host></div>
+<small>Choose where you study or teach. Leave out your address and school. You can update this in Account settings.</small>
+      <label>New password<input id="newStudentPassword" type="password" autocomplete="new-password" required minlength="11"><small>Choose a phrase of at least 11 characters. Keep it private.</small></label>
+      <label>Confirm new password<input id="repeatStudentPassword" type="password" autocomplete="new-password" required minlength="11"></label>
       <label class="check"><input type="checkbox" required id="recogniseIssuer">I recognise this adult and want to connect my new account to their dashboard.</label>
       <button type="submit" class="primary" disabled>Create my student account</button>
     </form>
@@ -48,5 +51,5 @@
 </main>
 <footer class="portal-footer"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></footer>
 <script src="js/supabase-config.js"></script>
-<script type="module" src="js/student-invitation.js?v=1"></script>
+<script type="module" src="js/student-invitation.js?v=signup11"></script>
 </body></html>

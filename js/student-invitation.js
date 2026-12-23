@@ -1,3 +1,4 @@
+import {mountRegion,regionValues} from './education-region.js';
 import {supabase} from './supabase-client.js?v=20260921';
 const get=id=>document.getElementById(id);
 const check=get('invitationForm'), finish=get('choosePassword'), status=get('formMessage');
@@ -7,6 +8,7 @@ const message=(text,ok=false)=>{
   status.classList.toggle('success',ok);
 };
 const expired='This invitation is unavailable. Check the username and code, or ask the adult for a fresh invitation.';
+mountRegion(finish);
 let ticket=null, busy=false;
 async function submit(form,body,success){
   if(busy||!supabase)return;
@@ -50,10 +52,12 @@ check.onsubmit=async e=>{
 finish.onsubmit=async e=>{
   e.preventDefault();
   if(!ticket||busy||!get('recogniseIssuer').checked)return;
+  const {education_country:country,education_state:region}=regionValues(finish);
+  if(!country)return message('Choose your country.');
   if(pass.value!==repeat.value)return message('Both passwords need to match.');
-  if(Array.from(pass.value).length<15||new TextEncoder().encode(pass.value).length>72)return message('Use at least 15 characters and at most 72 bytes.');
+  if(Array.from(pass.value).length<11||new TextEncoder().encode(pass.value).length>72)return message('Use at least 11 characters and at most 72 bytes.');
   try{
-    await submit(finish,{action:'use-link',...ticket,password:pass.value,recognised:true},()=>{
+    await submit(finish,{action:'use-link',...ticket,country,region,password:pass.value,recognised:true},()=>{
       ticket=null;check.reset();finish.reset();finish.hidden=true;
       get('stepTitle').textContent='You’re ready to learn!';
       message('Your new account is connected. Sign in with your username and the password you just chose.',true);

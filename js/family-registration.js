@@ -8,7 +8,7 @@ function add(host,tag,text,cls) {
 }
 function password(label,form){
   const input=add(add(form,'label',label),'input');
-  input.type='password';input.required=true;input.minLength=15;input.autocomplete='new-password';
+  input.type='password';input.required=true;input.minLength=11;input.autocomplete='new-password';
   return input;
 }
 function button(host,label,action) {
@@ -47,7 +47,7 @@ export function mountFamilyInbox(client,host,verify,user,role='parent',classes=[
         if(group.options.length===1)add(form,'p','Create a group for this year and reload the dashboard before approving.');
       }
       }else{
-      add(form,'p','Only approve a request you recognise. Set a separate password for your child and share it with them privately. Use at least 15 characters and no more than 72 bytes.');
+      add(form,'p','Only approve a request you recognise. Set a separate password for your child and share it with them privately. Use at least 11 characters and no more than 72 bytes.');
       pass=password('New student password',form);
     confirm=password('Confirm student password',form);
     }
@@ -78,8 +78,8 @@ export function mountFamilyInbox(client,host,verify,user,role='parent',classes=[
       if(approve){
         if(!form.reportValidity()||!agree.checked)return;
         if(pass&&pass.value!==confirm.value){out.textContent='The passwords do not match.';return;}
-        if(pass&&(Array.from(pass.value).length<15||new TextEncoder().encode(pass.value).length>72)){
-          out.textContent='Choose a longer passphrase within the 72-byte limit.';return;
+        if(pass&&(Array.from(pass.value).length<11||new TextEncoder().encode(pass.value).length>72)){
+          out.textContent='Use at least 11 characters and no more than 72 bytes.';return;
         }
       }
       working=true;

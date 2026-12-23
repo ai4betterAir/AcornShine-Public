@@ -1,3 +1,4 @@
+import {mountPasswordChange} from './change-password.js?v=1';
 import {showPlanning,countryName} from './admin-planning.js?v=activity1';
 import {icon} from './admin-icons.js?v=1';
 let supabase;
@@ -29,6 +30,7 @@ const views = {
   'teacher-authority': ['Teacher approvals','Review teacher-only registration authority and revoke when needed.'],
   questions: ['Question banks', 'Review the learning activities and their source banks.'],
   results: ['Results & activity', 'Find an assignment in the 100 most recent submissions.'],
+  password: ['Change password','Update the password for your own administrator account.'],
   design: ['Design settings', 'Review the shared palette and dashboard viewport styles.']
 };
 
@@ -128,6 +130,7 @@ function lockWorkspace(message){
   disableWorkspaceLinks();
   $('inboxNav').hidden=true;
   $('inboxCount').textContent='';
+  $('passwordNav').hidden=true;
   authorised=false;++viewSequence;++sessionCheck;
   closeMenu();$('adminTools').replaceChildren();$('adminWorkspace').hidden=true;$('adminContent').replaceChildren();$('dashboardPreview').removeAttribute('src');
   $('adminGate').hidden=false;$('adminGate').textContent=message;
@@ -181,6 +184,11 @@ async function showView(view) {
     if(authorised){
       try{await verifyAdminSession();}catch(error){if(sequence===viewSequence)lockWorkspace(error.message);return;}
       if(sequence!==viewSequence||!authorised)return;
+    }
+    if(view==='password'){
+      if(!authorised){host.textContent='Sign in to change your password.';return;}
+      mountPasswordChange(host,supabase,adminUserId,verifyAdminSession);
+      return;
     }
     if(view==='teacher-authority'){
       if(!authorised||$('teacherAuthorityNav').hidden){host.textContent='Verified Master Admin sign-in required.';return;}
@@ -307,6 +315,7 @@ async function initialise() {
   requireMfa=state.mode==='verified';
   await verifyAdminSession();
   authorised = true;
+  $('passwordNav').hidden=false;
   if(claim==='masteradmin'){
     $('inboxNav').hidden=false;
     $('teacherAuthorityNav').hidden=!requireMfa;

@@ -2,6 +2,7 @@ import {prepareWorkspace,updateSnapshot} from './learning-dashboard.js?v=1';
 import {icon} from './admin-icons.js';
 import {mountLearning} from './learning-results.js?v=1';
 let updateHeading, refreshLearning;
+import {mountPasswordChange} from './change-password.js?v=1';
 import {mountRegion,regionValues} from './education-region.js';
 import {reminderSummary,profileChanges} from './dashboard-finish-model.js';
 import {progressAnalytics,recommendations,scoreValid,subjectName} from './learning-analytics.js';
@@ -292,6 +293,17 @@ async function init() {
   $('profileName').value = profile.full_name || '';
   $('profileYear').value = profile.year_level || '1';
   $('profileYearField').hidden = profile.role !== 'student';
+  const security=$('passwordSettings');
+  if(security){
+    mountPasswordChange($('changePassword'),supabase,user.id,verifyDashboardAccount);
+    security.hidden=false;
+    const clearPassword=()=>{security.open=false;security.querySelector('form')?.reset();};
+    document.addEventListener('dashboard-access-invalidated',clearPassword);
+    window.addEventListener('pagehide',clearPassword);
+    document.querySelector('.dashboard-nav')?.addEventListener('click',event=>{
+      if(event.target.closest('[data-section]:not([data-section="settings"])'))clearPassword();
+    });
+  }
   const regionForm=$('profileRegionForm');
   if(regionForm){
     mountRegion(regionForm,user.user_metadata);regionForm.hidden=false;
@@ -356,7 +368,7 @@ async function init() {
     });
   }
   if (!demoRole && ['parent','teacher'].includes(profile.role) && $('familyRequests')) {
-    import('./family-registration.js?v=teacher-authority1').then(({mountFamilyInbox})=>{
+    import('./family-registration.js?v=settings11').then(({mountFamilyInbox})=>{
       if(!dashboardLocked && !parentAccessLocked && !teacherLocked) return mountFamilyInbox(supabase,$('familyRequests'),verifyDashboardAccount,user,profile.role,classes);
     }).catch(()=>{
       if(!dashboardLocked){$('familyRequests').hidden=false;$('familyRequests').textContent='Student requests could not load. Refresh your dashboard.';}
