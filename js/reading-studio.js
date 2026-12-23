@@ -1,13 +1,13 @@
 import './device-progress.js?v=1';
-import {trackReading} from './reading-progress.js?v=practice-e300d3d114';
-import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-e300d3d114';
+import {trackReading} from './reading-progress.js?v=practice-516330305b';
+import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-516330305b';
 import {trackVocabulary} from './vocabulary-progress.js?v=vn1';
 import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1';
 // Shared reading workspace. The adapters keep the question banks and their original identifiers.
-import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-e300d3d114';
+import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-516330305b';
 import {trackSpelling} from './spelling-progress.js?v=ep1';
 import {shortSpellingNotes} from './spelling-notes.js?v=sn1';
-import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-e300d3d114';
+import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-516330305b';
 import { artwork, artFor, concept, animal, examArt, examTitle } from './reading-art.js?v=r1';
 
 const $ = (q, at=document) => at.querySelector(q);
@@ -558,7 +558,7 @@ function test(rows,seconds,again,save,mock=null){
     if(mock.auto)start.click();
   }else if(mock&&window.MockProgress){
     window.MockProgress.bind({course:mock.course,paper:'reading',topic:mock.topic,
-      host:panel,button:start,launch,auto:mock.auto});
+      host:panel,button:start,launch,auto:mock.auto,assessmentV2:mock.course==='selective'&&!mock.full});
   }else if(mock?.auto)start.click();
   function display(n){
     if(i!==n||reviewing){
@@ -639,7 +639,7 @@ function test(rows,seconds,again,save,mock=null){
       box.firstChild.after(summary);
     }
     const retry=button('New test',async()=>{
-      if(!full){sync?sync.restart():again();return;}
+      if(!full){if(sync&&mock?.refresh){retry.disabled=true;try{await mock.refresh();sync.restart()}catch{retry.disabled=false;retry.textContent='Retry loading a new test'}return;}sync?sync.restart():again();return;}
       retry.disabled=true;
       try{
         await mock.refresh();
@@ -737,11 +737,13 @@ export async function exam(){
   if(vocabulary)extraLinks.unshift(['Word cards','vocabulary.html?exam='+(oc?'oc':'selective')]);
   const mixed=block('div','rs-links');
   for(const [text,href] of extraLinks)mixed.append(link(text,href));extra.append(mixed);
-  const pool=await acornDraw({kind:'read',topic});const rows=pool.map(q=>({
+  const independentTest=!oc&&view==='mock'&&!params.has('legacy-test');
+  const pool=await acornDraw(independentTest?{kind:'read-assessment',course:'selective',topic,test:true,assessment:'v2'}:{kind:'read',topic});const mapAssessmentRows=pool=>pool.map(q=>({
     title:examTitle(q.passage)||q.name,kind:topics.find(t=>t[0]===q.topic)[2],topic:q.topic,
     markId:q.markId,text:q.passage,prompt:q.text,answer:q.answer,options:q.choices,tip:q.tip,
     art:examArt(q.passage),key:groupKey+q.topic,next:()=>location.reload()
   }));
+  const rows=mapAssessmentRows(pool);
   const skill=chosen?.[0]||'quick';
   const models=await acornDraw({kind:'read-models',course:oc?'oc':'sel',topic:skill});
   const save=vocabulary?trackVocabulary(grammarUI(),oc?'reading-oc':'reading-selective',0,{
@@ -772,7 +774,7 @@ export async function exam(){
     guide.append(block('summary','','Four guided examples with Masrur'));
     extra.prepend(guide);
     const resources=await Promise.all([
-      import('./reading-explore.js?v=practice-e300d3d114'),import('./thinking-player.js?v=reading1')
+      import('./reading-explore.js?v=practice-516330305b'),import('./thinking-player.js?v=reading1')
     ]).catch(()=>null);
     if(!resources){
       guide.replaceChildren(block('summary','','Guided examples unavailable'),
@@ -797,7 +799,7 @@ export async function exam(){
     }
   }
   if(view==='mock'){
-    const mixed=topic==='mixed',set=shuffle(rows).slice(0,mixed?30:20);
+    const mixed=topic==='mixed',set=independentTest?shuffle(rows):shuffle(rows).slice(0,mixed?30:20);
     // The bank already randomises choices at page load. Start from the same
     // option order before applying the saved seed on a different device.
     const generate=()=>shuffle(rows).slice(0,set.length).map(q=>({
@@ -806,7 +808,7 @@ export async function exam(){
     test(set,mixed?2100:topic==='quick'?1200:set.length*75,()=>location.reload(),(score,total)=>{
       save?.('test',score,total);
       remember('skillup-'+(oc?'oc':'selective')+'-reading-last',{score,total,pct:Math.round(score*100/total),date:new Date().toISOString()});
-    },{course:oc?'oc':'selective',topic,generate,auto:params.has('start')});
+    },{course:oc?'oc':'selective',topic,generate,auto:params.has('start'),refresh:independentTest?async()=>{const next=await acornDraw({kind:'read-assessment',course:'selective',topic,test:true,assessment:'v2'});rows.splice(0,rows.length,...mapAssessmentRows(next));}:null});
   }else if(vocabulary){
     const warmups=models.map(m=>({title:label,kind:label,topic,text:m.passage,prompt:m.question,
       answer:m.choices[0],options:shuffle(m.choices),tip:m.steps.join(' '),art:examArt(m.passage),key:groupKey+topic}));
@@ -1255,7 +1257,7 @@ async function init(){
   if(isOne||isTwo){style();libraries();return}
   if(file==='oc-reading.html'){style();ocSample();return}
   if(writingWords||file.startsWith('vocabulary')){
-    const {mount}=await import('./vocabulary-studio.js?v=practice-e300d3d114');
+    const {mount}=await import('./vocabulary-studio.js?v=practice-516330305b');
     style();
     await mount({$,all,params,file,block,link,button,photo,yearName,libraryUrl,sizeButton,bookmark,listen,progress,passage,split,choices,hint,footer,tabs,shuffle,moveTo,setQuery,test,remember,recall,
       setup(name,home,young){

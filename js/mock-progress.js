@@ -23,11 +23,17 @@
     return text.length <= 40 && window.MathsResponse?.parse(text) ? text : null;
   }
 
-  function bind({course, paper, topic='mixed', host, button, launch, auto=false}) {
+  function bind({course, paper, topic='mixed', host, button, launch, auto=false,assessmentV2=false}) {
+    const revised=new URL(location.href);revised.searchParams.delete('legacy-test');revised.searchParams.delete('start');
+    const legacy=assessmentV2&&new URLSearchParams(location.search).has('legacy-test');
+    const previousUrl=new URL(revised);previousUrl.searchParams.set('legacy-test','1');
+    const newTest=()=>location.assign(revised.href);
+    if(assessmentV2&&!legacy)topic+='.sep2';
     bindings.get(host)?.remove();
     const scope = window.AcornDeviceProgress?.key('mock');
     const owner = scope?.match(/^acorn:local:([^:]+):/)?.[1];
     if (!owner || window.SKILLUP_SUPABASE?.practiceCloudEnabled === false) {
+      if(legacy){button.textContent='Start new assessment';button.onclick=newTest;if(auto)newTest();return;}
       if (auto) button.click();
       return;
     }
@@ -66,6 +72,12 @@
         }
       }
       line.textContent = [...stats,text].join(' · ');
+      if(assessmentV2){
+        const a=document.createElement('a');a.href=legacy?revised.href:previousUrl.href;
+        a.textContent=legacy?'New independent test':'Previous saved test';
+        a.style.cssText='display:inline-block;margin-left:10px;text-decoration:underline';
+        line.append(a);
+      }
       if (action) {
         const b=document.createElement('button');
         b.type='button';
@@ -123,6 +135,7 @@
     }
     function open(saved) {
       if (blocked || !current()) return;
+      if(legacy&&!saved){newTest();return;}
       running=true;
       const value=saved?.seed || seed();
       let id;
@@ -147,7 +160,7 @@
           if (defer) timer=setTimeout(flush,350);
           else flush();
         },
-        restart(){open(null)}
+        restart(){if(legacy)newTest();else open(null)}
       };
       launch(sync,saved);
     }
@@ -162,7 +175,7 @@
         const allowed=await client.rpc('practice_cloud_allowed');
         if (allowed.error) throw allowed.error;
         if (!current()) return;
-        if (!allowed.data) {
+        if (!allowed.data) {if(legacy){button.textContent='Start new assessment';button.onclick=newTest;button.disabled=false;return;}
           status('Account saving requires an approved student account.');
           button.disabled=false;
           if (auto) button.click();
@@ -182,7 +195,7 @@
           timed.checked=Boolean(row.deadline_ms);
           timed.disabled=true;
         }
-        button.textContent=row?(row.phase==='complete'?'View results':'Resume mock'):original;
+        button.textContent=row?(row.phase==='complete'?'View results':'Resume mock'):legacy?'Start new assessment':original;
         button.onclick=()=>open(row);
         button.disabled=false;
         status(row?'Saved to your account':'Account saving on');
