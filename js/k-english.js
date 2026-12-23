@@ -16,7 +16,7 @@ const topicFor = u => intro.includes(u.id) || u.id.length === 1 ? 0 :
   const idx = units.indexOf(unit);
   function url(u, mode = hub ? 'explore' : 'learn') {
     const lesson = topicFor(u);
-    return 'early-topic.html?year=K&subject=english&lesson=' + lesson + '&unit=' + u.id + '&mode=' + mode;
+    return 'early-topic.html?year=K&subject=english&lesson=' + lesson + '&unit=' + u.id + '&mode=' + (mode==='learn'?'explore&section=examples':mode);
   }
   const link = (u, m, label) => '<a href="' + url(u, m) + '">' + label + '</a>';
   const speech = window.speechSynthesis;
@@ -348,8 +348,9 @@ const topicFor = u => intro.includes(u.id) || u.id.length === 1 ? 0 :
     return;
   }
   const canExplore = window.EnglishExplore && window.EnglishDiscoveries?.K.english[unit.id];
-  const activitiesList = window.grammarLesson ? ['explore','practice','test'] : canExplore ? ['explore','learn','practice','test'] : ['learn','practice','test'];
-  const mode = activitiesList.includes(query.get('mode')) ? query.get('mode') : 'learn';
+  const activitiesList = window.grammarLesson&&!canExplore?['practice','test']:['explore','practice','test'];
+  const requested=query.get('mode');
+  const mode = ['practice','test'].includes(requested)?requested:window.grammarLesson?(canExplore?'explore':'practice'):canExplore&&requested!=='learn'&&query.get('section')!=='examples'?'explore':'learn';
   const test = mode === 'test';
   const title =
     unit.id.length === 1
@@ -371,7 +372,7 @@ const topicFor = u => intro.includes(u.id) || u.id.length === 1 ? 0 :
       .map(
         (m) =>
           '<a ' +
-          (m === mode ? 'aria-current="page"' : '') +
+          ((m===mode||m==='explore'&&mode==='learn') ? 'aria-current="page"' : '') +
           ' href="' +
           url(unit, m) +
           '">' +
@@ -791,7 +792,7 @@ const mistakes = [];
               .join('')
           : '<p>You did it! Try the next lesson.</p>') +
         '<div class="ke-controls">' +
-        (window.grammarLesson ? link(unit,'explore','Review notes') : link(unit, 'learn', 'Learn again')) +
+        (window.grammarLesson ? link(unit,'explore','Review notes') : link(unit, 'learn', 'Review examples')) +
         link(unit, 'practice', 'More practice') +
         link(unit, 'test', test ? 'Retry test' : 'Take the test') +
         '</div>',
@@ -802,8 +803,8 @@ const mistakes = [];
       link(units[idx + 1], mode === 'explore' ? mode : 'learn', 'Next · ' + units[idx + 1].title + ' →'));
     speak(summary);
   }
-  if (mode === 'explore') window.EnglishExplore.show(panel,'K','english',unit.id,()=>location.assign(url(unit,window.grammarLesson?'practice':'learn')));
-  else if (mode === 'learn') learn(0);
+  if (mode === 'explore') window.EnglishExplore.show(panel,'K','english',unit.id,()=>location.assign(url(unit,window.grammarLesson?'practice':'learn')),false,window.grammarLesson?'Start practice →':'Worked examples →');
+  else if (mode === 'learn') {if(canExplore){const back=document.createElement('a');back.href=url(unit,'explore');back.textContent='← Topic notes';panel.before(back);}learn(0);}
   else if(account?.complete){
     await finish();
     const retry=panel.querySelector('.ke-controls a[href*="mode=test"]');
@@ -812,6 +813,7 @@ const mistakes = [];
     };
   }else question(startAt);
 })();
+
 
 
 

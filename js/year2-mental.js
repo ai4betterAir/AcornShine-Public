@@ -47,8 +47,7 @@
     <div class="yp-top">
       <div></div>
       <div class="yp-modes" role="group" aria-label="Activity">
-        ${canExplore?'<button data-mode="explore">Explore</button>':''}
-        <button data-mode="learn">Learn</button>
+        ${canExplore?'<button data-mode="explore">Explore</button>':'<button data-mode="learn">Explore</button>'}
         <button data-mode="practice">Practice</button>
         <button data-mode="test">Test</button>
       </div>
@@ -73,6 +72,7 @@
   currentUrl.searchParams.delete('pictures');
   currentUrl.searchParams.delete('mode');
   currentUrl.searchParams.delete('example');
+  currentUrl.searchParams.delete('section');
   currentUrl.searchParams.delete('question');
   currentUrl.hash='';
   if(extraSet)section.classList.add('y2-extra');
@@ -151,7 +151,7 @@
     unit.index.practice=question-1;
   }
   let mode=['practice','test'].includes(params.get('mode'))?params.get('mode'):'learn';
-  if(canExplore && (params.get('mode')==='explore' ||
+  if(canExplore && (params.get('mode')==='explore' && params.get('section')!=='examples' ||
     (!params.has('mode') && !params.has('example') && !params.has('question'))))mode='explore';
   const starter=params.get('mode')==='check'?
     guide?.starter:null;
@@ -552,7 +552,8 @@
     }
     if(canExplore && mode!==to){
       const url=new URL(currentUrl);
-      url.searchParams.set('mode',to);
+      url.searchParams.set('mode',to==='learn'?'explore':to);
+      if(to==='learn')url.searchParams.set('section','examples');
       history.replaceState(history.state,'',url);
     }
     mode=to;
@@ -588,6 +589,7 @@
       find('.mm-status').append(jump);
     }
     const controls=line('yp-buttons');
+    if(canExplore)button(controls,'← Topic notes','',()=>move('explore'));
     if(i)button(controls,'← Back','',()=>move('learn',i-1));
     button(controls,'Your turn','yp-help',()=>{
       const first=i*2;
@@ -666,6 +668,7 @@
     }
     }
     const controls=line('yp-buttons');
+    if(canExplore)button(controls,'← Topic notes','',()=>move('explore'));
     if(i)button(controls,'← Back','',()=>move('practice',i-1));
     if(!solved){
       button(controls,item.help?(extraSet?'See example steps':'Hear the steps'):'Show me how','yp-help',()=>{
@@ -861,13 +864,14 @@
         year==='3'?null:import('./upper-explore.js?v=1')
       ]);
       if(!panel.isConnected)return;
-      sheet.show({panel,title,topic:guide.route,voice,learn:currentUrl.href+'&mode=learn',play,stop,
+      sheet.show({panel,title,topic:guide.route,voice,learn:currentUrl.href+'&mode=explore&section=examples',play,stop,
         question:key=>checkQuestion??=record(guide.explore(key)),
         onLearn:()=>move('learn')});
       extra?.enhance({panel,guide,year,voice,play,stop,content:sheet.content});
     }catch(error){
       console.error(error);
-      panel.textContent='Explore could not load. Select Explore to retry or open Learn.';
+      panel.textContent='Explore could not load. Select Explore to retry, or open the worked examples.';
+      button(panel,'Worked examples →','yp-next',()=>move('learn'));
     }
   }
   function render(speak=true){
@@ -878,7 +882,7 @@
     queue=[];
     find('.mm-timer').textContent='';
     for(const b of section.querySelectorAll('[data-mode]')){
-      b.setAttribute('aria-pressed',String(mode===b.dataset.mode));
+      b.setAttribute('aria-pressed',String(mode===b.dataset.mode||canExplore&&mode==='learn'&&b.dataset.mode==='explore'));
       b.disabled=running&&b.dataset.mode!=='test';
     }
     if(starter&&mode!=='check')find('.mm-topic').textContent=title;
@@ -907,4 +911,5 @@
   window.addEventListener('pageshow',()=>{if(running&&timed)clock();});
   if(location.hash==='#activity')find('.yp-book').scrollIntoView();
 })();
+
 

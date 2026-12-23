@@ -10,9 +10,9 @@ if(!course)return;
 const senior=Number(year)>=3, label=year==='K'?'Kindergarten':'Year '+year;
 const hub='science.html?year='+year, number=Number(params.get('unit'));
 const unit=course.units[number-1], main=$('#work'), bank=window.ScienceLessons;
-const modes=['Explore','Learn','Practice','Test'];
+const modes=['Explore','Practice','Test'];
 const first=modes[0].toLowerCase();
-const dest=(index,mode=first)=>hub+'&unit='+index+'&mode='+mode;
+const dest=(index,mode=first)=>hub+'&unit='+index+'&mode='+(mode==='learn'?'explore&section=examples':mode);
 const html=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 // Scores belong to the investigation, even if a unit number has been reused.
 const storageKey=k=>{
@@ -76,14 +76,15 @@ if(!unit){
  const {row,pairs}=await acornDraw({kind:'science-lesson',year,unit:number});
  Object.assign(unit,row);
  const examples=pairs.flatMap(p=>[0,1].map(side=>({p,side,steps:[p[2+side*2],p[3+side*2],p[6]],other:p[5-side*2]})));
-let mode=modes.map(x=>x.toLowerCase()).includes(params.get('mode'))?params.get('mode'):first;
+let mode=params.get('mode')==='learn'||params.get('mode')==='explore'&&params.get('section')==='examples'?'learn':modes.map(x=>x.toLowerCase()).includes(params.get('mode'))?params.get('mode'):first;
+if(mode==='learn')history.replaceState(history.state,'',dest(number,'learn'));
 $('.science-hero').hidden=true;
 main.classList.add('sc','sc-unit');
 document.title=unit.title+' • '+label+' Science | Acorn & Shine';
 main.innerHTML='<div class="sc-top">'+link(hub,'← '+label+' Science')+
  '<select aria-label="Science unit" id="sc-unit">'+course.units.map((u,i)=>'<option value="'+(i+1)+'" '+(i+1===number?'selected':'')+'>'+(i+1)+' · '+html(u.title)+'</option>').join('')+'</select>'+
  button('sheet','Worksheet')+'</div><h1>'+html(unit.title)+'</h1><nav class="sc-row sc-modes" aria-label="Science activities">'+
- modes.map(m=>link(dest(number,m.toLowerCase()),m,m.toLowerCase()===mode?'primary':'')).join('')+'</nav>'+
+ modes.map(m=>link(dest(number,m.toLowerCase()),m,m.toLowerCase()===(mode==='learn'?'explore':mode)?'primary':'')).join('')+'</nav>'+
  '<section class="sc-card" id="sc-lesson"></section><div id="sc-foot" class="sc-row">'+
  link(hub+'&studio=labs','Science workshop')+(number>1?link(dest(number-1),'← Previous unit'):'')+link(hub+'#project','Year project')+
  (number<course.units.length?link(dest(number+1),'Next unit →'):link(hub,'All units'))+'</div><section id="sc-sheet" hidden></section>';
@@ -361,7 +362,7 @@ function meaning(){
 function learn(speak=true){
   const ex=examples[example],p=ex.p,ids=ex.steps,choices=workedOptions=shuffle([p[3],p[5]]);
   const reading=shown?[...ids]:[ids[0],0,...choices];
-  show('<div class="sc-row"><small>LEARN · EXAMPLE '+(example+1)+' OF 10</small>' +link(dest(number,'explore'),'← Explore')+'</div>'+
+  show('<div class="sc-row"><small>WORKED EXAMPLE '+(example+1)+' OF 10</small>' +link(dest(number,'explore'),'← Topic notes')+'</div>'+
     (photos?photos.lesson(number,unit.keys[Math.floor(example/2)],words(ids[0])):'')+'<h2>'+html(p[1])+'</h2>'+voice(unit.discovery&&!shown?[ids[0],...choices]:reading)+
     (shown?diagram(ex)+steps(ids)+'<p class="sc-result"><strong>'+(guess===ids[1]?'That matches. ':guess===null?'Notice the result. ':'Look again. ')+'</strong>'+(guess===ids[1]?'Compare the other setting.':'Compare the two settings or replay the example.')+'</p>'+
       '<details class="sc-word"><summary>Common mix-up</summary>It would be a mistake to say “'+html(words(p[7]))+'”<br>'+html(words(p[6]))+'</details>':
@@ -420,7 +421,7 @@ async function finish(){
   show('<small>'+(testing?'TEST':'PRACTICE')+' COMPLETE</small><h2>'+n+' out of 20</h2>'+
     (stored?'<p>Best test on this device · '+html(get(number+'.best'))+'/20</p>':'')+
     '<h3>Review the evidence</h3><div class="sc-row sc-dots">'+questions.map((r,i)=>button('q-'+i,(r.pick===r.correct?'✓ ':'× ')+(i+1),r.pick===r.correct?'sc-right':'','aria-label="Question '+(i+1)+(r.pick===r.correct?' correct':' to revisit')+'"')).join('')+'</div>'+
-    '<div class="sc-row">'+button('again',testing?'New test':'Practise again','primary')+(testing?link(dest(number,'learn'),'Revisit Learn'):link(dest(number,'test'),'Try a test →'))+'</div>',false);
+    '<div class="sc-row">'+button('again',testing?'New test':'Practise again','primary')+(testing?link(dest(number,'learn'),'Review Explore'):link(dest(number,'test'),'Try a test →'))+'</div>',false);
   if(testing)explainScience(area);
 }
 function worksheet(){
@@ -451,7 +452,7 @@ function changeExample(i){
     mode='learn';history.replaceState(null,'',dest(number,'learn'));
     $('.sc-modes .primary').classList.remove('primary');
     $('.sc-modes [aria-current]').removeAttribute('aria-current');
-    const a=$('.sc-modes a[href$="mode=learn"]');a.classList.add('primary');a.setAttribute('aria-current','page');
+    const a=$('.sc-modes a[href$="mode=explore"]');a.classList.add('primary');a.setAttribute('aria-current','page');
   }
   learn();
 }
@@ -521,5 +522,6 @@ if(mode==='explore')investigate();
 else if(mode==='learn')learn();
 else if(submitted)finish();else quiz();
 })();
+
 
 

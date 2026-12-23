@@ -337,7 +337,7 @@
       '+thermometer':[6,10,10],'+dam':[4,4,10],'@pyramids':[1,3,5],'@ballot':[0,1,1],house:[1,8,8]
     })[key];
   }
-  function show(parent,year,index,title,learn,picture=0){
+  function show(parent,year,index,title,learn,picture=0,nextLabel='Worked examples →'){
     const [key,alt,question,spec,answer,other,...steps]=entry(year,index,picture);
     const box=node(parent,'section','mi-card');
     box.dataset.fractionDisplay='off';
@@ -398,7 +398,7 @@
     let current=0;
     const detail=button(actions,'mi-detail','See the 3 steps',()=>step(reason.hidden?1:current===3?0:current+1));
     detail.setAttribute('aria-expanded','false');
-    button(actions,'mi-go','Continue to Learn →',learn);
+    button(actions,'mi-go',nextLabel,learn);
     function step(n){
       if(n && positions)update(positions[n-1]);
       current=n;
@@ -430,3 +430,4 @@
   }
   window.MathsInvestigate={show,locate};
 })();
+

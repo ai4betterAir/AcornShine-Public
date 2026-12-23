@@ -154,8 +154,8 @@
           target.searchParams.delete('pictures');
           target.searchParams.set('mode','explore');
           link.href=target.href;
-          link.textContent='Explore';
-          controls.unshift(link);
+          link.textContent='← Topic notes';
+          activity.before(link);
         }
         const song=year==='K' && math ? {
           stop:()=>window.dispatchEvent(new Event('km-song-open')),
@@ -175,10 +175,11 @@
       }
       if (activity.classList.contains('ke-panel')) return;
       const learn=make('a','');
-      learn.textContent='Learn';
+      learn.textContent='Explore';
       learn.href='#activity';
       learn.setAttribute('aria-current','page');
       mount(activity,[learn],items);
     }
   };
 })();
+

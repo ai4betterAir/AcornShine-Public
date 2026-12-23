@@ -57,7 +57,7 @@
       a.href=link.href;
     }
   }
-  function show(host, year, subject, id, next, focus=false) {
+  function show(host, year, subject, id, next, focus=false, nextLabel='Start practice →') {
     const row = window.EnglishDiscoveries[year][subject][id];
     const [key,model,ask,answer,other,hint,why,tryIt] = row;
     host.querySelector('.ex-card')?.remove();
@@ -88,7 +88,7 @@
     const actions = make(card,'div','ex-actions');
     const reveal = make(actions,'button','ex-why','Show why');
     reveal.setAttribute('aria-expanded','false');
-    const go = make(actions,'button','ex-go','Continue to Learn →');
+    const go = make(actions,'button','ex-go',nextLabel);
     reveal.type=go.type='button';
     go.onclick=next;
     function explain(open) {
@@ -121,3 +121,4 @@
   }
   window.EnglishExplore={show,sync,photo,make};
 })();
+

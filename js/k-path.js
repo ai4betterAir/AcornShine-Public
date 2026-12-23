@@ -74,7 +74,7 @@
     tabs.className = 'km-tabs';
     tabs.setAttribute('role', 'group');
     tabs.setAttribute('aria-label', 'Learning view');
-    tabs.innerHTML = '<button type="button" aria-pressed="true">Learn</button><button type="button" class="km-sing" aria-pressed="false">♫ Sing &amp; Learn</button>';
+    tabs.innerHTML = '<button type="button" aria-pressed="true">Explore</button><button type="button" class="km-sing" aria-pressed="false">♫ Sing &amp; Learn</button>';
     const [learn, sing] = tabs.children;
     const lesson = document.querySelector('article');
     const panel = document.createElement('div');
@@ -103,18 +103,21 @@
     gallery.hidden = true;
     if (window.MathsInvestigate && window.MathsInvestigations) {
       tabs.prepend(discover);
+      learn.remove();
       lesson.after(gallery);
+      const notes=document.createElement('button');notes.type='button';notes.textContent='← Topic notes';notes.className='mi-k-tab';notes.onclick=()=>switchView(false,true);lesson.prepend(notes);
       discover.onclick = () => switchView(false,true);
     }
     function switchView(singing,exploring=false) {
       if (exploring && !gallery.firstChild) {
-        window.MathsInvestigate.show(gallery,'K',0,titles[id],()=>learn.click(),id);
+        window.MathsInvestigate.show(gallery,'K',0,titles[id],()=>learn.click(),id,'Picture examples →');
       }
       gallery.hidden = !exploring;
-      discover.setAttribute('aria-pressed',String(exploring));
+      discover.setAttribute('aria-pressed',String(exploring||!singing&&mode==='learn'));
       tabs.classList.toggle('mi-open',exploring);
       const here = new URL(location.href);
-      here.searchParams.set('mode',exploring?'explore':mode);
+      here.searchParams.set('mode',exploring||mode==='learn'?'explore':mode);
+      if(!exploring&&mode==='learn'&&!singing)here.searchParams.set('section','pictures');else here.searchParams.delete('section');
       if (singing) here.searchParams.set('view','song');
       else here.searchParams.delete('view');
       history.replaceState(history.state,'',here);
@@ -129,7 +132,8 @@
       if (!singing) frame?.contentDocument?.querySelector('audio')?.pause();
       strip.querySelectorAll('a').forEach(link => {
         const target = new URL(link.href);
-        target.searchParams.set('mode',exploring?'explore':mode);
+        target.searchParams.set('mode',exploring||mode==='learn'?'explore':mode);
+        if(!exploring&&mode==='learn'&&!singing)target.searchParams.set('section','pictures');else target.searchParams.delete('section');
         if (singing) target.searchParams.set('view','song');
         else target.searchParams.delete('view');
         link.href = target.href;
@@ -218,9 +222,11 @@
     fit();
     document.fonts?.ready.then(fit);
     if (params.get('view') === 'song') switchView(true);
-    else if (params.get('mode') === 'explore' && discover.isConnected) switchView(false,true);
+    else if (discover.isConnected && mode==='learn' && params.get('mode')!=='learn' && params.get('section')!=='pictures') switchView(false,true);
+    else if(discover.isConnected&&mode==='learn')switchView(false);
   }
   const source = document.currentScript?.dataset.lessonBar;
   if (source) lessonBar(source);
   window.KMaths = { url, titles, directory, songStarts, songFor };
 })();
+

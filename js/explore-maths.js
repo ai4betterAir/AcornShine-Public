@@ -61,7 +61,7 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
       ${area?'<span>Use − and + to change a measurement.</span>':''}</div>
     <div class="xp-content">${area?'':`<div class="xp-rules">${methods.map(card).join('')}</div><section class="challenge"></section>`}</div>
     <details class="xp-help"></details>
-    <div class="xp-next"><a class="navy" href="${learn}">Continue to Learn →</a></div>
+    <div class="xp-next"><a class="navy" href="${learn}">Worked examples →</a></div>
   </div>`;
   const get=s=>panel.querySelector(s);
   get('.xp-print').onclick=()=>window.print();
@@ -126,4 +126,5 @@ export function mount({topic,title,panel,models,esc,picture,listenButton,play,ex
     reply.innerHTML=`<b>${right?'Correct!':'Try again.'}</b> ${esc(right?q.steps.join(' → '):q.steps[0])}`;
   });
 }
+
 

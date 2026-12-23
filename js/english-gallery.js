@@ -222,7 +222,7 @@
     });
     // Years 2 and 4 already have activity selectors bound to their lesson banks.
     if (!bar.childElementCount) {
-      for(const mode of ['Explore','Learn','Practice','Test']) {
+      for(const mode of ['Explore','Practice','Test']) {
         const button=el('button','',mode);
         button.type='button';
         bar.append(button);
@@ -244,3 +244,4 @@
   }
   window.EnglishGallery={picture,banner,render};
 })();
+

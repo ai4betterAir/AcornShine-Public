@@ -100,7 +100,7 @@
   const exploring = window.EnglishExplore && window.EnglishDiscoveries?.[y]?.[subject]?.[i];
   const combined=window.grammarLesson||window.spellingLesson||window.vocabularyLesson||window.readingLesson;
   if(window.vocabularyLesson||window.readingLesson)page.dataset.model=model;
-  const steps=['Learn','Practice','Test'];
+  const steps=['Explore','Practice','Test'];
   const states=[{}, {}, {}];
   const shuffle=items=>{
     const values=[...items];
@@ -124,15 +124,15 @@
   const blank=model.slice(0,start)+'____'+model.slice(start+term.length);
   async function show(n,action='move'){
     if(n===2&&subject==='english'&&!account)await restore();
-    if(combined && n===0)n=-1;
+    if(combined && n===0)n=exploring?-1:1;
     currentStep=n;
     stop();notice.textContent='';board.replaceChildren();
-    const selected=n+(exploring?1:0)-(combined&&n>0?1:0);
+    const selected=n<=0?0:exploring||!combined?n:n-1;
     [...get('.guide-pages').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));
     if(exploring){
-      window.EnglishExplore.sync(n===-1?'explore':steps[n].toLowerCase(),action!=='first');
+      window.EnglishExplore.sync(n<=0?'explore':steps[n].toLowerCase(),action!=='first');
       if(n===-1){
-        window.EnglishExplore.show(board,y,subject,i,()=>show(combined?1:0),action!=='first');
+        window.EnglishExplore.show(board,y,subject,i,()=>show(combined?1:0),action!=='first',combined?'Start practice →':'Read the worked example →');
         return;
       }
     }
@@ -164,6 +164,7 @@
       if(clue)scaffold();
       const controls=make(board,'div','guide-actions');
       button(controls,clue?'Read again':'Show the clue',()=>{s.clue=!clue;show(0,'clue');},'clue-button');
+      if(exploring)button(controls,'← Topic notes',()=>show(-1));
       button(controls,'Practice →',()=>show(1),'forward');
     }else{
       const ask=make(board,'h2','ask',n===1?question:'Which words belong in the gap?');
@@ -220,7 +221,7 @@
     }
   }
   if(exploring)button(get('.guide-pages'),'Explore',()=>show(-1),'ex-mode');
-  steps.forEach((step,n)=>{if(!combined||n)button(get('.guide-pages'),step,()=>show(n))});
+  steps.forEach((step,n)=>{if(n||!exploring&&!combined)button(get('.guide-pages'),step,()=>show(n))});
   const header=document.querySelector('#lesson header');
   const home=header.querySelector('a[href="index.html"]');
   home.textContent='Home';get('.crumb').prepend(home,' / ');
@@ -229,7 +230,8 @@
   const next=nav.querySelector('a[href*="early-topic"]');
   if(next)nav.append(next);
   header.remove();host.replaceWith(page);work.remove();
-  show(exploring && p.get('mode')==='explore' ? -1 : Math.max(0,['learn','practice','test'].indexOf(p.get('mode'))),'first');
+  show(exploring && (p.get('mode')==='explore'||!p.has('mode')) ? -1 : Math.max(0,['learn','practice','test'].indexOf(p.get('mode'))),'first');
   window.addEventListener('pagehide',stop);
   if(location.hash==='#activity')get('article').scrollIntoView();
 })();
+

@@ -139,7 +139,8 @@ body.eg-home .eg-tools #english-reading.eg-tool {display:flex;grid-column:auto}
 .eg-home .eg-ready #activity {scroll-margin-top:155px}
 
 @media(max-width:540px){
-  .eg-home .eg-modes {display:grid;grid-template-columns:1fr .85fr 1fr .7fr;gap:3px}
+  .eg-home .eg-modes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
   .eg-home .eg-modes button {min-width:0;padding:8px 1px;font-size:clamp(13px,3.8vw,16px)}
   .eg-home .yp-modes {flex-wrap:wrap}
 }
+

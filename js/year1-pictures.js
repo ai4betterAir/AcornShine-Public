@@ -391,10 +391,11 @@
   }
   const combined=window.grammarLesson||window.spellingLesson||window.readingLesson;
   if(window.readingLesson)window.readingModels=pages.map(({model,line})=>[model,line]);
-  if(combined)find('[data-mode="learn"]').remove();
+  if(combined||exploring||hub&&subject==='english')find('[data-mode="learn"]').remove();
+  else find('[data-mode="learn"]').textContent='Explore';
   const practiceSize=combined?20:10;
   const selected = params.get('mode');
-  let mode = exploring && selected==='explore' ? 'explore' : ['practice','test'].includes(selected) ? selected : 'learn';
+  let mode = ['practice','test'].includes(selected) ? selected : exploring&&(combined||selected!=='learn'&&params.get('section')!=='examples') ? 'explore' : 'learn';
   const learnSize = pages.length + 10;
   // Vary the starting character for each literacy skill without mixing topic pools.
   const rotation = subject==='maths'?0:(index*3+(subject==='reading'?2:0))%10;
@@ -442,7 +443,7 @@
   function modelPage() {
     const i = positions.learn;
     const page = pages[i];
-    message('Learn · '+(i+1)+' of '+learnSize,i+1,learnSize);
+    message('Example · '+(i+1)+' of '+learnSize,i+1,learnSize);
     draw(page.picture);
     if (key==='maths0' && i===0) countApples();
     const model = line(box,'','yp-model');
@@ -486,7 +487,7 @@
     const [read=[],choices=[],guide=[]]=voice?.[1][idx]||[];
     const finished=!exam&&record.answer===q.answer;
     const assisted=record.help&&!exam;
-    const label={learn:'Learn',practice:'Practice',test:'Test'}[mode];
+    const label={learn:'Example',practice:'Practice',test:'Test'}[mode];
     const size=exam?20:mode==='learn'?learnSize:practiceSize;
     message(label+' · '+(n+1)+' of '+size,n+1,size);
     draw(questionScene(q,assisted),assisted);
@@ -557,7 +558,7 @@
     const helped=marks.slice(start,start+practiceSize).filter(r=>r.help).length;
     if(combined)window.saveLanguageResult?.('practice',practiceSize-helped,practiceSize);
     const total=mode==='learn'?learnSize:practiceSize;
-    message(mode==='learn'?'Learn complete!':'Practice complete!',total,total);
+    message(mode==='learn'?'Examples complete!':'Practice complete!',total,total);
     draw(scene('orchard','Three gold stars',group('star',3)));
     line(box,practiceSize+' of '+practiceSize+' questions completed','yp-question-model');
     line(box,(practiceSize-helped)+' on your own · '+helped+' with help','yp-question-line');
@@ -568,7 +569,7 @@
     });
     if (mode==='learn') button(controls,'Practice →','yp-next',()=>move('practice'));
     else if(combined)button(controls,'Review notes','yp-next',()=>move('explore'));
-    else button(controls,'Back to Learn','yp-next',()=>move('learn',0));
+    else button(controls,'Review examples','yp-next',()=>move('learn',0));
   }
   // Test uses both sets in a new order. Keep answers private until submission.
   function tick() {
@@ -658,18 +659,19 @@
     options.style.removeProperty('display');
     [box,working,options,controls,note,audioNote].forEach(el=>el.replaceChildren());
     section.querySelectorAll('[data-mode]').forEach(b=>{
-      b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+      b.setAttribute('aria-pressed',String(b.dataset.mode===mode||exploring&&mode==='learn'&&b.dataset.mode==='explore'));
       b.disabled=started&&b.dataset.mode!=='test';
     });
     if (exploring) {
-      window.EnglishExplore.sync(mode);
+      window.EnglishExplore.sync(mode==='learn'?'explore':mode);
+      const here=new URL(location.href);if(mode==='learn')here.searchParams.set('section','examples');else here.searchParams.delete('section');history.replaceState(history.state,'',here);
       display.querySelector('.ex-card')?.remove();
       if(mode==='explore'){
-        window.EnglishExplore.show(display,'1',subject,index,()=>move(combined?'practice':'learn'),speak);
+        window.EnglishExplore.show(display,'1',subject,index,()=>move(combined?'practice':'learn'),speak,combined?'Start practice →':'Picture examples →');
         return;
       }
     }
-    if (mode==='learn' && positions.learn<pages.length) modelPage();
+    if (mode==='learn' && positions.learn<pages.length) {modelPage();if(exploring)button(controls,'← Topic notes','',()=>move('explore'));}
     else if (mode==='test') assessment();
     else if (positions[mode]===(mode==='learn'?learnSize:practiceSize)) complete();
     else question();
@@ -708,3 +710,4 @@
   window.addEventListener('pageshow',event=>{if(event.persisted && started) tick();});
   if(location.hash==='#activity') display.scrollIntoView({block:'start'});
 })();
+

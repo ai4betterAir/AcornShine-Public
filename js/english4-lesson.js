@@ -6,10 +6,10 @@ window.openEnglishTopic = async function(index,year) {
   const root=document.getElementById('lesson');
   const combined=window.grammarLesson||window.spellingLesson;
   const practice=combined?[...unit.learn,...unit.practice]:unit.practice;
-  const modes=combined?['practice','test']:['learn','practice','test'];
-  if(window.EnglishExplore && window.EnglishDiscoveries?.[year]?.english[index])modes.unshift('explore');
-  const requested=new URLSearchParams(location.search).get('mode');
-  let mode=modes.includes(requested)?requested:'learn';
+  const exploring=!!(window.EnglishExplore && window.EnglishDiscoveries?.[year]?.english[index]);
+  const modes=combined&&!exploring?['practice','test']:['explore','practice','test'];
+  const params=new URLSearchParams(location.search),requested=params.get('mode');
+  let mode=['practice','test'].includes(requested)?requested:combined?(exploring?'explore':'practice'):exploring&&requested!=='learn'&&params.get('section')!=='examples'?'explore':'learn';
   const positions={learn:0,practice:0,test:0};
   const shuffle=a=>{
     const b=a.slice();
@@ -43,7 +43,7 @@ window.openEnglishTopic = async function(index,year) {
   link(foot,'Writing studio','english-practice.html?grade='+year+'&skill=writing');
   link(foot,'More exercises','english-practice.html?grade='+year+'&skill='+(window.spellingLesson?'spelling':'grammar'));
   const tabs=modes.map(m=>{
-    const b=button(null,names[m],()=>switchTo(m));
+    const b=button(null,names[m],()=>switchTo(m==='explore'&&!exploring?(combined?'practice':'learn'):m));
     b.dataset.mode=m;
     if(m==='explore')b.className='ex-mode';
     return b;
@@ -69,7 +69,8 @@ window.openEnglishTopic = async function(index,year) {
   async function switchTo(next){if(next==="test"&&!account)await restore();
     mode=next;
     const u=new URL(location.href);
-    u.searchParams.set('mode',mode);
+    u.searchParams.set('mode',mode==='learn'?'explore':mode);
+    if(mode==='learn')u.searchParams.set('section','examples');else u.searchParams.delete('section');
     history.replaceState(null,'',u);
     draw();
   }
@@ -83,13 +84,13 @@ window.openEnglishTopic = async function(index,year) {
   function draw(focus=true){
 
     const learn=mode==='learn',test=mode==='test';
-    tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-    root.querySelectorAll('.as-topic-strip a').forEach((a,k)=>a.href=path(k)+'&mode='+mode);
+    tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(mode==='learn'?'explore':mode))));
+    root.querySelectorAll('.as-topic-strip a').forEach((a,k)=>a.href=path(k)+'&mode='+(mode==='learn'?'explore&section=examples':mode));
     panel.replaceChildren();
     const head=make('div',panel,null,'e4-titlebar');
     const title=make('h1',head,unit.title);title.id='e4-title';title.tabIndex=-1;
     if(mode==='explore'){
-      window.EnglishExplore.show(panel,year,'english',index,()=>switchTo(combined?'practice':'learn'),focus);
+      window.EnglishExplore.show(panel,year,'english',index,()=>switchTo(combined?'practice':'learn'),focus,combined?'Start practice →':'Worked examples →');
       return;
     }
     const items=sessions[mode],i=positions[mode],item=items[i];
@@ -170,6 +171,7 @@ window.openEnglishTopic = async function(index,year) {
     const bottom=make('div',panel,null,'e4-actions');
     const back=button(bottom,'← Back',()=>jump(i-1));back.disabled=i===0;
     if(learn){
+      if(exploring)button(bottom,'← Topic notes',()=>switchTo('explore'));
       const sel=make('select',bottom);
       sel.setAttribute('aria-label','Choose example');
       items.forEach((r,k)=>sel.add(new Option('Example '+(k+1),k,false,k===i)));
@@ -200,4 +202,5 @@ window.openEnglishTopic = async function(index,year) {
   }
   draw(false);
 };
+
 

@@ -6,6 +6,7 @@ const lockedStream=document.body.dataset.practiceStream;
 const requestedStream=lockedStream||pageParams.get('stream');
 const requestedView=pageParams.get('view')==='mock'?'mock':'practice';
 const thinkingRoute=requestedStream==='thinking';
+if(thinkingRoute&&pageParams.get('view')==='learn'){pageParams.set('view','practice');const next=new URL(location.href);next.searchParams.set('view','practice');history.replaceState(history.state,'',next);}
 const thinkingView=pageParams.get('view');
 const readingRoute=requestedStream==='reading';
 const hasExplore=thinkingRoute||readingRoute;
@@ -42,13 +43,13 @@ function topicsFor(m){
  return unique([...y5base(),...y5extra(),...y6(),...mrExtra()].filter(x=>x[0]!=='mixed'));
 }
 if(readingRoute){
-  window.topicLayoutReady=import('./reading-studio.js?v=practice-516330305b').then(m=>m.exam());
+  window.topicLayoutReady=import('./reading-studio.js?v=practice-d1ba133c71').then(m=>m.exam());
   return;
 }
 // Both exams enter Thinking through Explore. Explicit practice and mock
 // links continue to use the existing question banks, timer and scoring.
 if(thinkingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.has('start')){
-  window.topicLayoutReady=import('./thinking-explore.js?v=practice-516330305b')
+  window.topicLayoutReady=import('./thinking-explore.js?v=practice-d1ba133c71')
     .then(module=>module.mount(thinking(),exam==='oc',topic))
     .catch(error=>{
       console.error(error);
@@ -656,7 +657,7 @@ function applySidebar(){
    $('level').textContent=current._name;
    $('tip').hidden=true;hint.textContent='Show hint';hint.setAttribute('aria-expanded','false');
    const nav=activities(current._name,key=>url(id,key),topic==='mixed'?'':phase);
-   if(stream==='writing')nav.querySelector('a[href*="view=learn"]')?.remove();
+   if(stream==='writing'||hasExplore)nav.querySelector('a[href*="view=learn"]')?.remove();
    if(hasExplore){
      const explore=node('a','Explore');explore.href=url(id,'explore');
      nav.querySelector('strong').after(explore);
@@ -690,5 +691,6 @@ if(topicWorkspace){
 }
 else if(requestedView === 'practice' && (topic !== 'mixed'||(lockedStream==='reading'&&pageParams.get('start')==='1'))){showQuiz();openRound()}
 })();
+
 
 

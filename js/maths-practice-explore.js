@@ -40,7 +40,7 @@
     box.className='mi-workshop';
     box.dataset.skill=year+skill;
     const label=document.createElement('summary');
-    label.textContent='Explore · '+topics[index].topic[0];
+    label.textContent='Interactive investigation · '+topics[index].topic[0];
     box.append(label);
     parent.prepend(box);
     box.ontoggle=()=>{
@@ -49,8 +49,9 @@
           box.open=false;
           label.focus();
           label.scrollIntoView({block:'start'});
-        });
+        },0,'Back to examples →');
       }
     };
   };
 })();
+

@@ -195,7 +195,7 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
     const cards=Array.from(main.querySelectorAll('a.maths-topic:not(#english-reading)'));
     const heading=main.querySelector('.maths-library>h2');
     heading.after(bar);
-    for(const label of books?['Explore','Practice','Test']:['Explore','Learn','Practice','Test']){
+    for(const label of ['Explore','Practice','Test']){
       const button=document.createElement('button');
       button.textContent=label;
       button.type='button';
@@ -249,9 +249,8 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
       main.querySelector('.maths-copy .maths-actions').append(hub);
     }
     actions.replaceChildren();
-    const modes=['Learn','Practice','Test'];
+    const modes=['Explore','Practice','Test'];
     if(explore){
-      modes.unshift('Explore');
       heading.textContent='Choose a topic to explore';
     }
     const links=[...main.querySelectorAll('a.maths-topic')];
@@ -336,3 +335,4 @@ function renderSubjectHomepage({year, topics, hrefFor, subject, route, scienceUn
   footer.className = 'maths-footer';
   footer.innerHTML = `<a href="learn.html?year=${year}">All ${label} subjects</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a>`;
 }
+

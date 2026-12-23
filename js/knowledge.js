@@ -21,7 +21,7 @@ async function start(course,identity){
 const gallery=window.GKGallery.forYear(year);
 const senior=Number(year)>=3,label=year==='K'?'Kindergarten':'Year '+year;
 const hub='general-knowledge.html?year='+year,number=Number(params.get('unit')),unit=course?.units[number-1];
-const modes=['Explore','Learn','Practice','Test'];
+const modes=['Explore','Practice','Test'];
 const first=modes[0].toLowerCase(),dest=(index,mode=first)=>hub+'&unit='+index+'&mode='+mode;
 let mode=modes.some(m=>m.toLowerCase()===params.get('mode'))?params.get('mode'):first;
 const html=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -183,10 +183,10 @@ function show(content,read=true){
 function steps(items,labels=['Find the clue','Make the match','Explain why']){
  return '<ol class="sc-steps">'+items.map((v,i)=>'<li><small>'+(i+1)+' · '+html(labels[i])+'</small>'+html(v)+'</li>').join('')+'</ol>';
 }
-function selectActivity(next){
- if(mode===next)return;
+function selectActivity(next,section=''){
  mode=next;
- history.replaceState(null,'',dest(number,mode));
+ const target=dest(number,mode)+(section?'&section='+section:'');
+ if(location.href!==new URL(target,location.href).href)history.replaceState(null,'',target);
  for(const a of document.querySelectorAll('.sc-modes a')){
    const active=a.href.endsWith('mode='+mode);
    a.classList.toggle('primary',active);
@@ -194,7 +194,7 @@ function selectActivity(next){
  }
 }
 function actions(){
- return '<div class="sc-row gk-activities">'+button('lab','Explore')+button('story',rec?'Listen with Masrur':'Clue challenge')+button('cards','15 examples')+'</div>';
+ return '<div class="sc-row gk-activities">'+button('lab','Topic notes')+button('story',rec?'Listen with Masrur':'Clue challenge')+button('cards','15 examples')+'</div>';
 }
 function word(){
  return '<details class="sc-word"><summary>Word check · What does “'+html(unit.word)+'” mean?</summary>'+html(unit.definition)+'</details><details class="sc-word"><summary>Common mix-up · Is this true?</summary><p>“'+html(unit.mix)+'”</p><strong>Check the idea</strong><p>'+html(unit.fix)+'</p></details>';
@@ -235,7 +235,7 @@ function explore(read=true){
  show(window.ExploreLesson.intro(year,number,unit,photo,html)+
   (key==='2-2'?window.ExploreLesson.basin():'')+
   '<div class="explore-task"><h2>'+(senior?'Think first':'What do you think?')+'</h2>'+
-  button('story',rec?'Listen with Masrur →':'Learn →')+button('cards','15 examples')+'</div><p>'+html(unit.mission)+'</p>'+
+  button('story',rec?'Listen with Masrur →':'Read the clue →')+button('cards','15 examples')+'</div><p>'+html(unit.mission)+'</p>'+
   recorded([cue(checked?(idea===answer?7:6):10)],checked?['result'+setting,'why'+setting]:['mission','clue'+setting])+
   '<div class="sc-lab"><small>Choose a clue · '+visited.size+' of 3 checked</small><div class="sc-row sc-cases">'+
   unit.settings.map(([name],i)=>button('case-'+i,(visited.has(i)?'✓ ':'')+'ABC'[i]+' · '+name,'',chosen(setting,i))).join('')+
@@ -255,7 +255,7 @@ const storyChoices=shuffle(story.options);
 let storyPick=null,hint=false;
 const line=(i,text)=>'<span data-clip="'+i+'">'+html(text)+'</span>';
 function listen(read=true){
- selectActivity('learn');
+ selectActivity('explore','story');
  const correct=storyChoices.indexOf(story.answer),done=storyPick!==null;
  show(actions()+gallery.picture(gallery.cover(number))+'<small>'+(rec?'LISTEN WITH MASRUR':'CLUE CHALLENGE')+'</small>'+
   (rec?voice(done?[clips[2]]:hint?[clips[3]]:[clips[0],clips[1]],true):recorded([cue(done?(storyPick===correct?7:6):10)],done?['reason']:hint?['hint']:['model','question']))+
@@ -279,7 +279,7 @@ function card(){
    studiedExamples.add(cardIndex);
    if(studiedExamples.size===15){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'lesson',subject:"knowledge"}}));}
  }
- selectActivity('learn');
+ selectActivity('explore','examples');
  const [name,clue,detail]=facts[cardIndex],correct=cardOptions.indexOf(cardIndex);
  const picture=[9,13].includes(number)?window.gkFlag(featured(cardIndex),true):'';
  show(actions()+gallery.picture(gallery.example(number,name))+'<small>EXAMPLE '+(cardIndex+1)+' OF 15</small><h2>Which answer fits?</h2>'+
@@ -430,10 +430,12 @@ main.addEventListener('click',async e=>{
   node?.scrollIntoView({block:'nearest'});
  }else if(area.getBoundingClientRect().top<0)area.scrollIntoView({block:'start'});
 });
-if(mode==='explore')explore();
-else if(mode==='learn')listen();
+if(mode==='explore'&&(params.get('mode')==='learn'||params.get('section')==='story'))listen();
+else if(mode==='explore'&&params.get('section')==='examples')newCard(0);
+else if(mode==='explore')explore();
 else if(submitted)finish();else quiz();
 }
 })();
+
 
 

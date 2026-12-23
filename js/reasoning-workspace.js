@@ -26,11 +26,12 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     return match?match.row.title+(match.label?' · '+match.label:''):'Mixed questions';
   };
   const view=params.get('view');
-  const mode=['mock','test'].includes(view)?'mock':mixed||view==='practice'?'practice':view==='learn'||(!view&&params.has('example'))?'learn':'explore';
+  const mode=['mock','test'].includes(view)?'mock':mixed||view==='practice'?'practice':(view==='learn'||params.get('section')==='examples'||(!view&&params.has('example')))?'learn':'explore';
   const url=(id,section)=>{
     const link=new URL(base,location.href);
     if(id!=='mixed'||profile)link.searchParams.set('topic',id);
-    if(section)link.searchParams.set('view',section);
+    if(section)link.searchParams.set('view',section==='learn'?'explore':section);
+    if(section==='learn')link.searchParams.set('section','examples');
     return link.pathname.split('/').pop()+link.search;
   };
   const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -107,7 +108,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     <nav aria-label="Maths topics">${contents()}</nav>
     <p hidden>No matching topics</p></details><button class="mr-saved">${icon('mark')} Saved questions</button></aside>
     <section class="mr-work"><div class="mr-tabs">
-    <h2>${esc(title)}</h2><nav aria-label="Topic activities">${(mixed?['practice','mock']:['explore','learn','practice','mock']).map(key=>`<a href="${url(topic,key)}" ${key===mode?'aria-current="page"':''}>${icon(key==='learn'?'book':key==='mock'?'test':key)}${{explore:'Explore',learn:'Learn',practice:'Practice',mock:'Test'}[key]}</a>`).join('')}</nav></div>
+    <h2>${esc(title)}</h2><nav aria-label="Topic activities">${(mixed?['practice','mock']:['explore','practice','mock']).map(key=>`<a href="${url(topic,key)}" ${(key===mode||key==='explore'&&mode==='learn')?'aria-current="page"':''}>${icon(key==='learn'?'book':key==='mock'?'test':key)}${{explore:'Explore',learn:'Learn',practice:'Practice',mock:'Test'}[key]}</a>`).join('')}</nav></div>
     ${focuses}<div class="mr-panel" tabindex="-1">Loading…</div><div class="mr-extra"></div></section></div>
     <footer>${oc?'Independent OC practice by Acorn &amp; Shine. These are original practice questions. <a href="oc-maths.html#activity">Sample question</a> <a href="oc-practice.html?bank=original">Extra question bank</a>':naplan?`Independent Year ${year} practice from Acorn &amp; Shine. These activities are not official NAPLAN tests. <a href="${base}&amp;bank=original">Extra question bank</a>`:'Acorn &amp; Shine Selective practice is independent and does not reproduce official NSW test questions.'}</footer>`;
   const side=find('aside details'),list=find('aside nav'),panel=find('.mr-panel'),extra=find('.mr-extra');
@@ -122,7 +123,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     if(!search.value)centre();
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=practice-516330305b'),import('./reasoning-voice.js?v=3')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=practice-d1ba133c71'),import('./reasoning-voice.js?v=3')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -236,13 +237,13 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     function show(){
       reset();
       const q=examples[at];
-      panel.innerHTML=`<div class="mr-row"><select aria-label="Worked example">${examples.map((_,i)=>`<option ${at===i?'selected':''}>Example ${i+1} of ${examples.length}</option>`).join('')}</select>${progress(at,examples.length)}${listenButton()}</div>
+      panel.innerHTML=`<div class="mr-row"><a href="${url(topic,'explore')}">← Topic notes</a><select aria-label="Worked example">${examples.map((_,i)=>`<option ${at===i?'selected':''}>Example ${i+1} of ${examples.length}</option>`).join('')}</select>${progress(at,examples.length)}${listenButton()}</div>
         ${teaching(q)}`+
         actions(button('prev','Back'),`<a class="gold" href="${url(topic,'practice')}">Practise ${esc(title)}</a>`,button('next',at===examples.length-1?'Start again ↻':'Next example','navy'));
       find('select',panel).onchange=e=>{at=e.target.selectedIndex;show()};
       find('#prev').disabled=!at;find('#prev').onclick=()=>{at--;show()};
       find('#next').onclick=()=>{at=(at+1)%examples.length;show()};
-      const here=new URL(location.href);here.searchParams.set('example',at+1);history.replaceState(null,'',here);
+      const here=new URL(location.href);here.searchParams.set('view','explore');here.searchParams.set('section','examples');here.searchParams.set('example',at+1);history.replaceState(null,'',here);
       bindSteps(q);
     }
     show();
@@ -277,7 +278,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     silence();
     const dlg=document.createElement('dialog');dlg.className='mr-dialog';
     dlg.innerHTML='<button autofocus>Close</button><h2>Saved on this device</h2>'+
-      (saved.length?saved.map(q=>`<details><summary>${esc(label(q))} · ${esc(q.text)}</summary>${q.method?`<div class="mr-row">${listenButton()}</div>${teaching(q)}`:`<p>${esc(q.reason||'')}</p><strong>Answer &nbsp; ${esc(q.answer)}</strong>`}<a href="${url(q.id,'learn')}">Learn this topic →</a><button>Remove</button></details>`).join(''):'<p>Use the bookmark beside a practice question to save it here.</p>');
+      (saved.length?saved.map(q=>`<details><summary>${esc(label(q))} · ${esc(q.text)}</summary>${q.method?`<div class="mr-row">${listenButton()}</div>${teaching(q)}`:`<p>${esc(q.reason||'')}</p><strong>Answer &nbsp; ${esc(q.answer)}</strong>`}<a href="${url(q.id,'learn')}">Review worked examples →</a><button>Remove</button></details>`).join(''):'<p>Use the bookmark beside a practice question to save it here.</p>');
     document.body.append(dlg);dlg.onclose=()=>{if(dlg.contains(playing?.button))silence();dlg.remove()};find('button',dlg).onclick=()=>dlg.close();
     all('details',dlg).forEach((host,i)=>{
       const row=saved[i],btn=find(':scope > button',host);
@@ -355,7 +356,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
         <div class="mr-explain"></div>`;
       if(mixed)extra.innerHTML=`<div class="mr-explore"><strong>${icon('book')} ${esc(label(q))}</strong>
         <a href="${url(q.id,'explore')}">Explore</a>
-        <a href="${url(q.id,'learn')}">Learn</a><a class="navy" href="${url(q.id,'practice')}">Practice</a><a href="${url(q.id,'mock')}">Test</a></div>`;
+        <a class="navy" href="${url(q.id,'practice')}">Practice</a><a href="${url(q.id,'mock')}">Test</a></div>`;
       bookmark(q);
       const check=find('#check'),next=find('#next'),feedback=find('.mr-feedback'),hint=find('#hint'),note=find('.mr-hint');
       next.disabled=!mixed;
@@ -498,7 +499,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   if(mode==='explore'){
     try{
-      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-516330305b'),import('./exam-explore.js?v=1')]);
+      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-d1ba133c71'),import('./exam-explore.js?v=1')]);
       const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
         speak(null,host,0,false,tracks,files,activate,reset);
       const explain=(q,host)=>{
@@ -517,5 +518,6 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     }
   }else if(mode==='learn')lesson();else if(mode==='practice')practice();else test();
 };
+
 
 

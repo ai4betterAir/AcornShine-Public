@@ -51,11 +51,11 @@ export async function mount(topics,oc,requested,reader=null){
     <nav aria-label="${topicLabel}">${links}</nav><p hidden>No matching topics</p></details>
     <a class="tk-mix" href="${url(null,'practice')}">Mixed practice</a><a class="tk-mix" href="${url(null,'mock')}">Mixed test</a></aside>
     <section class="mr-work"><div class="mr-tabs"><h2>${title}</h2>
-    <nav aria-label="Topic activities">${[['explore','Explore'],['learn','Learn'],['practice','Practice'],['mock','Test']].map(([v,n])=>
+    <nav aria-label="Topic activities">${[['explore','Explore'],['practice','Practice'],['mock','Test']].map(([v,n])=>
       `<a href="${url(id,v)}" ${v==='explore'?'aria-current="page"':''}>${n}</a>`).join('')}</nav></div>
     <div class="mr-panel"><h2>${opening.title}</h2>${reader?'<p class="rd-info">Try an answer, then open the steps to highlight the evidence. Masrur reads the question or gives a listening prompt. Follow the written steps as he guides you.</p>':''}<div class="tk-intro"></div>
     <h3 class="tk-sub">Worked examples</h3><div class="tk-pair"></div><div class="tk-last"></div>
-    <div class="tk-next"><a href="${url(id,'learn')}">Continue to Learn →</a></div></div></section></div>
+    <div class="tk-next"><a href="${url(id,'practice')}">Start practice →</a></div></div></section></div>
     <footer>Independent ${course} practice by Acorn &amp; Shine.</footer>`;
   main.querySelector('.tk-intro').append(card(opening,'Think first','think'));
   main.querySelector('.tk-pair').append(card(model(1),'Example 1','worked'),card(model(2),'Example 2','worked'));
@@ -79,4 +79,5 @@ export async function mount(topics,oc,requested,reader=null){
   // The shared Maths stylesheet normally expects a custom SVG trigger.
   if(!head.classList.contains('as-mobile-ready'))await import('./mobile-navigation.js?v=numeracy5');
 }
+
 
