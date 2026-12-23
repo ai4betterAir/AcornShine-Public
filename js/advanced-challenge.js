@@ -163,6 +163,26 @@
     }
     return '';
   }
+  function exampleFigure(f) {
+    if(f.border) {
+      const [rows,cols]=f.border;
+      return '<div class="example-border" role="img" aria-label="'+rows+' rows and '+cols+' columns, with only outer edge shaded" style="--cols:'+cols+'">'+
+        Array.from({length:rows*cols},(_,i)=>'<span class="'+(i<cols||i>=(rows-1)*cols||i%cols===0||i%cols===cols-1?'edge':'')+'"></span>').join('')+'</div>';
+    }
+    return figure(f);
+  }
+  function workedExample(q) {
+    // Examples contain different questions and their own solutions only.
+    // No challenge data or scoring changes are made by opening this panel.
+    const ex=window.AcornAdvancedExamples?.[key]?.[q.title];
+    if(!ex)return '';
+    const images=(ex.visuals||[]).map(v=>'<figure class="example-visual"><figcaption>'+escape(v.label)+'</figcaption><div class="diagram">'+exampleFigure(v.figure)+'</div></figure>').join('');
+    return '<details class="worked-example" id="worked-example"><summary>'+icon('Subject')+'<span><strong>Worked example</strong><small>Learn this method on a different question</small></span><span class="example-chevron" aria-hidden="true"></span></summary>'+
+      '<div class="example-content"><h3>'+escape(ex.method)+'</h3><p class="example-question">'+escape(ex.prompt)+'</p>'+
+      '<h4>Step-by-step solution</h4><ol>'+ex.steps.map(step=>'<li>'+escape(step)+'</li>').join('')+'</ol>'+
+      (images?'<div class="example-visuals">'+images+'</div>':'')+
+      '<p class="example-answer"><strong>Example answer:</strong> '+escape(ex.answer)+'</p><p class="example-return">Now close this example and try the challenge below.</p></div></details>';
+  }
   async function restoreLegacy(rows) {
     for(const q of rows){
       if(rows!==items)return;
@@ -202,7 +222,6 @@
       for(let j=1;j<lines.length;j++){
         lines[j]=lines[j].replace('is earlier than','speaks before').replace('is 4 places after','speaks four places after');
       }
-      if(lines.length===5 && lines[3].includes('not neighbours'))lines.splice(3,2,lines.slice(3).join(' '));
     }
     const lead=lines.shift();
     const list=lines.length>1?'<ul>'+lines.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ul>':'';
@@ -222,7 +241,7 @@
     const right=!q.done?'<button class="primary" id="check" '+(q.pick<0?'disabled':'')+'>Check answer '+icon('arrow')+'</button>':at<9||items.some(u=>!u.done)?'<button id="next" class="primary">'+(at<9?'Next question →':'Finish skipped questions')+'</button>':'';
     $('question').innerHTML=
       '<div class="between"><span class="pill">'+icon(key[1]==='T'?'logic':'maths')+years[key[0]]+' · '+subjects[key[1]]+'</span><span class="counter">Question '+(at+1)+' of 10</span></div>'+
-      prompt(q)+(q.fig?'<div class="diagram">'+figure(q.fig)+'</div>':'')+
+      workedExample(q)+prompt(q)+(q.fig?'<div class="diagram">'+figure(q.fig)+'</div>':'')+
       '<div class="choices" role="group" aria-label="Choose one answer">'+choices+'</div>'+
       feedback+'<div class="controls">'+(q.done?'':hint)+left+right+'</div>';
     if(!q.done)$('hint').ontoggle=e=>{
