@@ -61,6 +61,7 @@ if (parentMagic && supabase) {
     try {
       const {error} = await supabase.auth.signInWithOtp({email, options:{shouldCreateUser:false,emailRedirectTo:publicAuthUrl('dashboard.html')}});
       if (rateLimited(error)) return message('Please wait a few minutes before requesting another link.');
+      if (error) return message('We could not confirm delivery. Check your inbox and spam folder before trying again.');
       message('If your account can receive a link, check your inbox and spam folder. New adults can register with this email.',true);
     } catch { message('Could not request a link. Please try again.'); }
     finally { parentMagic.disabled = false; }
@@ -68,6 +69,27 @@ if (parentMagic && supabase) {
 }
 const signInForm = document.getElementById('signInForm');
 if (signInForm) {
+  const forgot = document.getElementById('forgotLink');
+  const resend = document.getElementById('resendVerification');
+  let unconfirmedEmail = '';
+  function syncRecovery() {
+    const name = emailInput.value.trim().toLowerCase();
+    if (forgot) forgot.href='forgot-password.html'+(usernamePattern.test(name)?'#student':name.includes('@')?'#email':'');
+    if (resend) resend.hidden = !unconfirmedEmail || name!==unconfirmedEmail;
+  }
+  emailInput.addEventListener('input',syncRecovery);
+  syncRecovery();
+  if (resend) resend.onclick = async () => {
+    if (resend.disabled || !unconfirmedEmail || emailInput.value.trim().toLowerCase()!==unconfirmedEmail) return;
+    resend.disabled = true;
+    try {
+      const {error} = await supabase.auth.resend({type:'signup',email:unconfirmedEmail,options:{emailRedirectTo:publicAuthUrl('dashboard.html')}});
+      if(error) throw error;
+      message('Check your email and spam folder. Open the newest verification link.', true);
+    } catch(error) {
+      message(rateLimited(error)?'Please wait a few minutes before requesting another link.':'We could not confirm delivery. Check your inbox before requesting a new link.');
+    } finally {setTimeout(()=>{resend.disabled=false;},60000);}
+  };
   signInForm.addEventListener('submit', async event => {
   event.preventDefault();
   if (signInForm.querySelector('button[type="submit"]')?.disabled) return;
@@ -87,6 +109,11 @@ if (signInForm) {
     if (rateLimited(error)) {
       signInRetryAfter = Date.now() + 60000;
       return message('Too many attempts. Please wait at least one minute before trying again.');
+    }
+    if (!learner && error?.code==='email_not_confirmed') {
+      unconfirmedEmail = email;
+      syncRecovery();
+      return message('Open the verification link in your email before signing in. Check your spam folder or request a new link.');
     }
     if (error || !data?.session || !data?.user) return message(learner?'Unable to sign in. Check your username and password and ask your parent, guardian or teacher whether registration is complete.':'Unable to sign in. Check your credentials and email verification.');
     if (learner) {
@@ -249,6 +276,8 @@ if (signUpForm) {
         message('Account created. Opening your dashboard…', true);
         return location.replace('dashboard.html');
       }
+      document.getElementById('password').value = '';
+      document.getElementById('confirmPassword').value = '';
       const note = genericSignupMessage();
       message(note, true);
     } catch (error) {
@@ -295,6 +324,11 @@ if (resetForm && learnerToken !== null) {
         body:{action:'reset-learner', token:learnerToken, username:login.value.trim(), password}
       });
       if (error) throw error;
+      if (data?.status === 'password') {
+        ready = true;
+        button.disabled = false;
+        return message('Choose a stronger password with at least 11 characters.');
+      }
       if (data?.status !== 'updated') {
         ready = true;
         button.disabled = false;

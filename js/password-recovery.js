@@ -11,14 +11,32 @@ const summary = document.getElementById('recoveryEmailSummary');
 const returnLink = document.querySelector('.recovery-return');
 let submitting = false;
 
+const byEmail = document.getElementById('byEmail');
+const byUsername = document.getElementById('byUsername');
+function chooseRecovery(student) {
+  if (submitting) return;
+  byEmail.setAttribute('aria-pressed',String(!student));
+  byUsername.setAttribute('aria-pressed',String(student));
+  document.getElementById('studentRecovery').hidden = !student;
+  document.getElementById('emailPrivacy').hidden = student;
+  document.querySelector('.recovery-steps').hidden = student;
+  form.hidden = student;
+  input.disabled = student;
+}
+byEmail.onclick = () => chooseRecovery(false);
+byUsername.onclick = () => chooseRecovery(true);
 try {
   const remembered = window.localStorage.getItem('skillupRememberedEmail');
-  if (remembered) input.value = remembered;
+  if (remembered && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(remembered) && !remembered.toLowerCase().endsWith('@learners.acornandshine.com')) input.value = remembered;
+  else if (remembered) chooseRecovery(true);
 } catch { /* Recovery still works if browser storage is disabled. */ }
+
+if (location.hash === '#student') chooseRecovery(true);
+if (location.hash === '#email') chooseRecovery(false);
 
 function recoveryError(error) {
   if ([502,503,504].includes(error?.status)) {
-    return 'The email service did not confirm delivery. Check your inbox and spam folder before trying again in a few minutes. Use only the latest link.';
+    return 'The email service did not confirm delivery. Check your inbox and spam folder before trying again in a few minutes. Use the newest link. If you’re signed in elsewhere, open Account settings and choose Change password.';
   }
   if (error?.status === 429 || /rate.limit|too many requests/i.test(error?.message || '')) {
     return 'Please wait a few minutes before requesting another reset link.';
@@ -39,13 +57,16 @@ if (!supabase) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (submitting || !supabase || !form.reportValidity()) return;
+  if (submitting || form.hidden || !supabase || !form.reportValidity()) return;
   const email = input.value.trim().toLowerCase();
   if (email.endsWith('@learners.acornandshine.com')) {
-    message.textContent = 'Ask the adult who approved your student username for a private reset link.';
+    input.value = '';
+    chooseRecovery(true);
+    byUsername.focus();
     return;
   }
   submitting = true;
+  byEmail.disabled = byUsername.disabled = input.readOnly = true;
   button.disabled = true;
   form.setAttribute('aria-busy', 'true');
   label.textContent = 'Sending your link…';
@@ -64,6 +85,7 @@ form.addEventListener('submit', async event => {
     message.textContent = recoveryError(error);
   } finally {
     submitting = false;
+    byEmail.disabled = byUsername.disabled = input.readOnly = false;
     button.disabled = false;
     form.setAttribute('aria-busy', 'false');
     label.textContent = 'Send reset link';
