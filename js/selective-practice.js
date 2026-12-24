@@ -553,9 +553,12 @@ wrong.forEach((w,i)=>{
     detail.appendChild(explanation);
   }
 });
+if(stream==='thinking')$('mockMessage').textContent=totalScore===total?'Excellent reasoning. You answered every question correctly.':'Review each missed question and its reasoning before your next test.';
 if(topicWorkspace && topic!=='mixed'){
  $('mockMessage').textContent=totalScore===total?'You answered every question correctly.':'Open a missed question below to review your answer.';
 }
+$('mockMessage').textContent='Score: '+totalScore+' out of '+total+'. '+$('mockMessage').textContent;
+$('mockMessage').setAttribute('aria-live','polite');
 if(!restoring)mockSync?.save({answers:mockAnswers,position:mockIndex,deadline:mockDeadline,
   phase:'complete',scores:[totalScore],expired});
 if(!mockSync)localStorage.setItem(`skillup-${exam}-${stream}-last`,JSON.stringify({score:totalScore,total,pct,date:new Date().toISOString()}))}
@@ -710,6 +713,7 @@ if(topicWorkspace){
 }
 else if(requestedView === 'practice' && (topic !== 'mixed'||(lockedStream==='reading'&&pageParams.get('start')==='1'))){showQuiz();openRound()}
 })();
+
 
 
 
