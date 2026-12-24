@@ -24,15 +24,16 @@
   }
 
   function bind({course, paper, topic='mixed', host, button, launch, auto=false,assessmentV2=false,assessmentV3=false,assessmentArithmetic=false}) {
-    const revised=new URL(location.href);revised.searchParams.delete('legacy-test');revised.searchParams.delete('thinking-v2');revised.searchParams.delete('thinking-v3');revised.searchParams.delete('arithmetic-v1');revised.searchParams.delete('start');
+    const revised=new URL(location.href);revised.searchParams.delete('legacy-test');revised.searchParams.delete('thinking-v2');revised.searchParams.delete('thinking-v3');revised.searchParams.delete('arithmetic-v1');revised.searchParams.delete('arithmetic-v2');revised.searchParams.delete('start');
     const legacy=assessmentV2&&new URLSearchParams(location.search).has('legacy-test');
     const previousV2=assessmentV3&&!legacy&&new URLSearchParams(location.search).has('thinking-v2');
     const previousV3=assessmentV3&&!legacy&&!previousV2&&new URLSearchParams(location.search).has('thinking-v3');
     const previousArithmetic=assessmentArithmetic&&new URLSearchParams(location.search).has('arithmetic-v1');
-    const oldBank=legacy||previousV2||previousV3||previousArithmetic;
-    const previousUrl=new URL(revised);previousUrl.searchParams.set(assessmentArithmetic?'arithmetic-v1':assessmentV3?'thinking-v3':'legacy-test','1');
+    const previousArithmeticV2=assessmentArithmetic&&!previousArithmetic&&new URLSearchParams(location.search).has('arithmetic-v2');
+    const oldBank=legacy||previousV2||previousV3||previousArithmetic||previousArithmeticV2;
+    const previousUrl=new URL(revised);previousUrl.searchParams.set(assessmentArithmetic?'arithmetic-v2':assessmentV3?'thinking-v3':'legacy-test','1');
     const newTest=()=>location.assign(revised.href);
-    if(assessmentArithmetic&&!oldBank)topic+='.arith2';else if(assessmentV3&&!oldBank)topic+='.think4';else if(previousV3)topic+='.think3';else if(assessmentV2&&!legacy)topic+='.sep2';
+    if(assessmentArithmetic&&!oldBank)topic+='.arith3';else if(previousArithmeticV2)topic+='.arith2';else if(assessmentV3&&!oldBank)topic+='.think4';else if(previousV3)topic+='.think3';else if(assessmentV2&&!legacy)topic+='.sep2';
     bindings.get(host)?.remove();
     const scope = window.AcornDeviceProgress?.key('mock');
     const owner = scope?.match(/^acorn:local:([^:]+):/)?.[1];
@@ -81,6 +82,7 @@
         a.textContent=oldBank?'New independent test':'Previous saved test';
         a.style.cssText='display:inline-block;margin-left:10px;text-decoration:underline';
         line.append(a);
+        if(assessmentArithmetic&&!previousArithmetic){const earlier=new URL(revised);earlier.searchParams.set('arithmetic-v1','1');const b=document.createElement('a');b.href=earlier.href;b.textContent='Older saved test';b.style.cssText=a.style.cssText;line.append(b);}
         if(assessmentV3&&!legacy&&!previousV2){const earlier=new URL(revised);earlier.searchParams.set('thinking-v2','1');const b=document.createElement('a');b.href=earlier.href;b.textContent='Older saved test';b.style.cssText=a.style.cssText;line.append(b);}
       }
       if (action) {

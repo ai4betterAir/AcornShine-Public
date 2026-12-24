@@ -33,4 +33,4 @@
  const set=await make(true);if(request!==ticket)return;
  items=set;$('start').disabled=false;answers=Array(20).fill(null);i=0;$('intro').hidden=true;$('testBody').hidden=false;drawTest();timer=setInterval(()=>{seconds--;const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('timer').textContent=m+':'+s;if(seconds<=0)finish()},1000)};$('prev').onclick=()=>{if(i>0){i--;drawTest()}};$('testNext').onclick=()=>{if(i<19){i++;drawTest()}else finish()};$('finish').onclick=finish;$('again').onclick=()=>{resetTest();$('intro').hidden=false;$('result').hidden=true};document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));resetPractice()})();
 </script><script defer src="js/fraction-display.js?v=20261118"></script>
-<script src="js/supabase-config.js"></script><script src="js/site-shell.js?v=practice-d927d09515"></script></body></html>
+<script src="js/supabase-config.js"></script><script src="js/site-shell.js?v=practice-b3e6d90f95"></script></body></html>

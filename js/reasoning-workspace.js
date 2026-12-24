@@ -21,9 +21,9 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const topic=index.has(requested)?requested:'mixed';
   const selected=index.get(topic),mixed=!selected;
   const arithmetic=!profile&&/^sel_(addition|subtraction|multiplication|division)_advanced$/.test(topic);
-  const arithmeticLegacy=arithmetic&&params.has('arithmetic-v1'),arithmeticBank=arithmetic?(arithmeticLegacy?'v1':'v2'):undefined;
-  const currentArithmetic=new URL(location.href);currentArithmetic.searchParams.delete('arithmetic-v1');currentArithmetic.searchParams.delete('start');
-  const previousArithmetic=new URL(currentArithmetic);previousArithmetic.searchParams.set('arithmetic-v1','1');
+  const arithmeticBank=arithmetic?(params.has('arithmetic-v1')?'v1':params.has('arithmetic-v2')?'v2':'v3'):undefined,arithmeticLegacy=arithmetic&&arithmeticBank!=='v3';
+  const currentArithmetic=new URL(location.href);currentArithmetic.searchParams.delete('arithmetic-v1');currentArithmetic.searchParams.delete('arithmetic-v2');currentArithmetic.searchParams.delete('start');
+  const previousArithmetic=new URL(currentArithmetic);previousArithmetic.searchParams.set('arithmetic-v2','1');
   const resumeOnly=()=>location.assign(currentArithmetic.href);
   const title=mixed?'Mixed questions':selected.row.title;
   const lessonName=id=>{
@@ -128,7 +128,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     if(!search.value)centre();
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=practice-d927d09515'),import('./reasoning-voice.js?v=3')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=practice-b3e6d90f95'),import('./reasoning-voice.js?v=3')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -347,8 +347,9 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     if(arithmetic&&window.AcornDeviceProgress?.key('exam')?.match(/^acorn:local:[^:]+:/)&&!document.getElementById('arithmetic-history')){
       const saved=document.createElement('a');saved.id='arithmetic-history';saved.className='muted';saved.href=arithmeticLegacy?currentArithmetic.href:previousArithmetic.href;
       saved.textContent=arithmeticLegacy?'New practice':'Previous saved practice';saved.style.cssText='display:block;margin:8px 0';panel.before(saved);
+      const older=document.createElement('a'),oldUrl=new URL(currentArithmetic);oldUrl.searchParams.set('arithmetic-v1','1');older.href=oldUrl.href;older.textContent='Older saved practice';older.style.cssText=saved.style.cssText;panel.before(older);
     }
-    if(window.ExamProgress)ExamProgress.open(panel,course,'maths',arithmetic&&!arithmeticLegacy?topic+'.arith2':topic,mixed&&!profile?35:20,round,arithmeticLegacy?{resumeOnly}:{});
+    if(window.ExamProgress)ExamProgress.open(panel,course,'maths',arithmetic&&arithmeticBank==='v3'?topic+'.arith3':arithmeticBank==='v2'?topic+'.arith2':topic,mixed&&!profile?35:20,round,arithmeticLegacy?{resumeOnly}:{});
     else if(arithmeticLegacy)resumeOnly();else round(null);
   }
   async function round(sync){
@@ -519,7 +520,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   if(mode==='explore'){
     try{
-      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-d927d09515'),import('./exam-explore.js?v=1')]);
+      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-b3e6d90f95'),import('./exam-explore.js?v=1')]);
       const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
         speak(null,host,0,false,tracks,files,activate,reset);
       const explain=(q,host)=>{
