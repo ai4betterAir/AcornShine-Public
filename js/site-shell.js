@@ -18,7 +18,7 @@ import('./accessibility-core.js').catch(error => console.error('Accessibility se
       link.href = `${root}${href}`;
       document.head.appendChild(link);
     });
-    ['js/selective-writing-vocab-bank.js?v=practice-0834cbb2b4', 'js/selective-writing-workshop.js', 'js/selective-writing-boot.js', 'js/selective-writing-punct-help.js', 'js/selective-writing-save.js'].forEach((src) => {
+    ['js/selective-writing-vocab-bank.js?v=practice-e598a7edb8', 'js/selective-writing-workshop.js', 'js/selective-writing-boot.js', 'js/selective-writing-punct-help.js', 'js/selective-writing-save.js'].forEach((src) => {
       if (document.querySelector(`script[src*="${src.split('/').pop()}"]`)) return;
       const s = document.createElement('script');
       s.src = `${root}${src}`;

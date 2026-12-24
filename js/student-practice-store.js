@@ -1,4 +1,4 @@
-import {validSession} from './student-practice-model.js?v=practice-0834cbb2b4';
+import {validSession} from './student-practice-model.js?v=practice-e598a7edb8';
 const storageOrNull=()=>{try{return window.localStorage;}catch{return null;}};
 export function practiceStore(client,owner,storage=storageOrNull()){
   const prefix='acorn-practice:'+owner+':',indexKey=prefix+'index',clearMarkerKey='acorn-practice-cleared:'+owner;

@@ -6,7 +6,8 @@ const lockedStream=document.body.dataset.practiceStream;
 const requestedStream=lockedStream||pageParams.get('stream');
 const requestedView=pageParams.get('view')==='mock'?'mock':'practice';
 const thinkingRoute=requestedStream==='thinking';
-const revisedThinking=()=>exam==='selective'&&stream==='thinking'&&!pageParams.has('thinking-v2')&&!pageParams.has('legacy-test');
+const thinkingBankVersion=()=>exam==='selective'&&stream==='thinking'&&!pageParams.has('thinking-v2')&&!pageParams.has('legacy-test')?(pageParams.has('thinking-v3')?'v3':'v4'):undefined;
+const revisedThinking=()=>Boolean(thinkingBankVersion());
 if(thinkingRoute&&pageParams.get('view')==='learn'){pageParams.set('view','practice');const next=new URL(location.href);next.searchParams.set('view','practice');history.replaceState(history.state,'',next);}
 const thinkingView=pageParams.get('view');
 const readingRoute=requestedStream==='reading';
@@ -44,13 +45,13 @@ function topicsFor(m){
  return unique([...y5base(),...y5extra(),...y6(),...mrExtra()].filter(x=>x[0]!=='mixed'));
 }
 if(readingRoute){
-  window.topicLayoutReady=import('./reading-studio.js?v=practice-0834cbb2b4').then(m=>m.exam());
+  window.topicLayoutReady=import('./reading-studio.js?v=practice-e598a7edb8').then(m=>m.exam());
   return;
 }
 // Both exams enter Thinking through Explore. Explicit practice and mock
 // links continue to use the existing question banks, timer and scoring.
 if(thinkingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.has('start')){
-  window.topicLayoutReady=import('./thinking-explore.js?v=practice-0834cbb2b4')
+  window.topicLayoutReady=import('./thinking-explore.js?v=practice-e598a7edb8')
     .then(module=>module.mount(thinking(),exam==='oc',topic))
     .catch(error=>{
       console.error(error);
@@ -164,13 +165,20 @@ function saveSelectionToUrl(){
 }
 let round=null, deck=null, refreshSidebar, refreshScore;
 let drawId=0;
- const drawExam=(count,test=false,owner)=>acornDraw({kind:'exam',stream,mode,topic,course:exam,count,test,assessment:test&&exam==='selective'&&!pageParams.has('legacy-test')?'v2':undefined,thinkingBank:revisedThinking()?'v3':undefined,seed:owner?.seed});
+ const drawExam=async(count,test=false,owner)=>{
+   const bank=thinkingBankVersion(),remember=bank==='v4'&&!Number.isInteger(owner?.seed),key='acorn-thinking-v4-recent:'+mode+':'+topic+':'+(test?'test':'practice');
+   let exclude;
+   if(remember){try{const previous=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(previous))exclude=previous.filter(x=>typeof x==='string'&&/^T4-[PT]-[a-z]+-(0[1-9]|[1-4][0-9]|50)$/.test(x)).slice(0,30)}catch{}}
+   const rows=await acornDraw({kind:'exam',stream,mode,topic,course:exam,count,test,assessment:test&&exam==='selective'&&!pageParams.has('legacy-test')?'v2':undefined,thinkingBank:thinkingBankVersion(),seed:owner?.seed,exclude});
+   if(remember&&Array.isArray(rows)){try{localStorage.setItem(key,JSON.stringify(rows.map(q=>q.questionId).filter(Boolean).slice(0,30)))}catch{}}
+   return rows;
+ };
  function openRound(){
  const quiz=$('question').closest('.quiz');
  round=deck=null;
  if(!window.ExamProgress||!['thinking','writing'].includes(stream))return;
  const activity=stream==='thinking'?'thinking':'writing-words';
- ExamProgress.open(quiz,exam,activity,(stream==='thinking'?(revisedThinking()?'ac3:':'ac1:'):'')+mode+':'+topic,practiceTarget(),async sync=>{
+ ExamProgress.open(quiz,exam,activity,(stream==='thinking'?(thinkingBankVersion()==='v4'?'ac4:':thinkingBankVersion()==='v3'?'ac3:':'ac1:'):'')+mode+':'+topic,practiceTarget(),async sync=>{
    if(!sync)return;
    round=sync;
    const id=++drawId,rows=await drawExam(practiceTarget(),false,sync);if(id!==drawId)return;deck=rows;score=round.score;attempted=round.checked;qnum=round.at+1;
@@ -208,7 +216,7 @@ function renderVisual(figureId,imageId,q){
  }
  // Only locally maintained SVG/PNG assets may be displayed by this component.
  const source=(q?.imageMobile && window.matchMedia('(max-width:650px)').matches) ? q.imageMobile : q?.image;
- const generated=q?.bank==='thinking-v3'&&isThinkingDiagram(source);
+ const generated=['thinking-v3','thinking-v4'].includes(q?.bank)&&isThinkingDiagram(source);
  if(typeof source!=='string'||(!generated&&!/^assets\/selective\/thinking\/[a-zA-Z0-9_-]+\.(svg|png)$/.test(source))){
    figure.hidden=true;
    figure.closest('.quiz')?.classList.remove('visual-problem');
@@ -533,7 +541,7 @@ wrong.forEach((w,i)=>{
   if(w.passage && reviewed){const passage=document.createElement('p');passage.className='reading-passage';passage.textContent=w.passage;reviewed.querySelector('summary').after(passage);}
   const detail=$('mockReview').querySelectorAll('details')[i];
   if(!detail)return;
-  if(w.image&&(/^assets\/selective\/thinking\/[a-zA-Z0-9_-]+\.(svg|png)$/.test(w.image)||(w.bank==='thinking-v3'&&isThinkingDiagram(w.image)))){
+  if(w.image&&(/^assets\/selective\/thinking\/[a-zA-Z0-9_-]+\.(svg|png)$/.test(w.image)||(['thinking-v3','thinking-v4'].includes(w.bank)&&isThinkingDiagram(w.image)))){
    const img=document.createElement('img');img.className='review-figure';img.src=(w.imageMobile&&window.matchMedia('(max-width:650px)').matches)?w.imageMobile:w.image;img.alt=w.imageAlt||'Visual reasoning diagram';detail.appendChild(img);
   }
   if(w.explanation){
@@ -606,7 +614,7 @@ function setupTopicWorkspace(){
  if(section==='practice'){
    const progress=document.createElement('p');intro.append(progress);
    if(exam==='selective'&&stream==='thinking'&&window.AcornDeviceProgress?.key('exam')?.match(/^acorn:local:[^:]+:/)){
-     const old=new URL(location.href);if(revisedThinking())old.searchParams.set('thinking-v2','1');else{old.searchParams.delete('thinking-v2');old.searchParams.delete('legacy-test')}
+     const old=new URL(location.href);const current=thinkingBankVersion();if(current==='v4')old.searchParams.set('thinking-v3','1');else if(current==='v3'){old.searchParams.delete('thinking-v3');old.searchParams.set('thinking-v2','1')}else{old.searchParams.delete('thinking-v2');old.searchParams.delete('thinking-v3');old.searchParams.delete('legacy-test')}
      const saved=document.createElement('a');saved.href=old.href;saved.textContent=revisedThinking()?'Previous saved practice':'New Thinking Skills practice';saved.className='muted';intro.append(saved);
    }
    function status(){progress.textContent='Question '+qnum+' of '+practiceTarget()+' · '+score+' correct'}
