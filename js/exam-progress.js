@@ -26,6 +26,7 @@
     const scope = globalThis.AcornDeviceProgress?.key('exam');
     const owner = scope?.match(/^acorn:local:([^:]+):/)?.[1];
     if (!owner || window.SKILLUP_SUPABASE?.practiceCloudEnabled === false) {
+      if(options.resumeOnly){options.resumeOnly();return;}
       start(null);
       return;
     }
@@ -182,6 +183,7 @@
         save();
       },
       restart() {
+        if(options.resumeOnly){options.resumeOnly();return;}
         row = blank(row.version);
         save();
         start(api);
@@ -198,6 +200,7 @@
         if (access.error) throw access.error;
         if (!access.data) {
           if (!active()) return;
+          if(options.resumeOnly){options.resumeOnly();return;}
           host.inert = false;
           line.textContent = 'Account saving requires an approved student account.';
           start(null);
@@ -230,6 +233,7 @@
           typeof pending.marks === 'string' && pending.marks.length === count &&
           Number.isInteger(pending.position) && pending.position >= 0 && pending.position < count;
         const source = recover ? pending : data;
+        if(options.resumeOnly&&source?.marks?.length!==count){options.resumeOnly();return;}
         if (source?.marks.length === count) {
           for (const k of ['seed','position','marks','picked','numeric_input']) row[k] = source[k];
           if (advanced) {

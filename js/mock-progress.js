@@ -23,15 +23,16 @@
     return text.length <= 40 && window.MathsResponse?.parse(text) ? text : null;
   }
 
-  function bind({course, paper, topic='mixed', host, button, launch, auto=false,assessmentV2=false,assessmentV3=false}) {
-    const revised=new URL(location.href);revised.searchParams.delete('legacy-test');revised.searchParams.delete('thinking-v2');revised.searchParams.delete('thinking-v3');revised.searchParams.delete('start');
+  function bind({course, paper, topic='mixed', host, button, launch, auto=false,assessmentV2=false,assessmentV3=false,assessmentArithmetic=false}) {
+    const revised=new URL(location.href);revised.searchParams.delete('legacy-test');revised.searchParams.delete('thinking-v2');revised.searchParams.delete('thinking-v3');revised.searchParams.delete('arithmetic-v1');revised.searchParams.delete('start');
     const legacy=assessmentV2&&new URLSearchParams(location.search).has('legacy-test');
     const previousV2=assessmentV3&&!legacy&&new URLSearchParams(location.search).has('thinking-v2');
     const previousV3=assessmentV3&&!legacy&&!previousV2&&new URLSearchParams(location.search).has('thinking-v3');
-    const oldBank=legacy||previousV2||previousV3;
-    const previousUrl=new URL(revised);previousUrl.searchParams.set(assessmentV3?'thinking-v3':'legacy-test','1');
+    const previousArithmetic=assessmentArithmetic&&new URLSearchParams(location.search).has('arithmetic-v1');
+    const oldBank=legacy||previousV2||previousV3||previousArithmetic;
+    const previousUrl=new URL(revised);previousUrl.searchParams.set(assessmentArithmetic?'arithmetic-v1':assessmentV3?'thinking-v3':'legacy-test','1');
     const newTest=()=>location.assign(revised.href);
-    if(assessmentV3&&!oldBank)topic+='.think4';else if(previousV3)topic+='.think3';else if(assessmentV2&&!legacy)topic+='.sep2';
+    if(assessmentArithmetic&&!oldBank)topic+='.arith2';else if(assessmentV3&&!oldBank)topic+='.think4';else if(previousV3)topic+='.think3';else if(assessmentV2&&!legacy)topic+='.sep2';
     bindings.get(host)?.remove();
     const scope = window.AcornDeviceProgress?.key('mock');
     const owner = scope?.match(/^acorn:local:([^:]+):/)?.[1];
@@ -75,7 +76,7 @@
         }
       }
       line.textContent = [...stats,text].join(' · ');
-      if(assessmentV2){
+      if(assessmentV2||assessmentArithmetic){
         const a=document.createElement('a');a.href=oldBank?revised.href:previousUrl.href;
         a.textContent=oldBank?'New independent test':'Previous saved test';
         a.style.cssText='display:inline-block;margin-left:10px;text-decoration:underline';

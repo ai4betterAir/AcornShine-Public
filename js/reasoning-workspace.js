@@ -21,6 +21,10 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const topic=index.has(requested)?requested:'mixed';
   const selected=index.get(topic),mixed=!selected;
   const arithmetic=!profile&&/^sel_(addition|subtraction|multiplication|division)_advanced$/.test(topic);
+  const arithmeticLegacy=arithmetic&&params.has('arithmetic-v1'),arithmeticBank=arithmetic?(arithmeticLegacy?'v1':'v2'):undefined;
+  const currentArithmetic=new URL(location.href);currentArithmetic.searchParams.delete('arithmetic-v1');currentArithmetic.searchParams.delete('start');
+  const previousArithmetic=new URL(currentArithmetic);previousArithmetic.searchParams.set('arithmetic-v1','1');
+  const resumeOnly=()=>location.assign(currentArithmetic.href);
   const title=mixed?'Mixed questions':selected.row.title;
   const lessonName=id=>{
     const match=index.get(id);
@@ -124,7 +128,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     if(!search.value)centre();
   };
   try{
-    await Promise.all([loaded,import('./reasoning-models.js?v=practice-e598a7edb8'),import('./reasoning-voice.js?v=3')]);
+    await Promise.all([loaded,import('./reasoning-models.js?v=practice-d927d09515'),import('./reasoning-voice.js?v=3')]);
   }catch{
     panel.innerHTML='The lesson did not load. <a href="">Reload this page</a>';return;
   }
@@ -234,7 +238,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const progress=(i,count)=>`<progress aria-label="Progress" value="${i+1}" max="${count}"></progress>`;
   const actions=(...buttons)=>'<div class="mr-actions">'+buttons.join('')+'</div>';
   const button=(id,text,cls='')=>`<button type="button" id="${id}" class="${cls}">${text}</button>`;
-  const useSet=(mode,owner,paper=false)=>acornDraw({kind:'reason',paper,assessment:paper&&!oc&&!naplan&&!new URLSearchParams(location.search).has('legacy-test')?'v2':undefined,course:oc?'oc':naplan?year===3?'three':'five':'selective',mode,topic,seed:owner?.seed});
+  const useSet=(mode,owner,paper=false)=>acornDraw({kind:'reason',paper,arithmeticBank,assessment:paper&&!oc&&!naplan&&!new URLSearchParams(location.search).has('legacy-test')?'v2':undefined,course:oc?'oc':naplan?year===3?'three':'five':'selective',mode,topic,seed:owner?.seed});
  async function lesson(){const examples=await useSet('learn');
     let at=Math.max(0,Math.min(examples.length-1,Number.parseInt(params.get('example'),10)-1||0));
     function show(){
@@ -340,8 +344,12 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
         illustrate:q=>picture(q),name:label});
       return;
     }
-    if(window.ExamProgress)ExamProgress.open(panel,course,'maths',topic,mixed&&!profile?35:20,round);
-    else round(null);
+    if(arithmetic&&window.AcornDeviceProgress?.key('exam')?.match(/^acorn:local:[^:]+:/)&&!document.getElementById('arithmetic-history')){
+      const saved=document.createElement('a');saved.id='arithmetic-history';saved.className='muted';saved.href=arithmeticLegacy?currentArithmetic.href:previousArithmetic.href;
+      saved.textContent=arithmeticLegacy?'New practice':'Previous saved practice';saved.style.cssText='display:block;margin:8px 0';panel.before(saved);
+    }
+    if(window.ExamProgress)ExamProgress.open(panel,course,'maths',arithmetic&&!arithmeticLegacy?topic+'.arith2':topic,mixed&&!profile?35:20,round,arithmeticLegacy?{resumeOnly}:{});
+    else if(arithmeticLegacy)resumeOnly();else round(null);
   }
   async function round(sync){
     let at=sync?.at||0,score=sync?.score||0;
@@ -435,7 +443,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
         ${button('startMock','Start test →','navy')}`;
       const start=find('#startMock');
       start.onclick=()=>launch(null,null);
-      if(!sync)window.MockProgress?.bind({course,paper:'maths',topic,assessmentV2:course==='selective'&&!arithmetic,host:panel,button:start,launch});
+      if(!sync)window.MockProgress?.bind({course,paper:'maths',topic,assessmentV2:course==='selective'&&!arithmetic,assessmentArithmetic:arithmetic,host:panel,button:start,launch});
       else start.onclick=()=>sync.restart();
     }
     async function launch(connection,saved){
@@ -511,7 +519,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   if(mode==='explore'){
     try{
-      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-e598a7edb8'),import('./exam-explore.js?v=1')]);
+      const [module,exam]=await Promise.all([import('./explore-maths.js?v=practice-d927d09515'),import('./exam-explore.js?v=1')]);
       const play=(host,tracks,files,activate,reset)=>playing?.host===host?silence():
         speak(null,host,0,false,tracks,files,activate,reset);
       const explain=(q,host)=>{
