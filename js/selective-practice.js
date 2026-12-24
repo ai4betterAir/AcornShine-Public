@@ -6,7 +6,7 @@ const lockedStream=document.body.dataset.practiceStream;
 const requestedStream=lockedStream||pageParams.get('stream');
 const requestedView=pageParams.get('view')==='mock'?'mock':'practice';
 const thinkingRoute=requestedStream==='thinking';
-const thinkingBankVersion=()=>exam==='selective'&&stream==='thinking'&&!pageParams.has('thinking-v2')&&!pageParams.has('legacy-test')?(pageParams.has('thinking-v3')?'v3':'v4'):undefined;
+const thinkingBankVersion=()=>exam==='oc'&&stream==='thinking'&&!pageParams.has('oc-thinking-v0')?'oc-v2':exam==='selective'&&stream==='thinking'&&!pageParams.has('thinking-v2')&&!pageParams.has('legacy-test')?(pageParams.has('thinking-v3')?'v3':'v4'):undefined;
 const revisedThinking=()=>Boolean(thinkingBankVersion());
 if(thinkingRoute&&pageParams.get('view')==='learn'){pageParams.set('view','practice');const next=new URL(location.href);next.searchParams.set('view','practice');history.replaceState(history.state,'',next);}
 const thinkingView=pageParams.get('view');
@@ -45,13 +45,13 @@ function topicsFor(m){
  return unique([...y5base(),...y5extra(),...y6(),...mrExtra()].filter(x=>x[0]!=='mixed'));
 }
 if(readingRoute){
-  window.topicLayoutReady=import('./reading-studio.js?v=practice-b3e6d90f95').then(m=>m.exam());
+  window.topicLayoutReady=import('./reading-studio.js?v=practice-a2786d8f93').then(m=>m.exam());
   return;
 }
 // Both exams enter Thinking through Explore. Explicit practice and mock
 // links continue to use the existing question banks, timer and scoring.
 if(thinkingRoute && (!thinkingView || thinkingView==='explore') && !pageParams.has('start')){
-  window.topicLayoutReady=import('./thinking-explore.js?v=practice-b3e6d90f95')
+  window.topicLayoutReady=import('./thinking-explore.js?v=practice-a2786d8f93')
     .then(module=>module.mount(thinking(),exam==='oc',topic))
     .catch(error=>{
       console.error(error);
@@ -178,12 +178,14 @@ let drawId=0;
  round=deck=null;
  if(!window.ExamProgress||!['thinking','writing'].includes(stream))return;
  const activity=stream==='thinking'?'thinking':'writing-words';
- ExamProgress.open(quiz,exam,activity,(stream==='thinking'?(thinkingBankVersion()==='v4'?'ac4:':thinkingBankVersion()==='v3'?'ac3:':'ac1:'):'')+mode+':'+topic,practiceTarget(),async sync=>{
+ const ocLegacy=exam==='oc'&&stream==='thinking'&&pageParams.has('oc-thinking-v0');
+ const resumeOC=()=>{const u=new URL(location.href);u.searchParams.delete('oc-thinking-v0');location.assign(u.href)};
+ ExamProgress.open(quiz,exam,activity,(stream==='thinking'?(thinkingBankVersion()==='oc-v2'?'oc2:':thinkingBankVersion()==='v4'?'ac4:':thinkingBankVersion()==='v3'?'ac3:':'ac1:'):'')+mode+':'+topic,practiceTarget(),async sync=>{
    if(!sync)return;
    round=sync;
    const id=++drawId,rows=await drawExam(practiceTarget(),false,sync);if(id!==drawId)return;deck=rows;score=round.score;attempted=round.checked;qnum=round.at+1;
    nextQ();refreshScore?.();refreshSidebar?.();
- });
+ },ocLegacy?{resumeOnly:resumeOC}:{});
 }
 function choose(id){
  topic=id;qnum=1;score=attempted=0;round=deck=null;
@@ -500,7 +502,7 @@ function showMockIntro(){
  const button=$('startMock');
  button.onclick=()=>startMock();
  window.MockProgress?.bind({course:exam,paper:stream==='thinking'?'thinking':'words',
-   topic:mode+':'+topic,assessmentV2:exam==='selective',assessmentV3:exam==='selective'&&stream==='thinking',host:$('mockIntro'),button,launch:startMock});
+   topic:mode+':'+topic,assessmentV2:exam==='selective',assessmentV3:exam==='selective'&&stream==='thinking',assessmentOCThinking:exam==='oc'&&stream==='thinking',host:$('mockIntro'),button,launch:startMock});
 }
 function checkpointMock(){
  if(mockRunning)mockSync?.save({answers:mockAnswers,position:mockIndex,deadline:mockDeadline});
@@ -647,6 +649,7 @@ function applySidebar(){
    return u.href;
  }
  const panel=$('practiceView'),intro=document.querySelector('.topic-intro');
+ if(exam==='oc'&&stream==='thinking'&&window.AcornDeviceProgress?.key('exam')?.match(/^acorn:local:[^:]+:/)){const u=new URL(location.href),legacy=u.searchParams.has('oc-thinking-v0');if(legacy)u.searchParams.delete('oc-thinking-v0');else u.searchParams.set('oc-thinking-v0','1');const a=document.createElement('a');a.href=u.href;a.className='muted';a.textContent=legacy?'New Thinking Skills practice':'Previous saved practice';panel.prepend(a);}
  const main=mount(panel.parentNode,names[stream],[['mixed','Mixed questions'],...entries.map(row=>[row[0],row[2]])],topic,id=>url(id,stream==='writing'?'practice':hasExplore?'explore':'learn'));
  if(hasExplore){
    const crumb=document.querySelector('.sl-crumb a');
@@ -691,6 +694,7 @@ if(topicWorkspace && stream==='reading' && topic!=='mixed'){
  readingItems=shuffle(window.SKILLUP_READING.items?.(topic)||[]).map(q=>({...q,_name:q.name,_year:'Reading',_topic:q.topic}));
 }
 if(hasExplore && exam==='oc' && !topicWorkspace){
+ if(stream==='thinking'&&window.AcornDeviceProgress?.key('exam')?.match(/^acorn:local:[^:]+:/)){const u=new URL(location.href),legacy=u.searchParams.has('oc-thinking-v0');if(legacy)u.searchParams.delete('oc-thinking-v0');else u.searchParams.set('oc-thinking-v0','1');const a=document.createElement('a');a.href=u.href;a.className='muted';a.textContent=legacy?'New Thinking Skills':'Previous saved practice';$('practiceView').prepend(a);}
  const tabs=document.querySelector('.top-tabs');
  const link=document.createElement('button');
  link.type='button';link.textContent='Explore';

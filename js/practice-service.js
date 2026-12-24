@@ -36,7 +36,7 @@ window.SKILLUP_SUPABASE = {
       for(let attempt=0;attempt<3;attempt++){
         const control=new AbortController(),limit=setTimeout(()=>control.abort(),22000);
         try{
-          const endpoint=options.kind==='exam'&&options.course==='selective'&&options.stream==='thinking'&&['v3','v4'].includes(options.thinkingBank)?'selective-thinking':options.kind==='reason'&&options.course==='selective'&&/^sel_(addition|subtraction|multiplication|division)_advanced$/.test(options.topic)?'selective-arithmetic':'acorn-practice';
+          const endpoint=options.kind==='exam'&&options.stream==='thinking'&&(options.course==='selective'&&['v3','v4'].includes(options.thinkingBank)||options.course==='oc'&&options.thinkingBank==='oc-v2')?'selective-thinking':options.kind==='reason'&&(options.qualityBank==='v1'||options.course==='selective'&&/^sel_(addition|subtraction|multiplication|division)_advanced$/.test(options.topic))?'selective-arithmetic':'acorn-practice';
           const r=await fetch(url+'/functions/v1/'+endpoint,{method:'POST',signal:control.signal,
             headers,body:JSON.stringify({...options,marking:1})});
           if(r.ok){if(!quiet)failed=false;return await r.json()}
