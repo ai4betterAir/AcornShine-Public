@@ -217,7 +217,7 @@ body{
 .stat:nth-child(3){background:linear-gradient(145deg,#f7fffb,#e9f8f1)!important}
 .stat:nth-child(4){background:linear-gradient(145deg,#fffaf5,#fff0e2)!important}
 .stat b{
-  font-family:Sora,sans-serif!important;
+  font-family:Sora,Manrope,Nunito,sans-serif!important;
   font-size:2rem!important;
   color:#5f50c7!important;
 }
@@ -270,7 +270,7 @@ body{
 .topic b{
   display:block;
   max-width:85%;
-  font-family:Sora,sans-serif;
+  font-family:Sora,Manrope,Nunito,sans-serif;
   font-size:1rem;
   color:#233957!important;
 }
@@ -345,7 +345,7 @@ body{
   border-radius:26px;
 }
 .mock-intro h2,.result-grid h3{
-  font-family:Sora,sans-serif!important;
+  font-family:Sora,Manrope,Nunito,sans-serif!important;
 }
 .mock-intro h2{font-size:2.25rem!important}
 .mock-intro button{
@@ -355,7 +355,7 @@ body{
   box-shadow:0 9px 20px rgba(116,87,216,.18);
 }
 .result strong{
-  font-family:Sora,sans-serif!important;
+  font-family:Sora,Manrope,Nunito,sans-serif!important;
   background:linear-gradient(90deg,#7457d8,#346df1,#1aa3a9);
   -webkit-background-clip:text;
   background-clip:text;
@@ -400,3 +400,4 @@ body{
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}
 }
+
