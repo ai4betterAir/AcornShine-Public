@@ -1,9 +1,9 @@
-import './year6-texts.js?v=practice-5c4aaa5d97';
-import './year6-challenges.js?v=practice-5c4aaa5d97';
+import './year6-texts.js?v=practice-ab68fb5818';
+import './year6-challenges.js?v=practice-ab68fb5818';
 import './year6-writing.js?v=3';
-import './year6-language.js?v=practice-5c4aaa5d97';
-import './year6-extension.js?v=practice-5c4aaa5d97';
-import './year6-maths.js?v=practice-5c4aaa5d97';
+import './year6-language.js?v=practice-ab68fb5818';
+import './year6-extension.js?v=practice-ab68fb5818';
+import './year6-maths.js?v=practice-ab68fb5818';
 
 const {Year6Texts:texts, Year6Language:language, Year6Writing:writing, Year6Maths:maths} = window;
 const subject = document.body.dataset.subject;

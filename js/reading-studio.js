@@ -1,13 +1,13 @@
 import './device-progress.js?v=1';
-import {trackReading} from './reading-progress.js?v=practice-5c4aaa5d97';
-import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-5c4aaa5d97';
+import {trackReading} from './reading-progress.js?v=practice-ab68fb5818';
+import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-ab68fb5818';
 import {trackVocabulary} from './vocabulary-progress.js?v=vn1';
 import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1';
 // Shared reading workspace. The adapters keep the question banks and their original identifiers.
-import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-5c4aaa5d97';
+import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-ab68fb5818';
 import {trackSpelling} from './spelling-progress.js?v=ep1';
 import {shortSpellingNotes} from './spelling-notes.js?v=sn1';
-import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-5c4aaa5d97';
+import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-ab68fb5818';
 import { artwork, artFor, concept, animal, examArt, examTitle } from './reading-art.js?v=r1';
 
 const $ = (q, at=document) => at.querySelector(q);
@@ -819,7 +819,7 @@ export async function exam(){
     guide.append(block('summary','','Four guided examples with Masrur'));
     extra.prepend(guide);
     const resources=await Promise.all([
-      import('./reading-explore.js?v=practice-5c4aaa5d97'),import('./thinking-player.js?v=reading1')
+      import('./reading-explore.js?v=practice-ab68fb5818'),import('./thinking-player.js?v=reading1')
     ]).catch(()=>null);
     if(!resources){
       guide.replaceChildren(block('summary','','Guided examples unavailable'),
@@ -1302,7 +1302,7 @@ async function init(){
   if(isOne||isTwo){style();libraries();return}
   if(file==='oc-reading.html'){style();ocSample();return}
   if(writingWords||file.startsWith('vocabulary')){
-    const {mount}=await import('./vocabulary-studio.js?v=practice-5c4aaa5d97');
+    const {mount}=await import('./vocabulary-studio.js?v=practice-ab68fb5818');
     style();
     await mount({$,all,params,file,block,link,button,photo,yearName,libraryUrl,sizeButton,bookmark,listen,progress,passage,split,choices,hint,footer,tabs,shuffle,moveTo,setQuery,test,remember,recall,
       setup(name,home,young){

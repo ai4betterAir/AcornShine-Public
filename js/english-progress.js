@@ -69,8 +69,9 @@ export function progressStore(subject,scope=''){
       status('Not synced');
     }finally{busy=false}
   }
-  function put(course,topic,kind,score,total,choices='',item=0){
+  function put(course,topic,kind,score,total,choices='',item=0,size){
     const row={student_id:owner,course,topic,kind,score,total,saved_ms:Date.now()};
+    if(subject==='reading'&&kind==='question'&&Number.isInteger(size)&&size>=1&&size<=80)row.journal_size=size;
     if(indexed)row.item=item;else row.choices=choices;
     const id=key(row);
     const previous=records.get(id)?.saved_ms||0;

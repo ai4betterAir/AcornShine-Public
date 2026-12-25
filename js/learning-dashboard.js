@@ -6,7 +6,7 @@ const byId = id => document.getElementById(id);
 const dueDate = new Intl.DateTimeFormat('en-AU', {
   weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'
 });
-const glyphs = {overview:'grid',work:'submissions',people:'users',progress:'chart',settings:'shield'};
+const glyphs = {overview:'grid',work:'submissions',people:'users',journal:'book',progress:'chart',settings:'shield'};
 
 export function prepareWorkspace(profile, user, demo, navigate) {
   const student = profile.role === 'student';
@@ -20,6 +20,7 @@ export function prepareWorkspace(profile, user, demo, navigate) {
   const detail = {
     work: student ? 'Find your assignments and check what you’ve finished.' : 'Review assignments, deadlines and submitted answers.',
     people: student ? 'Your student ID, classes and connections.' : teacher ? 'Invite students and manage your learning groups.' : 'Connect with a child or create their private registration link.',
+    journal: 'See what you’ve tried and choose your next topic.',
     progress: student ? 'See your results by subject and celebrate your milestones.' : 'Review recorded results and print a private report.',
     settings: 'Manage your profile, learning location and account privacy.'
   };

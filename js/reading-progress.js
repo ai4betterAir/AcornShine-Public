@@ -1,4 +1,4 @@
-import {progressStore} from './english-progress.js?v=vn1';
+import {progressStore} from './english-progress.js?v=journal1';
 
 const courses=new Map();
 export function trackReading(ui,course,topic,{bank,count,resume}={}){
@@ -43,6 +43,6 @@ export function trackReading(ui,course,topic,{bank,count,resume}={}){
     line.append(block('span','gs-sync',status()));
     if(status()==='Not synced')line.append(button('Retry',sync));
   });
-  return (kind,score,total,item=0)=>put(course,topic,kind,score,total,'',item);
+  return (kind,score,total,item=0)=>put(course,topic,kind,score,total,'',item,count);
 }
 

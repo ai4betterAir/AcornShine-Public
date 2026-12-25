@@ -1,4 +1,4 @@
-import {prepareWorkspace,updateSnapshot} from './learning-dashboard.js?v=1';
+import {prepareWorkspace,updateSnapshot} from './learning-dashboard.js?v=journal1';
 import {icon} from './admin-icons.js';
 import {mountLearning} from './learning-results.js?v=1';
 let updateHeading, refreshLearning;
@@ -893,7 +893,36 @@ function setMobileMenu(open){
  $('mobileNav').setAttribute('aria-label',open?'Close dashboard menu':'Open dashboard menu');
  if(open)$('sidebar').querySelector('.dashboard-nav button.active')?.focus();
 }
+let refreshJournal;
+async function openJournal(){
+ if (profile.role!=='student'||dashboardLocked) return;
+ const host=$('studentJournal');
+ try {
+  if(!refreshJournal){
+   host.textContent='Opening your journal…';
+   const {mountJournal}=await import('./student-journal.js?v=practice-ab68fb5818');
+   if(dashboardLocked)return;
+   refreshJournal??=mountJournal(host,supabase,user.id,profile.year_level,Boolean(demoRole));
+  }
+  await refreshJournal();
+ } catch {
+  if(!dashboardLocked)host.textContent='Could not open your journal. Select My journal to retry.';
+ }
+}
 function setupDashboardNavigation(){
+ $('journalNav').hidden=profile.role!=='student';
+ if(profile.role==='student'){
+  $('openJournal').hidden=false;
+  $('openJournal').onclick=()=>$('journalNav').click();
+  document.addEventListener('dashboard-access-invalidated',()=>{
+   $('openJournal').hidden=$('journalNav').hidden=true;
+  },{once:true});
+  window.addEventListener('pageshow',e=>{
+   if(e.persisted&&$('journalSection').classList.contains('active'))openJournal();
+  });
+  if(new URLSearchParams(location.search).get('section')==='journal')
+   queueMicrotask(()=>showSection('journal','My journal'));
+ }
  updateHeading=prepareWorkspace(profile,user,demoRole,section=>document.querySelector('.dashboard-nav [data-section="'+section+'"]')?.click());
  updateHeading('overview');
  const closeRail=()=>{setMobileMenu(false);$('mobileNav').focus();};
@@ -921,11 +950,13 @@ function setupDashboardNavigation(){
  document.addEventListener('click',event=>{if($('sidebar').classList.contains('open')&&!$('sidebar').contains(event.target)&&!$('mobileNav').contains(event.target))setMobileMenu(false);});
 }
 function showSection(name,title){
+ if(name==='journal'&&profile.role!=='student')return;
  if(dashboardLocked||parentAccessLocked||teacherLocked||!$(name+'Section'))return;
  document.querySelectorAll('.dashboard-section').forEach(x=>x.classList.toggle('active',x.id===name+'Section'));
  document.querySelectorAll('.dashboard-nav button').forEach(x=>{const active=x.dataset.section===name;x.classList.toggle('active',active);x.setAttribute('aria-current',active?'page':'false');});
  setMobileMenu(false);
  if(name==='progress'||name==='overview')refreshLearning?.();
+ if(name==='journal')openJournal();
  if(updateHeading)updateHeading(name);else $('pageTitle').textContent=title;
  $('pageTitle').focus({preventScroll:true});
  window.scrollTo(0,0);

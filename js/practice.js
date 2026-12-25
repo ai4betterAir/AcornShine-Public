@@ -60,5 +60,10 @@ if(selected===null){$('practiceFeedback').textContent='Choose an answer first.';
  if(!ok&&row.hint)$('practiceFeedback').textContent=row.hint+' '+$('practiceFeedback').textContent;
  row.feedback=$('practiceFeedback').textContent;
 }
-$('practiceFeedback').style.color=ok?'#277c48':'#ad4949';completed.add(idx);if(completed.size===questions.length){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'practice',subject:"maths"}}));}$('scoreText').textContent=`${score} / ${attempted}`;nav();save()};$('nextQuestion').onclick=()=>{idx=(idx+1)%questions.length;render()};$('restartBtn').onclick=buildSet;$('gradeSelect').value=grade;if($('studentChip'))$('studentChip').textContent=profile.studentName||'Student';$('gradeSelect').onchange=e=>{grade=e.target.value;profile.grade=grade;if(!profile.guest)localStorage.setItem('tyProfile',JSON.stringify(profile));buildTopics();buildSet()};function save(){if(profile.guest)return;let all=JSON.parse(localStorage.getItem('tyPracticeProgress')||'{}');all[`${grade}-${topic}`]={score,attempted,date:new Date().toISOString()};localStorage.setItem('tyPracticeProgress',JSON.stringify(all))}buildTopics();buildSet();
+$('practiceFeedback').style.color=ok?'#277c48':'#ad4949';completed.add(idx);
+{
+      const journalSet=[questions,grade,'maths',topic,completed.size===questions.length];
+      import('./journal-practice.js?v=practice-ab68fb5818').then(j=>j.record(...journalSet)).catch(()=>{});
+    }
+if(completed.size===questions.length){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'practice',subject:"maths"}}));}$('scoreText').textContent=`${score} / ${attempted}`;nav();save()};$('nextQuestion').onclick=()=>{idx=(idx+1)%questions.length;render()};$('restartBtn').onclick=buildSet;$('gradeSelect').value=grade;if($('studentChip'))$('studentChip').textContent=profile.studentName||'Student';$('gradeSelect').onchange=e=>{grade=e.target.value;profile.grade=grade;if(!profile.guest)localStorage.setItem('tyProfile',JSON.stringify(profile));buildTopics();buildSet()};function save(){if(profile.guest)return;let all=JSON.parse(localStorage.getItem('tyPracticeProgress')||'{}');all[`${grade}-${topic}`]={score,attempted,date:new Date().toISOString()};localStorage.setItem('tyPracticeProgress',JSON.stringify(all))}buildTopics();buildSet();
 

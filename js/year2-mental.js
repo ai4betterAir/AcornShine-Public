@@ -602,6 +602,10 @@
       move('practice',0);
     });
   }
+  function recordPractice(items){
+    const skill='lesson.'+lesson+'.'+(params.get('op')||'');
+    import('./journal-practice.js?v=practice-ab68fb5818').then(j=>j.record(items,year,'maths',skill,items.every(r=>r.picked===r.q.answer))).catch(()=>{});
+  }
   function practice(unit){
     const i=unit.index.practice,items=unit.practice;
     if(i===items.length){
@@ -637,6 +641,7 @@
         if(!result.valid){feedback.textContent=result.help;return}
         if(result.ok)item.picked=item.q.answer;
         else {item.help=true;item.note=result.help||'Look at the working, then try again.'}
+        recordPractice(items);
         render(false);
         (find('.mm-continue')||find('.as-entry input'))?.focus({preventScroll:true});
         if(voice&&!muted)play(queue);
@@ -656,6 +661,7 @@
       const b=button(choices,choice,cls,async()=>{if(!await acornMark(item.q,choice))return;
         item.picked=choice;
         if(choice!==item.q.answer)item.help=true;
+        recordPractice(items);
         render(false);
         if(voice&&!muted)play(queue);
         (find('.mm-continue')||find('.yp-options button')).focus({preventScroll:true});

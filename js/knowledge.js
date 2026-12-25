@@ -407,7 +407,12 @@ main.addEventListener('click',async e=>{
      t.counted=true;
      session.record([[session.factId(number-1,t.i,t.round),i===t.correct]]);
    }
-   t.pick=i;quiz(!testing);break;
+   t.pick=i;
+      if(!testing){
+      const journalSet=[items,year,'knowledge','unit.'+number,items.every(q=>q.pick!==null)];
+      import('./journal-practice.js?v=practice-ab68fb5818').then(j=>j.record(...journalSet)).catch(()=>{});
+    }
+      quiz(!testing);break;
   }
   case 'retry':items[position].pick=null;quiz();break;
   case 'jump':position=i;quiz();break;

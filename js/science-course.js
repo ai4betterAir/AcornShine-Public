@@ -499,7 +499,12 @@ main.addEventListener('click',async e=>{
     case 'replay':changeExample(example);break;
     case 'guess':guess=workedOptions[i];shown=true;learn();break;
     case 'show':shown=true;learn();break;
-    case 'answer':if(!testing){const q=questions[at];if(!await acornMark(q,q.choices[i]))return;if(typeof q.ex.p==='number')q.ex.p=pairs[q.ex.p]}questions[at].pick=questions[at].choices[i];quiz(!testing);break;
+    case 'answer':if(!testing){const q=questions[at];if(!await acornMark(q,q.choices[i]))return;if(typeof q.ex.p==='number')q.ex.p=pairs[q.ex.p]}questions[at].pick=questions[at].choices[i];
+      if(!testing){
+      const journalSet=[questions,year,'science','unit.'+number,questions.every(q=>q.pick!==undefined)];
+      import('./journal-practice.js?v=practice-ab68fb5818').then(j=>j.record(...journalSet)).catch(()=>{});
+    }
+      quiz(!testing);break;
     case 'prevq':at--;quiz();break;
     case 'q':at=i;quiz();break;
     case 'nextq':

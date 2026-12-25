@@ -173,7 +173,12 @@ async function markPractice(){
  if(selected===null){$('feedback').textContent='Choose one of the answers first.';return}
  if(reviewed.has(index))return;
  if(!await acornMark(q,selected))return;const correct=selected===q.answer;
- reviewed.set(index,{selected,correct});if(reviewed.size===questions.length){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'practice',subject:"science"}}));}if(correct)score++;
+ reviewed.set(index,{selected,correct});
+ {
+      const journalSet=[questions,year,'science',topic,reviewed.size===questions.length];
+      import('./journal-practice.js?v=practice-ab68fb5818').then(j=>j.record(...journalSet)).catch(()=>{});
+    }
+ if(reviewed.size===questions.length){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'practice',subject:"science"}}));}if(correct)score++;
  applyMarkClasses($('options'),q,selected);
  $('feedback').className=correct?'feedback good':'feedback bad';
  $('feedback').textContent=correct?'Correct! You spotted it.':'Not quite — the correct answer is '+q.answer+'.';

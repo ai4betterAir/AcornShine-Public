@@ -1,0 +1,75 @@
+body[data-view=journal] .dashboard-header-actions {display:none}
+#sidebar #journalNav[hidden] {display:none!important}
+#studentJournal {
+  container-type:inline-size; min-width:0; color:#183350; font:500 15px/1.5 system-ui;
+  --jj-line:#dce5ec; --jj-blue:#1d5399; --jj-green:#096652;
+}
+#studentJournal * {box-sizing:border-box;overflow-wrap:anywhere}
+#studentJournal :is(button,select,input,a) {font:inherit; min-height:44px; border-radius:10px; margin:0}
+#studentJournal :is(button,select,input) {border:1px solid #b6c9da; background:#fff; padding:9px 13px; color:#193c60; max-width:100%}
+#studentJournal :is(a,button) {cursor:pointer; font-weight:700; display:inline-flex; align-items:center}
+#studentJournal a {color:var(--jj-blue); text-decoration:underline; text-underline-offset:3px}
+#studentJournal :focus-visible {outline:3px solid #b36b10;outline-offset:3px}
+#studentJournal .jj-tools,#studentJournal .jj-tabs,#jj-next,#studentJournal .jj-key {display:flex; align-items:center; flex-wrap:wrap;gap:10px}
+#studentJournal .jj-tools,#jj-next {justify-content:space-between}
+#studentJournal .jj-tools {align-items:end}
+#studentJournal label {display:grid;gap:5px;font-weight:650;font-size:14px;color:#415975;max-width:100%}
+#studentJournal .jj-tabs {margin:16px 0;gap:7px}
+#studentJournal button:hover {background:#eaf4fe}
+#studentJournal button[aria-pressed=true],#jj-next a {color:white;background:var(--jj-blue);border-color:var(--jj-blue)}
+#jj-totals,.jj-header,.jj-row {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#jj-totals {gap:10px;margin:16px 0}
+#jj-totals>div {border-radius:14px;padding:14px;background:#eef5fd;color:var(--jj-blue);font-size:14px}
+#jj-totals h3 {color:#163958;font:700 16px/1.4 system-ui;margin:0 0 6px}
+#jj-totals b {font-size:21px;line-height:1.2}
+#jj-totals span {display:inline-block;color:var(--jj-green);margin-inline-start:6px}
+#jj-next {background:#e4f6ef;border-radius:12px;padding:12px 16px;margin:0 0 20px;color:#124e44}
+#jj-next div {flex:1 1 220px}
+#jj-next a {background:var(--jj-green);padding:8px 16px;text-decoration:none}
+#jj-next a:hover {background:#084c42}
+#studentJournal .jj-search {flex:1 1 200px}
+#jj-find {width:100%;min-width:0}
+#jj-list {padding:0;margin:0;list-style:none}
+.jj-header,.jj-row {grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));align-items:center;gap:8px;padding:12px}
+.jj-header {border-radius:10px;background:#f1f5f9;font-weight:750}
+.jj-row {border-bottom:1px solid var(--jj-line)}
+.jj-row:hover {background:#f7fafe}
+.jj-name strong {display:block}
+.jj-pair>div,.jj-marks {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jj-pair>div {min-height:27px}
+.jj-pair b {min-width:1.5em;font-variant-numeric:tabular-nums}
+.jj-done,.jj-key span:nth-child(2) {color:var(--jj-green)}
+.jj-tried,.jj-key span:first-child {color:var(--jj-blue)}
+.jj-key {font-size:14px;font-weight:650}
+.jj-key span:before {content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:5px}
+.jj-marks {font-size:13px;gap:5px}
+.jj-marks i {display:block;width:20px;height:16px;position:relative;transform:skew(-4deg);background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px)}
+.jj-marks .five:after {content:'';position:absolute;height:2px;background:currentColor;top:7px;left:-3px;width:23px;transform:rotate(-35deg)}
+.jj-help,.jj-empty,#jj-note {font-size:14px;color:#445970;margin:16px 0 0}
+#jj-note:empty {display:none}
+.jj-sr,.jj-small {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@container (max-width:710px) {
+  .jj-header {display:none}
+  .jj-row {grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0 15px}
+  .jj-name {grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .jj-name a {flex:none;font-size:14px!important}
+  .jj-small {position:static;clip-path:none;width:auto;height:auto;font-size:13px;font-weight:650}
+  #jj-totals {gap:5px}
+  #jj-totals>div {padding:9px;font-size:12px}
+  #jj-totals h3 {font-size:14px}
+  #jj-totals b {font-size:17px}
+  #jj-totals span {display:block;margin:2px 0 0}
+  #studentJournal button {font-size:14px;padding:8px 10px}
+}
+@container (max-width:380px) {
+  #jj-totals>div {padding:8px 5px}
+  #jj-totals b {display:block}
+  .jj-pair>div {gap:3px}
+  .jj-key {font-size:12px}
+  .jj-pair b {min-width:1em}
+  #studentJournal select {width:100%}
+}
+.jj-pair>div::before,.jj-key span::before {display:inline-block;flex:none;height:10px;width:10px;box-sizing:border-box}
+.jj-pair>div::before {content:'';border-radius:50%;background:currentColor}
+.jj-pair .jj-done::before,.jj-key span:nth-child(2)::before {border-radius:0;background:none;border:solid currentColor;border-width:0 2px 2px 0;width:6px;height:11px;transform:rotate(45deg);margin:0 3px 3px 1px}
+#jj-write {margin:0}
