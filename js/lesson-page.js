@@ -68,7 +68,7 @@ if(engExpanded){
       document.body.append(script);
     });
   }
-  const bankFile=year==='2'?'js/english2-bank.js?v=practice-a2786d8f93':'js/english4-bank.js?v=practice-a2786d8f93';
+  const bankFile=year==='2'?'js/english2-bank.js?v=practice-5c4aaa5d97':'js/english4-bank.js?v=practice-5c4aaa5d97';
   window.topicLayoutReady=Promise.all([englishReady,loadEnglish(bankFile)]).then(()=>loadEnglish('js/english4-lesson.js?v=yt1')).then(()=>window.openEnglishTopic(engIndex,year));
 }else if(lesson){
   document.getElementById('lesson').innerHTML = lesson.html;
@@ -151,18 +151,18 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     const versions={'maths-path':12,'maths-guides':14,'year5-models':1,'year5-guides':3,'summit-voice':1,'year4-models':1,'year4-guides':4,'ridge-voice':1,'year3-models':1,'year3-guides':3,'canopy-voice':1,'year2-models':1,'year2-guides':3,'grove-voice':1,'year1-models':2,'year1-guides':2,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':2,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
       !pictureExtra && load('js/maths-investigations.js?v=3'),
-      !pictureExtra && load('js/maths-investigate.js?v=practice-a2786d8f93'),
-      year==='4' && params.has('op') && load('js/year4-extra.js?v=practice-a2786d8f93'),
-      year==='2' && !pictureExtra && params.has('op') && load('js/year2-extra.js?v=practice-a2786d8f93'),
-      year==='K' && load('js/k-path.js?v=practice-a2786d8f93'),
+      !pictureExtra && load('js/maths-investigate.js?v=practice-5c4aaa5d97'),
+      year==='4' && params.has('op') && load('js/year4-extra.js?v=practice-5c4aaa5d97'),
+      year==='2' && !pictureExtra && params.has('op') && load('js/year2-extra.js?v=practice-5c4aaa5d97'),
+      year==='K' && load('js/k-path.js?v=practice-5c4aaa5d97'),
       load('js/year2-mental-voice.js?v=1'),
       columns && load('js/column-arithmetic.js?v=2'),
       groups && load('js/group-arithmetic.js?v=1'),
       groups && load('js/group-voice.js?v=1'),
       (columns||groups) && load('js/carry-voice.js?v=1'),
       !pictureExtra ? Promise.all(guides.map(name=>load('js/'+name+'.js?v='+(versions[name]||2)))) :
-      Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=practice-a2786d8f93') : Promise.all([
-        load('js/year2-orchard-data.js?v=practice-a2786d8f93'),
+      Number(params.get('lesson')) === 1 ? load('js/year2-mental-data.js?v=practice-5c4aaa5d97') : Promise.all([
+        load('js/year2-orchard-data.js?v=practice-5c4aaa5d97'),
         load('js/year2-orchard-figures.js?v=1'),
         load('js/year2-orchard-voice.js?v=1')
       ])
@@ -211,7 +211,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   window.topicLayoutReady = Promise.all([
     window.topicLayoutReady,
     englishReady,
-    load('js/year1-questions.js?v=practice-a2786d8f93'),
+    load('js/year1-questions.js?v=practice-5c4aaa5d97'),
     load('js/year1-voice.js?v=2')
   ]).then(async()=>{
  const index=hub?0:Number(q.get('lesson')),row=window.YearOneQuestions[subject+index];
@@ -240,7 +240,7 @@ if(lesson && subject==='science'){
       const current=topics?.[Number(params.get('lesson'))];
       if(!current)return;
       return Promise.all([script('js/space-scenes.js?v=1'),script('js/space-player.js?v=2'),script('js/science-studio.js?v=1')]);
-    }).then(()=>script('js/science-lab.js?v=practice-a2786d8f93'));
+    }).then(()=>script('js/science-lab.js?v=practice-5c4aaa5d97'));
 }else if (lesson && !engExpanded && subject !== 'maths' &&
     !(year==='K' && subject==='english') &&
     !(year==='1' && ['reading','english'].includes(subject))) {
@@ -277,7 +277,7 @@ window.lessonPageReady=(async function(){
       document.querySelector('.as-view-switch') && document.getElementById('activity')) {
     // The public build extracts this block into js/lesson-page.js?v=lesson-ready2.
     // Resolve from the page URL so both forms load the same module.
-    await import(new URL('js/reading-studio.js?v=practice-a2786d8f93',location.href).href);
+    await import(new URL('js/reading-studio.js?v=practice-5c4aaa5d97',location.href).href);
     await window.readingStudioReady;
   }
   // Wait for styles inserted by the final player, not just the introductory page.

@@ -23,7 +23,7 @@
     return text.length <= 40 && window.MathsResponse?.parse(text) ? text : null;
   }
 
-  function bind({course, paper, topic='mixed', host, button, launch, auto=false,assessmentV2=false,assessmentV3=false,assessmentArithmetic=false,assessmentQuality=false,assessmentOCThinking=false}) {
+  function bind({course, paper, topic='mixed', host, button, launch, auto=false, positionLabel,assessmentV2=false,assessmentV3=false,assessmentArithmetic=false,assessmentQuality=false,assessmentOCThinking=false}) {
     const revised=new URL(location.href);revised.searchParams.delete('quality-v0');revised.searchParams.delete('oc-thinking-v0');revised.searchParams.delete('legacy-test');revised.searchParams.delete('thinking-v2');revised.searchParams.delete('thinking-v3');revised.searchParams.delete('arithmetic-v1');revised.searchParams.delete('arithmetic-v2');revised.searchParams.delete('start');
     const legacy=assessmentV2&&new URLSearchParams(location.search).has('legacy-test');
     const previousV2=assessmentV3&&!legacy&&new URLSearchParams(location.search).has('thinking-v2');
@@ -74,7 +74,7 @@
           stats.push('Mock complete', score+'/'+row.answers.length+' correct');
         } else {
           if (row.phase === 'break') stats.push('Section '+(row.section+1)+' complete');
-          else if (!running) stats.push('Question '+(row.position+1));
+          else if (!running) stats.push(positionLabel?.(row.position,row.seed)||'Question '+(row.position+1));
           stats.push(row.answers.filter(x=>x!=null).length+'/'+row.answers.length+' answered');
         }
       }
@@ -171,7 +171,7 @@
         },
         restart(){if(oldBank)newTest();else open(null)}
       };
-      launch(sync,saved);
+      launch(sync,saved,value);
     }
     async function load() {
       status('Checking for a saved mock…');

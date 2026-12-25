@@ -1,13 +1,13 @@
 import './device-progress.js?v=1';
-import {trackReading} from './reading-progress.js?v=practice-a2786d8f93';
-import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-a2786d8f93';
+import {trackReading} from './reading-progress.js?v=practice-5c4aaa5d97';
+import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-5c4aaa5d97';
 import {trackVocabulary} from './vocabulary-progress.js?v=vn1';
 import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1';
 // Shared reading workspace. The adapters keep the question banks and their original identifiers.
-import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-a2786d8f93';
+import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=practice-5c4aaa5d97';
 import {trackSpelling} from './spelling-progress.js?v=ep1';
 import {shortSpellingNotes} from './spelling-notes.js?v=sn1';
-import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-a2786d8f93';
+import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-5c4aaa5d97';
 import { artwork, artFor, concept, animal, examArt, examTitle } from './reading-art.js?v=r1';
 
 const $ = (q, at=document) => at.querySelector(q);
@@ -467,13 +467,22 @@ function test(rows,seconds,again,save,mock=null){
   clearInterval(clock);stop();intro.replaceChildren();
   const landing=block('section','rs-paper rs-question');
   const full=Boolean(mock?.full);
+  // The last three questions each span eight separately marked parts.
+  // Keep the saved response index independent of the displayed question.
+  // Saved answers, flags and receipts use service indices. Only the part
+  // labels and the order of navigation, review and results change.
+  let order=rows.map((_,n)=>n);
+  function questionLabel(row,totals=false){
+    return 'Question '+row.question+(totals?' of 17':'')+
+      (row.part?' · Part '+row.part+(totals?' of 8':''):'');
+  }
   const start=button('Start test →',begin,'rs-primary');start.id=writingWords?'wordTestStart':'startMock';
   landing.append(block('h2','',spelling?'Timed spelling test':grammar?'Timed grammar test':vocabulary?'Timed vocabulary test':'Timed reading test'),block('h3','',rows.length+' questions · '+Math.floor(seconds/60)+' min'+(seconds%60?' '+seconds%60+' sec':'')),
     block('p','',(spelling?'Read each sentence and answer the spelling question.':(grammar?'Read each sentence':vocabulary?'Study the word':'Read the passage')+' and choose one answer for each question.')+' You can flag questions and return to them before you finish.'),start);
   if(full){
     landing.firstChild.textContent=mock.title;
     landing.querySelector('h3').textContent='17 questions · 38 answers · 45 minutes';
-    landing.querySelector('p').textContent='Read the passages and choose the best answer for each part. You may flag answers and return before submitting. No hints or marking until the test ends. Each answer is worth one mark.';
+    landing.querySelector('p').textContent='Read the passages and choose the best answer for each part. You can flag a question or part and return to it before submitting. No hints or marking until the test ends. Each answer is worth one mark.';
   }
   const preview=passage(rows[0],true);
   $('.rs-expand',preview)?.remove();$('.rs-text',preview).remove();$('.rs-size',preview).remove();
@@ -491,11 +500,19 @@ function test(rows,seconds,again,save,mock=null){
   const time=withIcon('clock',block('strong'));
   const track=block('progress');track.max=seconds;track.setAttribute('aria-label','Time remaining');
   const count=block('b');
-  const flag=withIcon('flag',button('Flag for review',()=>{if(flags.has(i))flags.delete(i);else flags.add(i);update();checkpoint()}));
+  let reviewList,reviewSummary;
+  const flag=withIcon('flag',button('Flag for review',()=>{
+    if(flags.has(i))flags.delete(i);else flags.add(i);
+    update();checkpoint();
+    if(reviewing){
+      reviewList.children[order.indexOf(i)].textContent=reviewLabel(rows[i],i);
+      reviewSummary.textContent=reviewCounts();
+    }
+  }));
   strip.append(time,track,count,flag);
   function update(){
     const r=rows[i];
-    count.textContent=full?'Question '+r.question+' of 17'+(r.part?' · Part '+r.part+' of 8':'')+' · Answer '+(i+1)+' of 38':'Question '+(i+1)+' of '+rows.length;
+    count.textContent=full?questionLabel(r,true):'Question '+(i+1)+' of '+rows.length;
     flag.setAttribute('aria-pressed',String(flags.has(i)));flag.lastChild.textContent=flags.has(i)?'Flagged':'Flag for review';
   }
   function tick(){
@@ -517,11 +534,15 @@ function test(rows,seconds,again,save,mock=null){
     if(done||submitting)return;
     if(reviewing){update();review()}else display(i);
   }
-  function launch(connection,saved){
+  function launch(connection,saved,seed){
     sync=connection;
     const set=sync.draw(mock.generate);
     if(!set)return;
     rows=set;
+    if(full){
+      order=mock.order(seed);
+      order.slice(30).forEach((n,k)=>{rows[n].part=k+1});
+    }else order=rows.map((_,n)=>n);
     if(!saved){begin();return}
     answers.splice(0,answers.length,...saved.answers);
     flags.clear();saved.flags.forEach(n=>flags.add(n));
@@ -544,21 +565,29 @@ function test(rows,seconds,again,save,mock=null){
          Array.isArray(value.flags)&&value.flags.every(n=>Number.isInteger(n)&&n>=0&&n<rows.length)&&
          Number.isFinite(value.deadline_ms)&&['active','review','complete'].includes(value.phase))saved=value;
     }catch{}
+    const freshSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+    // Old guest checkpoints have no seed and default to layout zero.
+    let seed=saved?(saved.seed>>>0):freshSeed();
     const conn={
       draw:generate=>generate(),
       save(state){
-        try{localStorage.setItem(key,JSON.stringify({...state,deadline_ms:state.deadline,flags:[...state.flags]}));
+        try{localStorage.setItem(key,JSON.stringify({...state,seed,deadline_ms:state.deadline,flags:[...state.flags]}));
           status.textContent='Guest · saved on this device only';}
         catch{status.textContent='Guest · could not save. Keep this tab open.';}
       },
-      restart(){launch(conn,null)}
+      restart(){seed=freshSeed();launch(conn,null,seed)}
     };
     start.textContent=saved?(saved.phase==='complete'?'View results':'Resume test'):'Start test →';
-    start.onclick=()=>launch(conn,saved);
+    start.onclick=()=>launch(conn,saved,seed);
     if(mock.auto)start.click();
   }else if(mock&&window.MockProgress){
     window.MockProgress.bind({course:mock.course,paper:'reading',topic:mock.topic,
-      host:panel,button:start,launch,auto:mock.auto,assessmentV2:mock.course==='selective'&&!mock.full});
+      host:panel,button:start,launch,auto:mock.auto,assessmentV2:mock.course==='selective'&&!mock.full,
+      positionLabel:full?(n,seed)=>{
+        if(!rows[n])return;
+        const part=n<30?rows[n].part:mock.order(seed).indexOf(n)-29;
+        return questionLabel({...rows[n],part});
+      }:undefined});
   }else if(mock?.auto)start.click();
   function display(n){
     if(i!==n||reviewing){
@@ -568,8 +597,8 @@ function test(rows,seconds,again,save,mock=null){
     const options=row.typed?spellingInput(block,row.prompt,answers[n],value=>answers[n]=value):choices(row,answers[n],k=>{
       answers[n]=k;checkpoint();
     });
-    const last=n===rows.length-1;
-    const next=button(last?'Review answers →':full?'Next answer →':'Next question →',()=>last?review():display(i+1),'rs-primary');
+    const at=order.indexOf(n),nextIndex=order[at+1],last=at===order.length-1;
+    const next=button(last?'Review answers →':full?questionLabel(rows[nextIndex])+' →':'Next question →',()=>last?review():display(nextIndex),'rs-primary');
     card.append(block('div','rs-tag',row.testTitle?'Word meaning':row.questionKind||row.kind),block('h3','',row.prompt));
     if(spelling&&row.typed&&!row.error){
       const audio=block('span','',row.markId?'':row.answer);
@@ -578,18 +607,34 @@ function test(rows,seconds,again,save,mock=null){
       play.classList.add('ss-repeat');card.append(play);
     }
     card.append(options,
-      footer(n&&button('← Previous',()=>display(i-1)),full&&button('Answer navigator',()=>review()),next));
+      footer(at&&button('← Previous',()=>display(order[at-1])),full&&button('Question navigator',review),next));
     panel.replaceChildren(split(passage(row,true),card));moveTo(strip);
   }
   function response(q,n){return q.typed?answers[n]:q.options[answers[n]]}
+  function reviewLabel(q,n){
+    const label=full?questionLabel(q)+' · ':(n+1)+'. ';
+    return label+(flags.has(n)?'⚑ ':'')+(response(q,n)??'Unanswered');
+  }
+  function reviewCounts(){
+    const answered=answers.filter(x=>x!=null).length;
+    const remaining=full?' · '+(rows.length-answered)+' unanswered':'';
+    return answered+' answered'+remaining+' · '+flags.size+' flagged';
+  }
   function review(){
     if(!reviewing){reviewing=true;checkpoint()}
     stop();
     const card=block('section','rs-paper rs-question');
-    const list=block('div','rs-index');
-    rows.forEach((q,n)=>list.append(button((n+1)+'. '+(flags.has(n)?'⚑ ':'')+(response(q,n)??'Unanswered'),()=>display(n))));
-    card.append(block('h2','','Review answers'),block('p','',answers.filter(x=>x!=null).length+' answered · '+flags.size+' flagged'),list,
-      footer(button('← Back',()=>display(i)),button('Finish test',()=>finish(),'rs-primary')));
+    reviewList=block('div','rs-index');
+    order.forEach(n=>reviewList.append(button(reviewLabel(rows[n],n),()=>display(n))));
+    reviewSummary=block('p','',reviewCounts());
+    reviewSummary.setAttribute('aria-live','polite');
+    const submit=button('Finish test',()=>{
+      const missing=rows.length-answers.filter(x=>x!=null).length;
+      if(full&&missing&&!window.confirm(missing+(missing===1?' part is':' parts are')+' unanswered. Finish the test anyway?'))return;
+      finish();
+    },'rs-primary');
+    card.append(block('h2','','Review answers'),reviewSummary,reviewList,
+      footer(button('← Back',()=>display(i)),submit));
     panel.replaceChildren(card);moveTo(strip);
   }
   async function finish(restoring=false,expired=false){
@@ -617,10 +662,10 @@ function test(rows,seconds,again,save,mock=null){
     done=true;submitting=false;stop();intro.replaceChildren();
     if(!restoring&&answers.some(v=>v!=null&&v!=='')){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'test',subject:"english"}}));}
     const box=block('section','rs-paper rs-question');let score=0;
-    rows.forEach((q,n)=>{
-      const pick=response(q,n),ok=q.typed?sameWord(pick,q.answer):pick===q.answer;if(ok)score++;
+    order.forEach(n=>{
+      const q=rows[n],pick=response(q,n),ok=q.typed?sameWord(pick,q.answer):pick===q.answer;if(ok)score++;
       const detail=block('details','rs-hint');
-      detail.append(block('summary',ok?'':'rs-wrong',(n+1)+'. '+(ok?'Correct':'Review')+' · '+q.prompt),
+      detail.append(block('summary',ok?'':'rs-wrong',(full?questionLabel(q)+' · ':(n+1)+'. ')+(ok?'Correct':full&&pick==null?'Unanswered':'Review')+' · '+q.prompt),
         block('p','rs-text',q.text),block('p','','Your answer — '+(pick??'Unanswered')),block('strong','','Answer — '+q.answer),block('p','',q.tip||''));
       box.append(detail);
     });
@@ -670,7 +715,7 @@ function examTabs(id,view){
   }
 }
 async function fullReading(){
-  const {FULL_READING_PAPERS,fullReadingPaper,loadFullReadingRows}=await import('./selective-reading-full.js?v=1');
+  const {FULL_READING_PAPERS,fullReadingPaper,loadFullReadingRows,readingOrder}=await import('./selective-reading-full.js?v=2');
   const selected=fullReadingPaper(params.get('paper'));
   const href=id=>examLink('mixed','full')+(id?'&paper='+id:'');
   const home=link('← All full tests',href(),'rs-primary');
@@ -698,7 +743,7 @@ async function fullReading(){
   const generate=()=>deck.map(row=>({...row,options:[...row.options],fullTest:true}));
   const refresh=async()=>{deck=await loadFullReadingRows(selected.id);};
   test(generate(),2700,()=>location.reload(),null,{
-    course:'selective',paper:'reading',topic:'full-reading.'+selected.id,generate,refresh,full:true,title,
+    course:'selective',paper:'reading',topic:'full-reading.'+selected.id,generate,refresh,full:true,title,order:seed=>readingOrder(selected.id,seed),
     auto:params.has('start')
   });
 }
@@ -774,7 +819,7 @@ export async function exam(){
     guide.append(block('summary','','Four guided examples with Masrur'));
     extra.prepend(guide);
     const resources=await Promise.all([
-      import('./reading-explore.js?v=practice-a2786d8f93'),import('./thinking-player.js?v=reading1')
+      import('./reading-explore.js?v=practice-5c4aaa5d97'),import('./thinking-player.js?v=reading1')
     ]).catch(()=>null);
     if(!resources){
       guide.replaceChildren(block('summary','','Guided examples unavailable'),
@@ -1257,7 +1302,7 @@ async function init(){
   if(isOne||isTwo){style();libraries();return}
   if(file==='oc-reading.html'){style();ocSample();return}
   if(writingWords||file.startsWith('vocabulary')){
-    const {mount}=await import('./vocabulary-studio.js?v=practice-a2786d8f93');
+    const {mount}=await import('./vocabulary-studio.js?v=practice-5c4aaa5d97');
     style();
     await mount({$,all,params,file,block,link,button,photo,yearName,libraryUrl,sizeButton,bookmark,listen,progress,passage,split,choices,hint,footer,tabs,shuffle,moveTo,setQuery,test,remember,recall,
       setup(name,home,young){
