@@ -1,8 +1,8 @@
-import { getPracticeBank, makePractice } from './student-practice-bank.js?v=practice-ab68fb5818';
+import { getPracticeBank, makePractice } from './student-practice-bank.js?v=practice-d1e6b38cc5';
 import { photos } from './practice-photos.js?v=gk2';
-import { practiceStore } from './student-practice-store.js?v=gk1';
-import { progress, label, newSession, choose, check, move, YEARS, SUBJECTS } from './student-practice-model.js?v=practice-ab68fb5818';
-import { guidance } from './practice-guidance.js?v=practice-ab68fb5818';
+import { practiceStore } from './student-practice-store.js?v=practice-d1e6b38cc5';
+import { progress, label, newSession, choose, check, move, YEARS, SUBJECTS } from './student-practice-model.js?v=practice-d1e6b38cc5';
+import { guidance } from './practice-guidance.js?v=practice-d1e6b38cc5';
 import { practiceRecommendations } from './adaptive-practice.js?v=20261212';
 const host = document.getElementById('studentPracticeSession'),
   saveStatus = document.getElementById('sessionSaveStatus');
@@ -77,6 +77,11 @@ function persist() {
       if (conflict) throw Object.assign(new Error('Session conflict'), { code: '40001' });
       snapshot.version = session.version;
       const result = await store.save(snapshot);
+      if (result.journalOnly) {
+        saveError = true; // Preserve the local session until detailed cloud saving is available.
+        saveStatus.textContent = 'Added to My journal. Answers stay on this device.';
+        return;
+      }
       session.version = result.version;
       saveError = false;
     } catch (error) {

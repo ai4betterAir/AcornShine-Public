@@ -142,12 +142,14 @@
         }
       } finally { busy=false; }
     }
+    let journal;
     function open(saved) {
       if (blocked || !current()) return;
       if(oldBank&&!saved){newTest();return;}
       running=true;
       const value=saved?.seed || seed();
       let id;
+      const run=journal?crypto.randomUUID():null;
       const sync = {seed:value,
         draw(generate) {
           const questions=ExamProgress.draw(value,generate);
@@ -160,6 +162,11 @@
         },
         save({answers, position, deadline, section=0, scores=[], flags=[], phase='active', expired=false}, defer=false) {
           if (!current() || blocked || !id || saved?.phase==='complete') return;
+          if(journal){
+            if(phase==='complete')journal.finishExam(client,owner,course,paper,topic,true,run)
+              .then(()=>status('Added to My journal'),()=>status('Could not update My journal.'));
+            return;
+          }
           row={...key,seed:value,bank_id:id,phase,section,position,
             answers:Array.from(answers,numeric),scores:[...scores],flags:[...flags],
             deadline_ms:deadline || null,expired};
@@ -185,7 +192,13 @@
         if (allowed.error) throw allowed.error;
         if (!current()) return;
         if (!allowed.data) {if(oldBank){button.textContent='Start new assessment';button.onclick=newTest;button.disabled=false;return;}
-          status('Account saving requires an approved student account.');
+          const tracker=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+          if(await tracker.countsOnly(client)){
+            if(!current())return;
+            journal=tracker;
+            button.onclick=()=>open(null);
+            status('Finished tests count in My journal. Answers stay on this device.');
+          }else status('Account saving requires an approved student account.');
           button.disabled=false;
           if (auto) button.click();
           return;

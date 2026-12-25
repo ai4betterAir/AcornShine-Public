@@ -1,4 +1,4 @@
-import {validSession} from './student-practice-model.js?v=practice-ab68fb5818';
+import {validSession} from './student-practice-model.js?v=practice-d1e6b38cc5';
 const storageOrNull=()=>{try{return window.localStorage;}catch{return null;}};
 export function practiceStore(client,owner,storage=storageOrNull()){
   const prefix='acorn-practice:'+owner+':',indexKey=prefix+'index',clearMarkerKey='acorn-practice-cleared:'+owner;
@@ -46,7 +46,18 @@ export function practiceStore(client,owner,storage=storageOrNull()){
   async function load(id){if(!await verifyOwner())return null;if(!await allowed())return await verifyOwner()?read(id):null;let cloud=null;try{const {data,error}=await client.from('student_practice_sessions').select('*').eq('id',id).eq('student_id',owner).maybeSingle();if(!error&&validSession(data,owner))cloud=data;}catch{}if(!await verifyOwner())return null;const local=read(id);return local&&(!cloud||local.unsynced&&local.version===cloud.version)?local:cloud;}
   async function save(row){
     if(!validSession(row,owner))throw new Error('Invalid practice session');
-    if(!await allowed())throw new Error('Cloud practice is not authorised; your draft remains browser-only.');
+    if(!await allowed()){
+      if(!browserOnly && row.state.checked.every(Boolean) && await sameAccount()){
+        const journal=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+        if(await journal.countsOnly(client)){
+          const subject=row.subject==='General Knowledge'?'knowledge':row.subject.toLowerCase();
+          await journal.finish(client,owner,row.year_level,subject,
+            row.topic_ids.length===1?row.topic_ids[0]:'mixed','practice',row.id);
+          return {version:row.version,journalOnly:true};
+        }
+      }
+      throw new Error('Cloud practice is not authorised; your draft remains browser-only.');
+    }
     const {data,error}=await client.rpc('save_student_practice',{session_input:row.id,year_input:row.year_level,subject_input:row.subject,topics_input:row.topic_ids,labels_input:row.topic_labels,state_input:row.state,version_input:row.version});
     if(error)throw error;
     if(!await sameAccount())throw new Error('Account changed during save.');

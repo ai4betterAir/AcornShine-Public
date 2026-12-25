@@ -1,11 +1,11 @@
-import {levels,subjects,areas,modes,empty,topicRows,suggestion} from './journal-topics.js?v=practice-ab68fb5818';
+import {levels,subjects,areas,modes,topicRows,suggestion,writingPage} from './journal-topics.js?v=practice-d1e6b38cc5';
 
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const headings=['Practice','Tests','Full tests'];
 const samples=[
-  ['arithmetic-0','practice',3,3],['arithmetic-0','test',2,1],
-  ['arithmetic-2','practice',5,4],['year.20.mixed','full',1,1]
-].map(([topic,mode,attempted,finished])=>({course:'4',subject:'maths',topic,mode,attempted,finished}));
+  ['arithmetic-0','practice',3],['arithmetic-0','test',1],
+  ['arithmetic-2','practice',5],['year.20.mixed','full',1]
+].map(([topic,mode,finished])=>({course:'4',subject:'maths',topic,mode,finished}));
 
 function tally(n) {
   const groups=Math.floor(n/5), rest=n%5;
@@ -14,16 +14,51 @@ function tally(n) {
   return '<span class="jj-marks" aria-hidden="true">'+marks+
     (rest?'<i style="width:'+rest*5+'px"></i>':'')+'</span>';
 }
-function pair({attempted,finished}) {
-  return `<div class="jj-pair">${['Attempted','Finished'].map((word,i)=>{
-    const n=i?finished:attempted;
-    return `<div class="${i?'jj-done':'jj-tried'}"><span class="jj-sr">${word} </span><b>${n}</b>${tally(n)}</div>`;
-  }).join('')}</div>`;
-}
 function topic(row) {
-  return `<li class="jj-row"><div class="jj-name"><strong>${esc(row.label)}</strong>
-    ${row.href?`<a href="${esc(row.href)}" aria-label="${row.action} · ${esc(row.label)}">${row.action} →</a>`:''}</div>
-    ${modes.map((m,i)=>`<div class="jj-cell"><span class="jj-small">${headings[i]}</span>${pair(row[m])}</div>`).join('')}</li>`;
+  const link=row.href
+    ? `<a href="${esc(row.href)}" aria-label="${row.action} · ${esc(row.label)}">${row.action} →</a>` : '';
+  return `<li class="jj-row"><strong class="jj-name">${esc(row.label)}</strong>
+    ${modes.map((m,i)=>`<div class="jj-cell"><span class="jj-small">${headings[i]}</span>
+      <div class="jj-result"><b>${row[m].finished}</b>${tally(row[m].finished)}</div></div>`).join('')}
+    <div class="jj-link">${link}</div></li>`;
+}
+
+const date=new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'Australia/Sydney'});
+function submittedWork(items) {
+  if(!items.length)return '';
+  return `<details class="jj-submissions" open>
+    <summary>Submitted work · ${items.length} ${tally(items.length)}</summary>
+    <ul>${items.map(item=>{
+      const kind=item.source==='homework'?'Homework':'Assignment';
+      const area=[levels[item.level],item.subject].filter(Boolean).join(' · ');
+      const names=(item.topics||[]).map(t=>t.replace(/[-_:]/g,' ').replace(/^./,c=>c.toUpperCase()));
+      const link=item.source==='homework'
+        ? `<a href="family-homework.html?id=${encodeURIComponent(item.id)}" aria-label="Review ${esc(area)} homework">Review →</a>`
+        : '<button type="button" data-work>My work →</button>';
+      return `<li><div><strong>${esc(area)} · ${kind}</strong>
+        <small>${esc([date.format(new Date(item.sent)),names.join(', ')].filter(Boolean).join(' · '))}</small></div>${link}</li>`;
+    }).join('')}</ul></details>`;
+}
+
+// A single mixed assignment is one submission, never a full paper for
+// every subject it covers. Keep subject-only history separate too.
+function summary(data) {
+  const totals=new Map();
+  for(const row of data.rows){
+    if(!row.finished||!Object.hasOwn(levels,row.course)||!Object.hasOwn(subjects,row.subject))continue;
+    const key=row.course+'|'+row.subject;
+    totals.set(key,(totals.get(key)||0)+row.finished);
+  }
+  const buttons=Array.from(totals,([key,n])=>{
+    const [course,subject]=key.split('|');
+    return `<button type="button" data-jump-to="${key}">${levels[course]} · ${subjects[subject]} (${n})</button>`;
+  });
+  const earlier=(data.earlier||[]).map(row=>
+    `<p>${esc(subjects[row.subject])} · ${row.mode==='test'?'Tests':'Practice'} finished
+      <b>${row.finished}</b> ${tally(row.finished)} · Year and topic unavailable</p>`
+  ).join('');
+  return (buttons.length?`<div class="jj-jumps"><strong>Completed work</strong>${buttons.join('')}</div>`:'')
+    +submittedWork(data.submitted||[])+earlier;
 }
 
 export function mountJournal(host, client, owner, year, demo) {
@@ -33,23 +68,23 @@ export function mountJournal(host, client, owner, year, demo) {
     <label>Year or program <select id="jj-level">${['K','1','2','3','4','5','6','n3','n5','oc','selective']
       .map(k=>`<option value="${k}">${levels[k]}</option>`).join('')}</select></label>
     <button type="button" id="jj-refresh">Refresh</button></div>
-    <p id="jj-note"></p><div class="jj-tabs" role="group" aria-label="Subjects"></div>
+    <p id="jj-note"></p><div id="jj-summary"></div><div class="jj-tabs" role="group" aria-label="Subjects"></div>
     <div id="jj-status" role="status"></div>
     <div id="jj-view" hidden>
       <div id="jj-totals"></div><p id="jj-write" hidden></p><div id="jj-next"></div>
       <div class="jj-tools"><label class="jj-search">Find a topic <input type="search" id="jj-find" placeholder="Search topics"></label>
-        <label>Show <select id="jj-sort"><option value="all">All topics</option><option value="least">Least attempted first</option><option value="new">Not tried yet</option><option value="used">Attempted</option></select></label></div>
-      <p class="jj-key"><span>Attempted</span> <span>Finished</span> ${tally(5)} = 5</p>
-      <div class="jj-header" aria-hidden="true"><span>Topic</span>${headings.map(x=>'<span>'+x+'</span>').join('')}</div>
+        <label>Show <select id="jj-sort"><option value="all">All topics</option><option value="least">Fewest finished first</option><option value="new">None finished</option><option value="used">Finished</option></select></label></div>
+      <p class="jj-key">Finished work only · ${tally(5)} = 5</p>
+      <div class="jj-header" aria-hidden="true"><span>Topic</span>${headings.map(x=>'<span>'+x+'</span>').join('')}<span>Activity</span></div>
       <ul id="jj-list"></ul>
-      <p class="jj-help">Each saved attempt counts once, including finished work. A mixed set counts once under mixed topics. Older repeats may be missing where only the latest result was saved. Some activities save only at the end. Casual writing stays a draft.</p>
+      <p class="jj-help">Each finished set counts once. Submitted homework is shown separately. A mixed set counts once under mixed topics. Older repeats may be missing where only the latest result was saved. Casual writing stays a draft.</p>
     </div>`;
   const get=key=>host.querySelector('#jj-'+key);
   const tabs=host.querySelector('.jj-tabs');
   get('level').value=level;
   function filter(){
     const key=get('find').value.trim().toLowerCase(), order=get('sort').value;
-    const count=row=>modes.reduce((n,m)=>n+row[m].attempted,0);
+    const count=row=>modes.reduce((n,m)=>n+row[m].finished,0);
     const filtered=rows.filter(row=>row.label.toLowerCase().includes(key)
       && (order!=='new'||!count(row)) && (order!=='used'||count(row)));
     if(order==='least')filtered.sort((a,b)=>count(a)-count(b));
@@ -59,12 +94,12 @@ export function mountJournal(host, client, owner, year, demo) {
   }
   function report(){
     get('totals').innerHTML=modes.map((m,i)=>{
-      const sum=rows.reduce((s,r)=>({attempted:s.attempted+r[m].attempted,finished:s.finished+r[m].finished}),empty());
-      return `<div><h3>${headings[i]}</h3><b>${sum.attempted}</b> attempted <span><b>${sum.finished}</b> finished</span></div>`;
+      const sum=rows.reduce((n,row)=>n+row[m].finished,0);
+      return `<div><h3>${headings[i]}</h3><b>${sum}</b> finished</div>`;
     }).join('');
     get('write').hidden=area!=='writing';
     if(area==='writing'){
-      const base=/^[K1-6]$/.test(level)?'english-writing.html?grade='+level:level[0]==='n'?'naplan-writing.html?year='+level[1]:level+'-writing.html';
+      const base=writingPage(level);
       get('write').innerHTML='<a href="'+base+'">Choose a writing topic →</a>';
     }
     const tip=suggestion(rows);
@@ -102,6 +137,15 @@ export function mountJournal(host, client, owner, year, demo) {
     if(!available.includes(area))area='maths';
     tabs.innerHTML=available.map(k=>`<button type="button" data-area="${esc(k)}">${esc(subjects[k]||k)}</button>`).join('');
   }
+  get('summary').onclick=e=>{
+    if(e.target.hasAttribute('data-work'))document.querySelector('[data-section="work"]')?.click();
+    const target=e.target.dataset.jumpTo;
+    if(!target)return;
+    [level,area]=target.split('|');
+    get('level').value=level;
+    drawTabs();
+    choose().then(()=>{if(active)tabs.scrollIntoView({block:'center'});});
+  };
   tabs.onclick=e=>{if(e.target.dataset.area){area=e.target.dataset.area;choose();}};
   get('level').onchange=e=>{level=e.target.value;drawTabs();choose();};
   get('find').oninput=filter;
@@ -116,9 +160,11 @@ export function mountJournal(host, client, owner, year, demo) {
     const ticket=++load;
     ++change;
     tabs.replaceChildren();
+    get('list').replaceChildren();
     get('level').disabled=true;
     get('note').textContent='';
-    loading('Checking saved attempts…');
+    get('summary').replaceChildren();
+    loading('Checking finished work…');
     try {
       const {data,error}=demo?{data:{owner,rows:samples,cloud:true}}:await client.rpc('student_journal');
       if(!active||ticket!==load)return;
@@ -132,14 +178,22 @@ export function mountJournal(host, client, owner, year, demo) {
         if(!active||ticket!==load)return;
         pieces=saved.data||[];
       }
-      get('note').textContent=demo?'Preview · Sample tallies':data.cloud?'':'Only activities saved to your account appear here. Some practice may be saved on this device only.';
+      get('note').textContent=demo?'Preview · Sample tallies':data.cloud?'':data.counts_only
+        ?'Practice and test tallies sync here. Answers stay on the device you used.'
+        :'Only work saved to your account appears here.';
+      get('summary').innerHTML=summary(data);
       get('level').disabled=false;
       drawTabs();
       await choose(false);
     } catch {
-      if(active&&ticket===load)loading('Could not check your saved attempts. Make sure you’re signed in and select Refresh.');
+      if(active&&ticket===load)loading('Could not check your finished work. Make sure you’re signed in and select Refresh.');
     }
   }
   get('refresh').onclick=refresh;
+  const onReturn=()=>{
+    if(active&&!document.hidden&&host.closest('.dashboard-section')?.classList.contains('active'))refresh();
+  };
+  document.addEventListener('visibilitychange',onReturn);
+  document.addEventListener('dashboard-access-invalidated',()=>document.removeEventListener('visibilitychange',onReturn),{once:true});
   return refresh;
 }

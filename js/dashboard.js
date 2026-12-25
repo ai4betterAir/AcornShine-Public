@@ -900,7 +900,7 @@ async function openJournal(){
  try {
   if(!refreshJournal){
    host.textContent='Opening your journal…';
-   const {mountJournal}=await import('./student-journal.js?v=practice-ab68fb5818');
+   const {mountJournal}=await import('./student-journal.js?v=practice-d1e6b38cc5');
    if(dashboardLocked)return;
    refreshJournal??=mountJournal(host,supabase,user.id,profile.year_level,Boolean(demoRole));
   }

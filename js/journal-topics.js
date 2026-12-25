@@ -5,7 +5,7 @@ export const levels = {K:'Kindergarten',1:'Year 1',2:'Year 2',3:'Year 3',4:'Year
 export const subjects = {maths:'Maths',english:'English',writing:'Writing',science:'Science',
   knowledge:'General Knowledge',thinking:'Thinking Skills',combined:'Combined exam'};
 export const modes = ['practice','test','full'];
-export const empty = () => ({attempted:0,finished:0});
+export const empty = () => ({finished:0});
 const school = level => /^[K1-6]$/.test(level);
 export function areas(level, records) {
   const standard = school(level) ? ['maths','english','writing','science','knowledge']
@@ -24,11 +24,11 @@ const readable = text => text.replace(/[_.:-]+/g,' ').replace(/^./,x=>x.toUpperC
 const practiceLink = (year,subject,id) => 'student-practice.html?'+
   new URLSearchParams({year,subject,topics:JSON.stringify([id])});
 const examMaths = {
-  selective:()=>import('./reasoning-topics.js?v=arith1'), oc:()=>import('./oc-maths.js?v=practice-ab68fb5818'),
-  n3:()=>import('./naplan-three.js?v=practice-ab68fb5818'), n5:()=>import('./naplan-five.js?v=practice-ab68fb5818')
+  selective:()=>import('./reasoning-topics.js?v=arith1'), oc:()=>import('./oc-maths.js?v=practice-d1e6b38cc5'),
+  n3:()=>import('./naplan-three.js?v=practice-d1e6b38cc5'), n5:()=>import('./naplan-five.js?v=practice-d1e6b38cc5')
 };
 const operations = ['Addition','Subtraction','Multiplication','Division'];
-const writingPage = level => school(level) ? 'english-writing.html?grade='+level :
+export const writingPage = level => school(level) ? 'english-writing.html?grade='+level :
   level.startsWith('n') ? 'naplan-writing.html?year='+level[1] : level+'-writing.html';
 
 export async function topicRows(level, area, records, pieces=[]) {
@@ -53,7 +53,7 @@ export async function topicRows(level, area, records, pieces=[]) {
       }
     }
     const subject=subjects[area];
-    const {getPracticeBank}=await import('./student-practice-bank.js?v=practice-ab68fb5818');
+    const {getPracticeBank}=await import('./student-practice-bank.js?v=practice-d1e6b38cc5');
     const {topics}=await getPracticeBank(level,subject);
     for(const {id,label} of topics) {
       let name=label.replace(/^\d+\.\s*/,'');
@@ -88,12 +88,12 @@ export async function topicRows(level, area, records, pieces=[]) {
   } else if (area==='combined') {
     add('mixed','Full OC exam','oc-mock.html','Open');
   } else if (area==='thinking' && !school(level)) {
-    await import('./selective-thinking-bank.js?v=practice-ab68fb5818');
+    await import('./selective-thinking-bank.js?v=practice-d1e6b38cc5');
     const base='selective-practice.html?stream=thinking&'+(level==='oc'?'exam=oc&':'');
     for(const [id,,name] of window.SKILLUP_THINKING.topics)add(id,name,base+'view=practice&topic='+id);
     add('mixed','Mixed thinking skills',base+'view=mock','Open test');
   } else if (area==='english' && ['oc','selective'].includes(level)) {
-    await import('./selective-reading-bank.js?v=practice-ab68fb5818');
+    await import('./selective-reading-bank.js?v=practice-d1e6b38cc5');
     const base=level==='selective'?'selective-reading-practice.html?':'selective-practice.html?exam=oc&stream=reading&';
     for(const [i,[id,,name]] of window.SKILLUP_READING.topics.entries())
       add(id,name,base+'topic='+id+'&view=practice','Practise',['reading.'+level+'.'+i]);
@@ -107,7 +107,7 @@ export async function topicRows(level, area, records, pieces=[]) {
     }
   }
   for (const r of records) {
-    if(r.course!==level || r.subject!==area || !modes.includes(r.mode))continue;
+    if(!r.finished || r.course!==level || r.subject!==area || !modes.includes(r.mode))continue;
     const id=r.topic.replace(/\.(quality1|sep2|think[34]|arith[23]|oc2|sg2)$/,'')
       .replace(/^(ac[134]:|oc2:)?(mix|5|6):/,'');
     let row=keys.get(id);
@@ -145,16 +145,23 @@ export async function topicRows(level, area, records, pieces=[]) {
       if(/^topic\.\d+/.test(id))title='Topic '+(Number(id.split('.')[1])+1);
       if(/^advanced\./.test(id))title='Advanced challenge · Set '+id.split('.').at(-1);
       if(id==='mixed')title='Mixed topics';
+      if(!url&&school(level)){
+        if(area==='maths')url='maths-practice.html?grade='+level;
+        if(area==='english')url='english-practice.html?grade='+level;
+        if(area==='science')url='science.html?year='+level;
+        if(area==='knowledge')url='general-knowledge.html?year='+level;
+      }
+      if(!url&&['selective','oc'].includes(level))url=level+'.html';
+      if(!url&&level.startsWith('n'))url='naplan.html';
       row=add(id,title,url,'Open');
     }
-    row[r.mode].attempted+=r.attempted;
     row[r.mode].finished+=r.finished;
   }
   // Writing mode links are shortcuts when individual saved prompts are present.
   if(area==='writing'&&pieces.length){
     for(const key of ['casual','guided','timed']){
       const group=keys.get(key);
-      if(group && [...keys.keys()].some(id=>id.startsWith(key+':')) && modes.every(m=>group[m].attempted===0))
+      if(group && [...keys.keys()].some(id=>id.startsWith(key+':')) && modes.every(m=>group[m].finished===0))
         rows.splice(rows.indexOf(group),1);
     }
   }
@@ -163,15 +170,15 @@ export async function topicRows(level, area, records, pieces=[]) {
 
 export function suggestion(rows) {
   const options=rows.filter(r=>r.href&&r.action==='Practise');
-  const attempts=r=>r.practice.attempted;
+  const completions=r=>r.practice.finished;
   if(!options.length)return;
-  const least=Math.min(...options.map(attempts));
-  const most=options.reduce((a,b)=>attempts(a)>=attempts(b)?a:b);
-  const difference=attempts(most)>least;
+  const least=Math.min(...options.map(completions));
+  const most=options.reduce((a,b)=>completions(a)>=completions(b)?a:b);
+  const difference=completions(most)>least;
   const pairs={Addition:'Subtraction',Subtraction:'Addition',Multiplication:'Division',Division:'Multiplication'};
   // Prefer the related operation when it is amongst the least practised.
-  const paired=options.find(r=>attempts(r)>least&&options.some(x=>x.label===pairs[r.label]&&attempts(x)===least));
+  const paired=options.find(r=>completions(r)>least&&options.some(x=>x.label===pairs[r.label]&&completions(x)===least));
   const focus=paired||most;
-  const next=options.find(r=>r.label===pairs[focus.label]&&attempts(r)===least)||options.find(r=>attempts(r)===least);
-  return {next,previous:difference?focus:null,count:attempts(focus)};
+  const next=options.find(r=>r.label===pairs[focus.label]&&completions(r)===least)||options.find(r=>completions(r)===least);
+  return {next,previous:difference?focus:null,count:completions(focus)};
 }

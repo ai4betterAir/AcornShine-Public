@@ -1,4 +1,4 @@
-import {progressStore} from './english-progress.js?v=journal1';
+import {progressStore} from './english-progress.js?v=practice-d1e6b38cc5';
 
 const courses=new Map();
 export function trackReading(ui,course,topic,{bank,count,resume}={}){

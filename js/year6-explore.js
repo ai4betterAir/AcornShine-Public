@@ -1,6 +1,6 @@
 // The first two columns select an illustration and its worked rules. The
 // final key belongs to this year's own question generator and voice tracks.
-import {mount} from './explore-maths.js?v=practice-ab68fb5818';
+import {mount} from './explore-maths.js?v=practice-d1e6b38cc5';
 import {figure,label,range} from './explore-figures.js';
 import {bank,introductions,strategies} from './year6-explore-content.js';
 

@@ -39,8 +39,10 @@ export function progressStore(subject,scope=''){
         const access=await client.rpc('practice_cloud_allowed');
         if(access.error)throw access.error;
         if(!access.data){
+          const journal=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+          const counts=await journal.countsOnly(client);
           client=null;
-          status('Account sync requires an approved student account');
+          status(counts?'Finished sets count in My journal. Answers stay on this device.':'Account sync requires an approved student account');
           return;
         }
         let query=client.from(table).select('*').eq('student_id',owner);
@@ -69,6 +71,26 @@ export function progressStore(subject,scope=''){
       status('Not synced');
     }finally{busy=false}
   }
+  // Count a set of reading questions once, even if an item is checked twice.
+  const sets=new Map();
+  async function journalResult(row){
+    if(!owner||window.SKILLUP_SUPABASE?.practiceCloudEnabled===false)return;
+    const {course,topic,kind,item,journal_size:size}=row;
+    if(kind==='test'&&subject==='reading'&&['selective','oc'].includes(course))return;
+    if(kind==='question'&&size){
+      const group=course+':'+topic;
+      const items=sets.get(group)||new Set();
+      sets.set(group,items.add(item));
+      if(items.size!==size)return;
+      sets.delete(group);
+    }else if(!['practice','test','year'].includes(kind))return;
+    const level=course==='writing'?'selective':String(course).replace(/^(intro|short|library|reading)-/,'');
+    const {supabase}=await import('./supabase-client.js?v=20260927');
+    const journal=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+    if(!await journal.countsOnly(supabase))return;
+    await journal.finish(supabase,owner,level,'english',subject+'.'+course+'.'+topic,
+      kind==='year'?'full':kind==='test'?'test':'practice',crypto.randomUUID());
+  }
   function put(course,topic,kind,score,total,choices='',item=0,size){
     const row={student_id:owner,course,topic,kind,score,total,saved_ms:Date.now()};
     if(subject==='reading'&&kind==='question'&&Number.isInteger(size)&&size>=1&&size<=80)row.journal_size=size;
@@ -79,6 +101,7 @@ export function progressStore(subject,scope=''){
     row.saved_ms=Math.max(row.saved_ms,previous+1,(get(course,topic,related,item)?.saved_ms||0)+1);
     merge(row);
     pending.set(id,row);
+    journalResult(row).catch(()=>{});
     try{localStorage.setItem(prefix+id,JSON.stringify(row))}catch{}
     render();
     sync();

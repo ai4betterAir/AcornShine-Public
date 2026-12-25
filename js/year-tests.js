@@ -74,7 +74,22 @@
     status('Checking saved test…');
     let remote;
     try{
-      if(!await verify(student_id)){status('Account saving requires an approved student.');return null}
+      if(!await verify(student_id)){
+        const journal=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+        if(!await journal.countsOnly(client)){status('Account saving requires an approved student.');return null}
+        const id=crypto.randomUUID();
+        const category=paper==='year'||/^year[.]\d+[.]mixed$/.test(paper)?'full':'test';
+        status('Finished tests count in My journal. Answers stay on this device.');
+        return {
+          seed:seed(), saved:null, complete:false, draw:make=>make(),
+          attach:(_items,duration)=>duration?Date.now()+duration:null,
+          save(_answers,_position,score){
+            if(score==null||owner()!==student_id)return;
+            journal.finish(client,student_id,y,subject,paper,category,id)
+              .then(()=>status('Added to My journal'),()=>status('Could not update My journal.'));
+          }
+        };
+      }
       const {data,error}=await client.from(table).select('*').match(key).maybeSingle();
       if(error)throw error;
       remote=data;

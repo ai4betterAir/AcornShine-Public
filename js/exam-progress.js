@@ -122,8 +122,14 @@
         }
       } finally { busy = false; }
     }
+    let journal, runId;
     function save(defer = false) {
       if (!active() || conflict) return;
+      if(journal){
+        if(api.complete)journal.finishExam(client,owner,course,activity,topic,false,runId)
+          .then(()=>status('Added to My journal'),()=>status('Could not update My journal.'));
+        return;
+      }
       revision++;
       backup();
       clearTimeout(delay);
@@ -184,6 +190,7 @@
       },
       restart() {
         if(options.resumeOnly){options.resumeOnly();return;}
+        if(journal)runId=crypto.randomUUID();
         row = blank(row.version);
         save();
         start(api);
@@ -202,6 +209,16 @@
           if (!active()) return;
           if(options.resumeOnly){options.resumeOnly();return;}
           host.inert = false;
+          const tracker=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+          if(await tracker.countsOnly(client)){
+            if(!active())return;
+            journal=tracker;
+            runId=crypto.randomUUID();
+            row=blank(0);
+            status('Finished practice counts in My journal. Answers stay on this device.');
+            start(api);
+            return;
+          }
           line.textContent = 'Account saving requires an approved student account.';
           start(null);
           return;

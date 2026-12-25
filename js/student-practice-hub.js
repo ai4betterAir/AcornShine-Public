@@ -1,7 +1,7 @@
 import { photos } from './practice-photos.js?v=gk2';
-import { getPracticeBank } from './student-practice-bank.js?v=practice-ab68fb5818';
-import { practiceStore } from './student-practice-store.js?v=gk1';
-import { progress, label, YEARS, SUBJECTS } from './student-practice-model.js?v=practice-ab68fb5818';
+import { getPracticeBank } from './student-practice-bank.js?v=practice-d1e6b38cc5';
+import { practiceStore } from './student-practice-store.js?v=practice-d1e6b38cc5';
+import { progress, label, YEARS, SUBJECTS } from './student-practice-model.js?v=practice-d1e6b38cc5';
 
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

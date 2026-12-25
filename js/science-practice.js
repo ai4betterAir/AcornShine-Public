@@ -176,7 +176,7 @@ async function markPractice(){
  reviewed.set(index,{selected,correct});
  {
       const journalSet=[questions,year,'science',topic,reviewed.size===questions.length];
-      import('./journal-practice.js?v=practice-ab68fb5818').then(j=>j.record(...journalSet)).catch(()=>{});
+      import('./journal-practice.js?v=practice-d1e6b38cc5').then(j=>j.record(...journalSet)).catch(()=>{});
     }
  if(reviewed.size===questions.length){window.dispatchEvent(new CustomEvent("acorn-complete",{detail:{kind:'practice',subject:"science"}}));}if(correct)score++;
  applyMarkClasses($('options'),q,selected);

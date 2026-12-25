@@ -1,4 +1,4 @@
-import {mount as workspace} from './thinking-explore.js?v=practice-ab68fb5818';
+import {mount as workspace} from './thinking-explore.js?v=practice-d1e6b38cc5';
 import {sampleGuide} from './thinking-player.js?v=reading1';
 
 import {clips} from './reading-cues.js';
