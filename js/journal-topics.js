@@ -24,10 +24,10 @@ const readable = text => text.replace(/[_.:-]+/g,' ').replace(/^./,x=>x.toUpperC
 const practiceLink = (year,subject,id) => 'student-practice.html?'+
   new URLSearchParams({year,subject,topics:JSON.stringify([id])});
 const examMaths = {
-  selective:()=>import('./reasoning-topics.js?v=arith1'), oc:()=>import('./oc-maths.js?v=practice-d1e6b38cc5'),
-  n3:()=>import('./naplan-three.js?v=practice-d1e6b38cc5'), n5:()=>import('./naplan-five.js?v=practice-d1e6b38cc5')
+  selective:()=>import('./reasoning-topics.js?v=arith1'), oc:()=>import('./oc-maths.js?v=practice-abe42e3b2f'),
+  n3:()=>import('./naplan-three.js?v=practice-abe42e3b2f'), n5:()=>import('./naplan-five.js?v=practice-abe42e3b2f')
 };
-const operations = ['Addition','Subtraction','Multiplication','Division'];
+export const operations = ['Addition','Subtraction','Multiplication','Division'];
 export const writingPage = level => school(level) ? 'english-writing.html?grade='+level :
   level.startsWith('n') ? 'naplan-writing.html?year='+level[1] : level+'-writing.html';
 
@@ -53,7 +53,7 @@ export async function topicRows(level, area, records, pieces=[]) {
       }
     }
     const subject=subjects[area];
-    const {getPracticeBank}=await import('./student-practice-bank.js?v=practice-d1e6b38cc5');
+    const {getPracticeBank}=await import('./student-practice-bank.js?v=practice-abe42e3b2f');
     const {topics}=await getPracticeBank(level,subject);
     for(const {id,label} of topics) {
       let name=label.replace(/^\d+\.\s*/,'');
@@ -66,9 +66,16 @@ export async function topicRows(level, area, records, pieces=[]) {
       const row=names.get(labelKey(name))||add(id,name,practiceLink(level,subject,id));
       keys.set(id,row);
       keys.set('hash.'+paperId(id),row);
+      if(area==='science'){
+        keys.set('hash.'+paperId(label),row);
+        keys.set('hash.'+paperId(name),row);
+        keys.set(name,row);
+      }
+      if(area==='maths'&&operations.includes(name))keys.set(name.toLowerCase(),row);
       if(area==='knowledge')keys.set('unit.'+id.slice(3),row);
     }
     if(area==='maths')add('mixed','Mixed maths','maths-practice.html?grade='+level+'&mode=test','Open test');
+    if(area==='science')add('mixed','Mixed science','science-practice.html?year='+level+'&mode=test','Open test',['hash.'+paperId('mixed')]);
     if(area==='english')add('year','Full English test','english-practice.html?grade='+level+'#english-test-start','Open test');
   } else if(area==='english' && level.startsWith('n')) {
     const settings='year='+level[1]+'&exam=naplan';
@@ -88,12 +95,12 @@ export async function topicRows(level, area, records, pieces=[]) {
   } else if (area==='combined') {
     add('mixed','Full OC exam','oc-mock.html','Open');
   } else if (area==='thinking' && !school(level)) {
-    await import('./selective-thinking-bank.js?v=practice-d1e6b38cc5');
+    await import('./selective-thinking-bank.js?v=practice-abe42e3b2f');
     const base='selective-practice.html?stream=thinking&'+(level==='oc'?'exam=oc&':'');
     for(const [id,,name] of window.SKILLUP_THINKING.topics)add(id,name,base+'view=practice&topic='+id);
     add('mixed','Mixed thinking skills',base+'view=mock','Open test');
   } else if (area==='english' && ['oc','selective'].includes(level)) {
-    await import('./selective-reading-bank.js?v=practice-d1e6b38cc5');
+    await import('./selective-reading-bank.js?v=practice-abe42e3b2f');
     const base=level==='selective'?'selective-reading-practice.html?':'selective-practice.html?exam=oc&stream=reading&';
     for(const [i,[id,,name]] of window.SKILLUP_READING.topics.entries())
       add(id,name,base+'topic='+id+'&view=practice','Practise',['reading.'+level+'.'+i]);

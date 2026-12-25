@@ -1,4 +1,4 @@
-import {levels,subjects,areas,modes,topicRows,suggestion,writingPage} from './journal-topics.js?v=practice-d1e6b38cc5';
+import {operations,levels,subjects,areas,modes,topicRows,suggestion,writingPage} from './journal-topics.js?v=practice-abe42e3b2f';
 
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const headings=['Practice','Tests','Full tests'];
@@ -31,7 +31,10 @@ function submittedWork(items) {
     <ul>${items.map(item=>{
       const kind=item.source==='homework'?'Homework':'Assignment';
       const area=[levels[item.level],item.subject].filter(Boolean).join(' · ');
-      const names=(item.topics||[]).map(t=>t.replace(/[-_:]/g,' ').replace(/^./,c=>c.toUpperCase()));
+      const names=(item.topics||[]).map(t=>{
+        if(item.subject==='Maths'&&/^arithmetic-[0-3]$/.test(t))return operations[Number(t.at(-1))];
+        return t.replace(/[-_:]/g,' ').replace(/^./,c=>c.toUpperCase());
+      });
       const link=item.source==='homework'
         ? `<a href="family-homework.html?id=${encodeURIComponent(item.id)}" aria-label="Review ${esc(area)} homework">Review →</a>`
         : '<button type="button" data-work>My work →</button>';
@@ -63,7 +66,7 @@ function summary(data) {
 
 export function mountJournal(host, client, owner, year, demo) {
   let level=Object.hasOwn(levels,year)?String(year):'3', area='maths';
-  let rows=[], records=[], pieces=[], active=true, load=0, change=0;
+  let rows=[], records=[], pieces=[], active=true, pending=null, snapshot=null, change=0;
   host.innerHTML=`<div class="jj-tools">
     <label>Year or program <select id="jj-level">${['K','1','2','3','4','5','6','n3','n5','oc','selective']
       .map(k=>`<option value="${k}">${levels[k]}</option>`).join('')}</select></label>
@@ -118,9 +121,9 @@ export function mountJournal(host, client, owner, year, demo) {
     get('status').className='';
     get('status').textContent=message;
   }
-  async function choose(reset=true) {
+  async function choose(reset=true,quiet=false) {
     const ticket=++change;
-    loading('Loading topics…');
+    if(!quiet)loading('Loading topics…');
     if(reset){get('find').value='';get('sort').value='all';}
     for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.area===area));
     try {
@@ -135,6 +138,7 @@ export function mountJournal(host, client, owner, year, demo) {
   function drawTabs(){
     const available=areas(level,records);
     if(!available.includes(area))area='maths';
+    if(available.join('|')===Array.from(tabs.children,b=>b.dataset.area).join('|'))return;
     tabs.innerHTML=available.map(k=>`<button type="button" data-area="${esc(k)}">${esc(subjects[k]||k)}</button>`).join('');
   }
   get('summary').onclick=e=>{
@@ -150,50 +154,85 @@ export function mountJournal(host, client, owner, year, demo) {
   get('level').onchange=e=>{level=e.target.value;drawTabs();choose();};
   get('find').oninput=filter;
   get('sort').onchange=filter;
+  const visible=()=>active && host.isConnected && !document.hidden &&
+    host.closest('.dashboard-section')?.classList.contains('active');
+  const onReturn=()=>{if(visible())return refresh(true);};
+  const timer=demo?null:setInterval(onReturn,15000);
+  if(!demo){
+    document.addEventListener('visibilitychange',onReturn);
+    window.addEventListener('focus',onReturn);
+    window.addEventListener('online',onReturn);
+  }
   document.addEventListener('dashboard-access-invalidated',()=>{
     active=false;
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange',onReturn);
+    window.removeEventListener('focus',onReturn);
+    window.removeEventListener('online',onReturn);
     rows=records=pieces=[];
+    snapshot=null;
     host.replaceChildren();
   },{once:true});
-  async function refresh(){
-    if(!active)return;
-    const ticket=++load;
+
+  function clearReport(message){
     ++change;
+    snapshot=null;
+    rows=records=pieces=[];
     tabs.replaceChildren();
     get('list').replaceChildren();
     get('level').disabled=true;
     get('note').textContent='';
     get('summary').replaceChildren();
-    loading('Checking finished work…');
+    loading(message);
+  }
+  async function sync(background){
+    if(!snapshot)clearReport('Checking finished work…');
     try {
-      const {data,error}=demo?{data:{owner,rows:samples,cloud:true}}:await client.rpc('student_journal');
-      if(!active||ticket!==load)return;
-      if(error||data?.owner!==owner||!Array.isArray(data.rows))throw Error('Account unavailable');
-      records=data.rows;
-      pieces=[];
-      if(!demo&&records.some(r=>r.subject==='writing')){
-        const saved=await client.from('english_writing_work')
-          .select('grade,activity,topic,deadline_ms,work_key').eq('student_id',owner)
-          .order('updated_at',{ascending:false}).limit(500).then(result=>result,()=>({data:[]}));
-        if(!active||ticket!==load)return;
-        pieces=saved.data||[];
+      const request=demo?null:client.rpc('student_journal');
+      const {data,error}=demo?{data:{owner,rows:samples,cloud:true}}:
+        await (request.abortSignal && globalThis.AbortSignal?.timeout
+          ? request.abortSignal(AbortSignal.timeout(12000)) : request);
+      if(!active)return;
+      if(error||data?.owner!==owner||!Array.isArray(data.rows)){
+        clearReport('Could not check your finished work. Check your sign-in. The journal will retry automatically.');
+        return;
       }
+      const next=JSON.stringify(data);
+      if(background && next===snapshot && !get('view').hidden)return;
+      let savedPieces=[],retryTitles=false;
+      if(!demo&&data.rows.some(r=>r.subject==='writing')){
+        const query=client.from('english_writing_work')
+          .select('grade,activity,topic,deadline_ms,work_key').eq('student_id',owner)
+          .order('updated_at',{ascending:false}).limit(500);
+        const result=await (query.abortSignal && globalThis.AbortSignal?.timeout
+          ? query.abortSignal(AbortSignal.timeout(10000)) : query).then(r=>r,()=>({error:true}));
+        if(!active)return;
+        savedPieces=result.data||[];
+        retryTitles=Boolean(result.error);
+      }
+      records=data.rows;
+      pieces=savedPieces;
+      snapshot=retryTitles?null:next;
       get('note').textContent=demo?'Preview · Sample tallies':data.cloud?'':data.counts_only
         ?'Practice and test tallies sync here. Answers stay on the device you used.'
         :'Only work saved to your account appears here.';
+      const collapsed=get('summary').querySelector('details')?.open===false;
       get('summary').innerHTML=summary(data);
+      const details=get('summary').querySelector('details');
+      if(details&&collapsed)details.open=false;
       get('level').disabled=false;
       drawTabs();
-      await choose(false);
+      await choose(false,background&&!get('view').hidden);
     } catch {
-      if(active&&ticket===load)loading('Could not check your finished work. Make sure you’re signed in and select Refresh.');
+      if(active)clearReport('Could not check your finished work. The journal will retry automatically.');
     }
   }
-  get('refresh').onclick=refresh;
-  const onReturn=()=>{
-    if(active&&!document.hidden&&host.closest('.dashboard-section')?.classList.contains('active'))refresh();
-  };
-  document.addEventListener('visibilitychange',onReturn);
-  document.addEventListener('dashboard-access-invalidated',()=>document.removeEventListener('visibilitychange',onReturn),{once:true});
+  function refresh(background=false){
+    if(!active)return;
+    // Focus, visibility and the dashboard can all request the same refresh.
+    pending??=sync(background).finally(()=>{pending=null;});
+    return pending;
+  }
+  get('refresh').onclick=()=>refresh();
   return refresh;
 }

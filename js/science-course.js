@@ -502,7 +502,7 @@ main.addEventListener('click',async e=>{
     case 'answer':if(!testing){const q=questions[at];if(!await acornMark(q,q.choices[i]))return;if(typeof q.ex.p==='number')q.ex.p=pairs[q.ex.p]}questions[at].pick=questions[at].choices[i];
       if(!testing){
       const journalSet=[questions,year,'science','unit.'+number,questions.every(q=>q.pick!==undefined)];
-      import('./journal-practice.js?v=practice-d1e6b38cc5').then(j=>j.record(...journalSet)).catch(()=>{});
+      import('./journal-practice.js?v=practice-abe42e3b2f').then(j=>j.record(...journalSet)).catch(()=>{});
     }
       quiz(!testing);break;
     case 'prevq':at--;quiz();break;

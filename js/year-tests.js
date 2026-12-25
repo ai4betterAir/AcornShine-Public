@@ -75,7 +75,7 @@
     let remote;
     try{
       if(!await verify(student_id)){
-        const journal=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+        const journal=await import('./journal-practice.js?v=practice-abe42e3b2f');
         if(!await journal.countsOnly(client)){status('Account saving requires an approved student.');return null}
         const id=crypto.randomUUID();
         const category=paper==='year'||/^year[.]\d+[.]mixed$/.test(paper)?'full':'test';

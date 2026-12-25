@@ -209,7 +209,7 @@
           if (!active()) return;
           if(options.resumeOnly){options.resumeOnly();return;}
           host.inert = false;
-          const tracker=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+          const tracker=await import('./journal-practice.js?v=practice-abe42e3b2f');
           if(await tracker.countsOnly(client)){
             if(!active())return;
             journal=tracker;

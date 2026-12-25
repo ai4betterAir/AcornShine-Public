@@ -8,6 +8,21 @@ function account() {
   } catch { return null; }
 }
 
+// Only retry a temporary failure, with the same completion ID. If the first
+// request committed but its reply was lost the server can deduplicate it.
+async function completion(client, name, payload) {
+  const delays = [1250, 4000, 10000];
+  for (let attempt = 0; ; attempt++) {
+    if (payload.owner_id !== account()) throw Error('Account changed');
+    const {error, status} = await client.rpc(name, payload).then(result => result, error => ({error}));
+    if (!error) return;
+    if (attempt === delays.length || (status >= 400 && status < 500 && ![408,429].includes(status))) {
+      throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+  }
+}
+
 export async function record(set, year, subject, topic, finished) {
   let run = sessions.get(set);
   if (!run) {
@@ -24,11 +39,10 @@ export async function record(set, year, subject, topic, finished) {
       await finish(supabase, run.owner, year, subject, topic, 'practice', run.id);
       return;
     }
-    const {error} = await supabase.rpc('journal_lesson', {
+    await completion(supabase, 'journal_lesson', {
       owner_id: run.owner, level_id: String(year), area: subject, skill: topic,
       attempt_id: run.id, done: finished
     });
-    if (error) throw error;
   } catch {
     run.state = false;
     // A failed connection must never interrupt the lesson.
@@ -42,10 +56,9 @@ export async function countsOnly(client) {
 
 // Send only the topic and a stable completion reference. No answer payload.
 export async function finish(client, owner, level, area, skill, category, run) {
-  const {error}=await client.rpc('finish_journal_set',{
+  await completion(client,'finish_journal_set',{
     owner_id:owner, level_id:String(level), area, skill, category, run_id:run
   });
-  if(error)throw error;
 }
 
 export function finishExam(client, owner, course, activity, topic, mock, run) {

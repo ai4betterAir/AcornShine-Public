@@ -192,7 +192,7 @@
         if (allowed.error) throw allowed.error;
         if (!current()) return;
         if (!allowed.data) {if(oldBank){button.textContent='Start new assessment';button.onclick=newTest;button.disabled=false;return;}
-          const tracker=await import('./journal-practice.js?v=practice-d1e6b38cc5');
+          const tracker=await import('./journal-practice.js?v=practice-abe42e3b2f');
           if(await tracker.countsOnly(client)){
             if(!current())return;
             journal=tracker;

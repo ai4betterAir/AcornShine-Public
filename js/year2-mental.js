@@ -604,7 +604,7 @@
   }
   function recordPractice(items){
     const skill='lesson.'+lesson+'.'+(params.get('op')||'');
-    import('./journal-practice.js?v=practice-d1e6b38cc5').then(j=>j.record(items,year,'maths',skill,items.every(r=>r.picked===r.q.answer))).catch(()=>{});
+    import('./journal-practice.js?v=practice-abe42e3b2f').then(j=>j.record(items,year,'maths',skill,items.every(r=>r.picked===r.q.answer))).catch(()=>{});
   }
   function practice(unit){
     const i=unit.index.practice,items=unit.practice;
