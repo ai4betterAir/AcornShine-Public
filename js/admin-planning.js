@@ -113,6 +113,7 @@ function render(report,data,period,now,preview){
       ${metric('book','Learning groups',groups,'With enrolled students','violet')}
       ${metric('submissions','Submitted work',submitted,period,'honey')}
     </div>
+    <div id="examOverview"></div>
     <div class="report-grid">
       <section class="panel report-section"><h2>Students learning</h2><p>Distinct students with recorded learning activity</p>
         ${group([['Today',data.today],['This week',data.week],['This month',data.month]])}
@@ -140,7 +141,7 @@ function render(report,data,period,now,preview){
       <p>${preview?'Preview uses examples only.':'Visit, completion and API reporting started '+time.format(new Date(data.started))+' Sydney time.'} Earlier periods can be incomplete. Daily API totals use the selected time window, so the first and last days may be partial. Tokens reflect provider reports, not charges.</p>
     </details></div>`;
 }
-export async function showPlanning(host,{verify,isCurrent,client,tools,preview=false}){
+export async function showPlanning(host,{verify,isCurrent,client,tools,preview=false,showExams}){
   tools.innerHTML=`<label class="period">${icon('calendar')}<select id="planningPeriod" aria-label="Activity period">
     <option value="1">Last 24 hours</option><option selected value="7">Last 7 days</option><option value="28">Last 28 days</option>
     </select></label><button class="primary" id="refreshPlanning">${icon('refresh')}Refresh</button>`;
@@ -161,7 +162,10 @@ export async function showPlanning(host,{verify,isCurrent,client,tools,preview=f
       const data=preview?sample(days):await snapshot(client,days,now);
       if(!current())return;
       if(!preview)await verify();
-      if(current())render(report,data,select.selectedOptions[0].text,data.asOf||now,preview);
+      if(current()){
+        render(report,data,select.selectedOptions[0].text,data.asOf||now,preview);
+        await showExams?.(report.querySelector('#examOverview'),current);
+      }
     }catch{
       if(current())report.textContent='The overview could not load. Select Refresh to retry.';
     }finally{

@@ -1,5 +1,6 @@
+import {exams,examCards,activityLink,showLearning} from './admin-learning.js?v=1';
 import {mountPasswordChange} from './change-password.js?v=1';
-import {showPlanning,countryName} from './admin-planning.js?v=activity1';
+import {showPlanning,countryName} from './admin-planning.js?v=courses1';
 import {icon} from './admin-icons.js?v=1';
 let supabase;
 
@@ -15,6 +16,7 @@ let sessionCheck = 0;
 let selectedRole = 'teacher';
 let viewSequence = 0;
 const pages = [
+  ...exams.map(([,title,url])=>[title,url]),
   ['Home', 'index.html'], ['Resources', 'resources.html'], ['Student practice preview', 'practice.html?preview=1'], ['Year hubs', 'index.html#grades'],
   ['Subject hubs', 'subject.html?year=3&subject=english'],
   ['Sign In', 'sign-in.html'], ['Sign Up', 'sign-up.html'], ['About', 'about.html'],
@@ -22,14 +24,15 @@ const pages = [
 ];
 const views = {
   inbox: ['Inbox', 'Contact messages, support reports and connected email.'],
-  planning: ['Dashboard overview','Learning activity, visitors and countries across K–6.'],
+  planning: ['Dashboard overview','K–6, Selective, OC and NAPLAN activity, visitors and countries.'],
   overview: ['Quick links', 'Open a sample dashboard or a frequently used website page.'],
   previews: ['Dashboard previews', 'Open each experience to review its layout and navigation.'],
   pages: ['Website pages', 'Choose a year and subject to review the corresponding page.'],
   users: ['Users & roles', 'Search the 100 most recent profiles by name or masked email.'],
   'teacher-authority': ['Teacher approvals','Review teacher-only registration authority and revoke when needed.'],
   questions: ['Question banks', 'Review the learning activities and their source banks.'],
-  results: ['Results & activity', 'Find an assignment in the 100 most recent submissions.'],
+  results: ['Results & activity', 'The latest 100 assignment submissions.'],
+  learning: ['Learning records','Review saved work across K–6, Selective, OC and NAPLAN. Test accounts are excluded.'],
   password: ['Change password','Update the password for your own administrator account.'],
   design: ['Design settings', 'Review the shared palette and dashboard viewport styles.']
 };
@@ -114,13 +117,38 @@ function recordExplorer(users,rows){
   $('nextRecords').onclick=()=>{page++;display();};
   display();
 }
+function examLinks(code){
+  const [,title,url]=exams.find(e=>e[0]===code);
+  const n=code[1],naplan=code==='n3'||code==='n5';
+  const query=naplan?'exam=naplan&year='+n:'exam='+code;
+  const core=naplan?[
+    ['Numeracy','naplan-practice.html?year='+n],['Reading','subject.html?year='+n+'&subject=reading&exam=naplan'],
+    ['Writing','naplan-writing.html?year='+n],['Mock test','naplan-practice.html?year='+n+'&view=mock']
+  ]:code==='oc'?[
+    ['Maths','oc-practice.html'],['Reading','oc-reading.html'],['Thinking Skills','oc-thinking.html'],
+    ['Writing','oc-writing.html'],['Mock test','oc-mock.html']
+  ]:[
+    ['Maths','selective-practice.html?stream=math'],['Thinking Skills','selective-practice.html?stream=thinking'],
+    ['Reading','selective-reading-practice.html'],['Reading full tests','selective-reading-practice.html?topic=mixed&view=full'],
+    ['Writing','selective-writing.html'],['Mock test','selective-mock.html'],['Advanced Challenge','advanced-challenge.html?bank=ST']
+  ];
+  return [[title+' home',url],...core,...['Grammar','Spelling','Vocabulary'].map(s=>[s,s.toLowerCase()+'.html?'+query])];
+}
 function pageCatalogue() {
   const yearOptions = ['K','1','2','3','4','5','6'].map(year => `<option value="${year}" ${year === '3' ? 'selected' : ''}>${year === 'K' ? 'Kindergarten' : 'Year ' + year}</option>`).join('');
+  const examOptions=exams.map(([code,title])=>`<option value="${code}">${title}</option>`).join('');
   const subjects = [['maths','Maths'],['english','English'],['vocabulary','Vocabulary'],['science','Science'],['general-knowledge','General Knowledge']];
-  $('adminContent').innerHTML = `<h2>Year and subject pages</h2><div class="catalogue-controls"><label>Year<select id="catalogueYear">${yearOptions}</select></label><label>Subject<select id="catalogueSubject">${subjects.map(([id,label]) => `<option value="${id}">${label}</option>`).join('')}</select></label><a class="primary" id="catalogueOpen" target="_blank" rel="noopener">Open page ↗</a></div><h2>Popular pages</h2><div class="admin-catalogue">${linkList(pages)}</div><h2>Exam preparation and guides</h2><div class="admin-catalogue">${linkList([['OC','oc.html'],['Selective','selective.html'],['Year 3 NAPLAN','naplan.html?year=3'],['Year 5 NAPLAN','naplan.html?year=5'],['Parent guide','parents.html']])}</div>`;
-  const update = () => { $('catalogueOpen').href = 'subject.html?year=' + $('catalogueYear').value + '&subject=' + $('catalogueSubject').value; };
+  $('adminContent').innerHTML = `<h2>Year and subject pages</h2><div class="catalogue-controls"><label>Year or course<select id="catalogueYear">${yearOptions}${examOptions}</select></label><label>Subject<select id="catalogueSubject">${subjects.map(([id,label]) => `<option value="${id}">${label}</option>`).join('')}</select></label><a class="primary" id="catalogueOpen" target="_blank" rel="noopener">Open page ↗</a></div><h2>Popular pages</h2><div class="admin-catalogue">${linkList(pages)}</div><h2>Exam preparation and guides</h2><div class="admin-catalogue">${linkList([['OC','oc.html'],['Selective','selective.html'],['Year 3 NAPLAN','naplan.html?year=3'],['Year 5 NAPLAN','naplan.html?year=5'],['Parent guide','parents.html']])}</div>`;
+  const update=()=>{
+    const year=$('catalogueYear').value,exam=exams.find(([code])=>code===year);
+    const menu=$('catalogueSubject');
+    const links=exam?examLinks(year):subjects.map(([id,title])=>[title,'subject.html?year='+year+'&subject='+id,id]);
+    menu.replaceChildren(...links.map(([title,url,id])=>new Option(title,id||url)));
+    menu.onchange=()=>{$('catalogueOpen').href=links[menu.selectedIndex][1];};
+    menu.onchange();
+  };
   $('catalogueYear').onchange = update;
-  $('catalogueSubject').onchange = update;
+
   update();
 }
 function disableWorkspaceLinks(){
@@ -129,6 +157,7 @@ function disableWorkspaceLinks(){
 function lockWorkspace(message){
   disableWorkspaceLinks();
   $('inboxNav').hidden=true;
+  $('learningNav').hidden=true;
   $('inboxCount').textContent='';
   $('passwordNav').hidden=true;
   authorised=false;++viewSequence;++sessionCheck;
@@ -138,7 +167,7 @@ function lockWorkspace(message){
 }
 async function verifyAdminSession(){
   const {data,error}=await supabase.auth.getUser();
-  if(error||!trustedAdmin(data?.user)||data.user.id!==adminUserId)throw new Error('Administrator session is no longer valid.');
+  if(error||!trustedAdmin(data?.user)||data.user.id!==adminUserId||(!$('learningNav').hidden&&data.user.app_metadata.role!=='masteradmin'))throw new Error('Administrator session is no longer valid.');
   const state=await mfaState(supabase);
   if(state.mode!=='verified'&&(state.mode!=='setup'||requireMfa))throw new Error('Authenticator verification is required.');
   if(state.mode==='verified')requireMfa=true;
@@ -161,8 +190,9 @@ async function renderRecords(view, sequence) {
     ? (data || []).map(row => [row.full_name,maskEmail(row.email),row.role,row.status,row.year_level || '—',countryName(row.country)])
     : (data || []).map(row => [row.assignment_id,row.status,row.max_score && row.score!=null ? row.score + '/' + row.max_score : '—',row.submitted_at ? new Date(row.submitted_at).toLocaleDateString('en-AU') : '—']);
   recordExplorer(users,rows);
+  if(!users&&!$('learningNav').hidden)activityLink($('adminContent'));
 }
-async function showView(view) {
+async function showView(view,course='all') {
   if (!Object.hasOwn(views,view) || $('adminWorkspace').hidden) return;
   const sequence=++viewSequence;
   closeMenu(false);
@@ -184,6 +214,31 @@ async function showView(view) {
     if(authorised){
       try{await verifyAdminSession();}catch(error){if(sequence===viewSequence)lockWorkspace(error.message);return;}
       if(sequence!==viewSequence||!authorised)return;
+    }
+    const canReview=authorised&&requireMfa&&!$('learningNav').hidden;
+    const current=()=>sequence===viewSequence&&authorised&&canReview;
+    const request=async params=>{
+      if(!current())return;
+      try{
+        await verifyAdminSession();
+        if(!current())return;
+        let response;
+        try{response=await supabase.rpc('master_learning_activity',params);}catch{return;}
+        const {data,error}=response;
+        if(!current())return;
+        if(error?.code==='42501')throw Error('Access revoked');
+        await verifyAdminSession();
+        if(!current()||error)return;
+        return data;
+      }catch{
+        if(current())lockWorkspace('Learning records require verified Master Admin access.');
+      }
+    };
+    if(view==='learning'){
+      if(!canReview){host.textContent='Verified Master Admin sign-in required.';return;}
+      host.className='';
+      await showLearning(host,{current,request},course);
+      return;
     }
     if(view==='password'){
       if(!authorised){host.textContent='Sign in to change your password.';return;}
@@ -217,6 +272,10 @@ async function showView(view) {
     }
     if(view==='planning')return await showPlanning(host,{
       client:supabase,preview:previewOnly,tools:$('adminTools'),
+      showExams:async (target,active)=>{
+        const data=canReview?await request({p_summary:true}):null;
+        if(active())examCards(target,data?.summary,canReview);
+      },
       isCurrent:()=>sequence===viewSequence&&(authorised||previewOnly),
       verify:async()=>{try{await verifyAdminSession();}catch(error){if(sequence===viewSequence&&authorised)lockWorkspace('Administrator access could not be confirmed.');throw error;}}
     });
@@ -227,7 +286,7 @@ async function showView(view) {
       $('adminContent').innerHTML = `<h2>Review every experience</h2><div class="admin-catalogue">${linkList([['Student dashboard','dashboard.html?demo=student'],['Teacher dashboard','dashboard.html?demo=teacher'],['Parent dashboard','dashboard.html?demo=parent'],...pages])}</div>`;
     }
     if (view === 'questions') {
-      $('adminContent').innerHTML = `<h2>Learning content</h2><p>Open an activity or inspect its existing source bank.</p><div class="admin-catalogue">${linkList([['Maths activities','practice.html'],['English activities','english-practice.html'],['Science activities','science-practice.html'],['Country Capitals','country-capitals.html'],['Maths source','js/year3to5-bank.js?v=practice-5c4aaa5d97'],['English source','js/english-course-expansion.js?v=practice-5c4aaa5d97'],['Science source','js/science-bank.js?v=practice-5c4aaa5d97']])}</div>`;
+      $('adminContent').innerHTML = `<h2>Exam preparation</h2><div class="admin-catalogue">${exams.map(([code,title])=>`<details><summary>${title}</summary>${linkList(examLinks(code))}</details>`).join('')}</div><h2>Learning content</h2><p>Open an activity or inspect its existing source bank.</p><div class="admin-catalogue">${linkList([['Maths activities','practice.html'],['English activities','english-practice.html'],['Science activities','science-practice.html'],['Country Capitals','country-capitals.html'],['Maths source','js/year3to5-bank.js?v=practice-5c4aaa5d97'],['English source','js/english-course-expansion.js?v=practice-5c4aaa5d97'],['Science source','js/science-bank.js?v=practice-5c4aaa5d97']])}</div>`;
     }
     if (view === 'design') {
       $('adminContent').innerHTML = '<h2>Acorn &amp; Shine palette</h2><div class="palette"><span style="background:#09164d;color:white">Navy · #09164D</span><span style="background:#008578;color:white">Teal · #008578</span><span style="background:#f8b515">Gold · #F8B515</span></div><h2>Dashboard viewport</h2><p>Choose a device to open the dashboard preview.</p><div class="segmented"><button id="desktopPreview">Desktop</button><button id="mobilePreview">Mobile</button></div>';
@@ -264,7 +323,7 @@ async function initialise() {
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
   document.addEventListener('click',e=>{
     const trigger=e.target.closest('button[data-view]');
-    if(trigger){closeMenu(false);showView(trigger.dataset.view);}
+    if(trigger){closeMenu(false);showView(trigger.dataset.view,trigger.dataset.course);}
   });
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(sizePreview).observe($('dashboardPreview').parentElement);
   else window.addEventListener('resize',sizePreview);
@@ -318,6 +377,7 @@ async function initialise() {
   $('passwordNav').hidden=false;
   if(claim==='masteradmin'){
     $('inboxNav').hidden=false;
+    $('learningNav').hidden=!requireMfa;
     $('teacherAuthorityNav').hidden=!requireMfa;
     const updateInboxCount=async()=>{
       if(!authorised||document.hidden||$('inboxNav').getAttribute('aria-current'))return;
