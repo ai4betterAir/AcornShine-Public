@@ -534,10 +534,33 @@ function test(rows,seconds,again,save,mock=null){
     if(done||submitting)return;
     if(reviewing){update();review()}else display(i);
   }
-  function launch(connection,saved,seed){
+  let preparing=false;
+  async function launch(connection,saved,seed){
+    if(preparing)return;
     sync=connection;
+    // A random sample on the server must be reproduced before shuffling
+    // its positions on the client. Never apply old answers to another set.
+    if(mock.prepare){
+      preparing=true;start.disabled=true;
+      try{
+        await mock.prepare(seed);
+      }catch{
+        start.textContent='Retry loading this test';
+        return;
+      }finally{preparing=false;start.disabled=false}
+    }
     const set=sync.draw(mock.generate);
-    if(!set)return;
+    if(!set){
+      if(mock.prepare&&saved&&!landing.querySelector('.rs-new-paper')){
+        const fresh=button('Start a new test',()=>{
+          if(!window.confirm('A new test will replace the saved attempt. Continue?'))return;
+          fresh.remove();
+          sync.restart();
+        },'rs-new-paper');
+        landing.append(block('p','','This older paper cannot be reconstructed. Your score or progress is unchanged.'),fresh);
+      }
+      return;
+    }
     rows=set;
     if(full){
       order=mock.order(seed);
@@ -853,7 +876,11 @@ export async function exam(){
     test(set,mixed?2100:topic==='quick'?1200:set.length*75,()=>location.reload(),(score,total)=>{
       save?.('test',score,total);
       remember('skillup-'+(oc?'oc':'selective')+'-reading-last',{score,total,pct:Math.round(score*100/total),date:new Date().toISOString()});
-    },{course:oc?'oc':'selective',topic,generate,auto:params.has('start'),refresh:independentTest?async()=>{const next=await acornDraw({kind:'read-assessment',course:'selective',topic,test:true,assessment:'v2'});rows.splice(0,rows.length,...mapAssessmentRows(next));}:null});
+    },{course:oc?'oc':'selective',topic,generate,auto:params.has('start'),prepare:oc&&mixed?async seed=>{
+      const samePool=await acornDraw({kind:'read',topic,seed});
+      if(!Array.isArray(samePool)||samePool.length<set.length)throw Error('Incomplete reading set');
+      rows.splice(0,rows.length,...mapAssessmentRows(samePool));
+    }:null,refresh:independentTest?async()=>{const next=await acornDraw({kind:'read-assessment',course:'selective',topic,test:true,assessment:'v2'});rows.splice(0,rows.length,...mapAssessmentRows(next));}:null});
   }else if(vocabulary){
     const warmups=models.map(m=>({title:label,kind:label,topic,text:m.passage,prompt:m.question,
       answer:m.choices[0],options:shuffle(m.choices),tip:m.steps.join(' '),art:examArt(m.passage),key:groupKey+topic}));
