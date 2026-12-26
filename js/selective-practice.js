@@ -499,6 +499,11 @@ function showMockIntro(){
  mockRunning=false;
  clearInterval(mockTimer);mockSeconds=mockDuration();$('mockIntro').hidden=false;$('mockQuiz').hidden=true;$('mockResult').hidden=true;tick();
  if(view!=='mock'||!['thinking','writing'].includes(stream))return;
+ if(exam==='oc'&&stream==='thinking'){
+   const label=topic==='mixed'?'':thinking().find(entry=>entry[0]===topic)?.[2];
+   $('mockTitle').textContent=label?'OC Thinking Skills · '+label:'30-question OC Thinking Skills Mock';
+   $('mockIntroText').textContent=(label?'30 questions on '+label+'.':'Mixed OC practice questions.')+' No hints. Move between questions before finishing.';
+ }
  const button=$('startMock');
  button.onclick=()=>startMock();
  window.MockProgress?.bind({course:exam,paper:stream==='thinking'?'thinking':'words',
