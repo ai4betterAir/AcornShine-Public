@@ -9,7 +9,13 @@ const strands=[
 function strandFor(id){return strands.find(s=>s.topics.has(id))||strands[0]}
 function topicMeta(id){return topicList().find(x=>x[0]===id)}
 function journey(stage){document.querySelectorAll('.journey-step').forEach(x=>x.classList.toggle('active',x.dataset.step===stage))}
-function switchMode(m){document.querySelectorAll('.mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('learnPanel').hidden=m!=='learn';$('quiz').hidden=m!=='practice';$('testPanel').hidden=m!=='test';journey(m);if(m==='learn')guide();if(m==='practice')resetExplain();if(m==='test')showTestIntro()}
+function switchMode(m){
+  const title=$('mathsTopicTitle');
+  if(title){
+    const subject=cfg[grade].label+' Maths';
+    title.textContent=m==='test' ? subject+' test' : subject+' · '+topicName();
+  }
+  document.querySelectorAll('.mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('learnPanel').hidden=m!=='learn';$('quiz').hidden=m!=='practice';$('testPanel').hidden=m!=='test';journey(m);if(m==='learn')guide();if(m==='practice')resetExplain();if(m==='test')showTestIntro()}
 function pinLearn(){document.body.classList.add('focus-learn');window.scrollTo({top:0,behavior:'smooth'})}
 function buildStrand(strand,items,index){const d=document.createElement('details');d.className='topic-strand';d.open=index===0||items.some(x=>x[0]===topic);const s=document.createElement('summary');s.innerHTML=`<span class="strand-icon">${strand.icon}</span><span><b>${strand.name}</b><small>${strand.desc}</small></span><i>⌄</i>`;d.appendChild(s);const grid=document.createElement('div');grid.className='strand-grid';items.forEach(x=>{const b=document.createElement('button');b.className='p-topic '+(x[0]===topic?'active':'');b.dataset.topic=x[0];b.innerHTML=`<b>${x[1]}</b><strong>${x[2]}</strong><span>${x[3]}</span>`;b.onclick=()=>{document.querySelectorAll('.p-topic').forEach(z=>z.classList.remove('active'));b.classList.add('active');topic=x[0];history.replaceState(null,'',`maths-practice.html?grade=${encodeURIComponent(grade)}&topic=${encodeURIComponent(topic)}&focus=1`);buildSet();guide();switchMode('learn');pinLearn()};grid.appendChild(b)});d.appendChild(grid);return d}
 buildTopics=function(){const list=topicList(),host=$('topicGrid');if(!list.some(x=>x[0]===topic))topic=list[0][0];host.innerHTML='';$('topicHeading').textContent=`${cfg[grade].label} Maths`;$('topicIntro').textContent=`${list.length-1} learning topics organised into four clear strands. Choose a topic and start with Learn.`;strands.forEach((s,i)=>{const items=list.filter(x=>s.topics.has(x[0]));if(items.length)host.appendChild(buildStrand(s,items,i))});

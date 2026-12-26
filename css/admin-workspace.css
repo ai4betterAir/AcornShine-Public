@@ -43,6 +43,9 @@ small,p,.caption,.report-meta{color:var(--muted);font-size:14px}
 #adminSignOut:hover,.outline:hover{background:#f4f7fb;border-color:#acbfd1}
 #adminSignOut svg{width:17px}
 main{padding:28px clamp(18px,3vw,48px) 46px;max-width:1540px;margin:auto}
+/* The status can remain open alongside the dashboard in preview mode. */
+#adminAccessTitle{margin-bottom:16px}
+#adminMain:has(> #adminWorkspace:not([hidden])) > #adminAccessTitle{display:none}
 #adminGate{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:#fff6e0;color:#744d14;padding:12px 18px;border-radius:12px;font-size:14px;margin-bottom:22px}
 #adminGate.preview{color:#274977;background:#e5effc}
 #adminGate a{margin-left:auto;text-decoration:underline;color:inherit}

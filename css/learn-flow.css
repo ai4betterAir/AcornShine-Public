@@ -1,4 +1,13 @@
 body.focus-learn .practice-hero{display:none}
+/* Kindergarten and Year 1 supply their own visible lesson headings. */
+#mathsTopicTitle{display:none}
+body.focus-learn:not(.kindy-live):not(.year1-topic-live) #mathsTopicTitle{
+  display:block;
+  margin:0 0 14px;
+  color:#263a60;
+  font:600 clamp(1.25rem,2.5vw,1.8rem)/1.2 Fredoka,Nunito,sans-serif;
+  overflow-wrap:anywhere;
+}
 body.focus-learn .topic-picker{order:2;max-height:220px;overflow:auto;margin:12px auto 28px;padding:12px 16px}
 body.focus-learn .learning-workspace{order:1;margin-top:12px}
 .practice-main{display:flex;flex-direction:column}
