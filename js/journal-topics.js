@@ -8,7 +8,7 @@ export const modes = ['practice','test','full'];
 export const empty = () => ({finished:0});
 const school = level => /^[K1-6]$/.test(level);
 export function areas(level, records) {
-  const standard = school(level) ? ['maths','english','writing','science','knowledge']
+  const standard = school(level) ? ['maths','english','writing','thinking','science','knowledge']
     : ['maths','english','writing',...(['selective','oc'].includes(level)?['thinking']:[]),...(level==='oc'?['combined']:[])];
   return [...new Set([...standard,...records.filter(r=>r.course===level).map(r=>r.subject)])];
 }
@@ -24,12 +24,41 @@ const readable = text => text.replace(/[_.:-]+/g,' ').replace(/^./,x=>x.toUpperC
 const practiceLink = (year,subject,id) => 'student-practice.html?'+
   new URLSearchParams({year,subject,topics:JSON.stringify([id])});
 const examMaths = {
-  selective:()=>import('./reasoning-topics.js?v=arith1'), oc:()=>import('./oc-maths.js?v=practice-a3d1bdce5c'),
-  n3:()=>import('./naplan-three.js?v=practice-a3d1bdce5c'), n5:()=>import('./naplan-five.js?v=practice-a3d1bdce5c')
+  selective:()=>import('./reasoning-topics.js?v=arith1'), oc:()=>import('./oc-maths.js?v=practice-16434bfe19'),
+  n3:()=>import('./naplan-three.js?v=practice-16434bfe19'), n5:()=>import('./naplan-five.js?v=practice-16434bfe19')
 };
 export const operations = ['Addition','Subtraction','Multiplication','Division'];
 export const writingPage = level => school(level) ? 'english-writing.html?grade='+level :
   level.startsWith('n') ? 'naplan-writing.html?year='+level[1] : level+'-writing.html';
+
+// These activities already save under Maths. Reuse their results in the
+// Thinking Skills view without writing a second completion.
+const reasoningIds=new Set(['patterns','compare','number-order','shapes','missing','position',
+  'chance','data','wordproblems','g2datagraphs','g2geometry','g2fractionschance','g2advanceddata',
+  'g2advancedgeometry','geometry','equations','ratio','rate','algebra','ratiopercent']);
+const advancedSizes={'5M':30,'5T':20,'6M':40,'6T':30,SM:60,ST:60};
+
+export async function homeworkTopics(items){
+  const banks=new Map();
+  const sections={reading:'Reading',maths:'Maths',thinking:'Thinking Skills'};
+  return Promise.all(items.map(async item=>{
+    if(!item.topics?.length)return [];
+    const key=item.level+'|'+item.subject;
+    if(school(item.level)&&['Maths','English','Science','General Knowledge'].includes(item.subject)&&!banks.has(key)){
+      banks.set(key,import('./student-practice-bank.js?v=practice-16434bfe19')
+        .then(m=>m.getPracticeBank(item.level,item.subject))
+        .then(bank=>new Map(bank.topics.map(t=>[t.id,t.label.replace(/^\d+\.\s*/,'')])))
+        .catch(()=>null));
+    }
+    const bank=await banks.get(key);
+    return item.topics.map(id=>{
+      if(item.subject==='Maths'&&/^arithmetic-[0-3]$/.test(id))return operations[Number(id.at(-1))];
+      if(Object.hasOwn(sections,id))return sections[id];
+      if(item.subject==='Writing'&&id==='custom')return 'Custom writing';
+      return bank?.get(id)||readable(id);
+    });
+  }));
+}
 
 export async function topicRows(level, area, records, pieces=[]) {
   const rows = [], keys = new Map(), names = new Map();
@@ -45,6 +74,11 @@ export async function topicRows(level, area, records, pieces=[]) {
     add('casual','Casual writing',page+'#casual','Write');
     if (level==='selective') add('guided','Guided writing',page+'#guided','Write');
     add('timed','Full writing',page+'#full','Open');
+    if(level==='selective'){
+      await import('./selective-writing-vocab-bank.js?v=practice-16434bfe19');
+      for(const [id,,name] of window.SKILLUP_WRITING_VOCAB.topics)
+        add(id,'Writing vocabulary · '+name,'selective-practice.html?stream=writing&view=practice&topic='+encodeURIComponent(id));
+    }
   } else if (school(level) && area!=='thinking') {
     if(area==='maths') {
       await import('./maths-path.js');
@@ -53,7 +87,7 @@ export async function topicRows(level, area, records, pieces=[]) {
       }
     }
     const subject=subjects[area];
-    const {getPracticeBank}=await import('./student-practice-bank.js?v=practice-a3d1bdce5c');
+    const {getPracticeBank}=await import('./student-practice-bank.js?v=practice-16434bfe19');
     const {topics}=await getPracticeBank(level,subject);
     for(const {id,label} of topics) {
       let name=label.replace(/^\d+\.\s*/,'');
@@ -64,6 +98,7 @@ export async function topicRows(level, area, records, pieces=[]) {
         if(id==='g2subtract2'||/^Subtraction to /i.test(name))name='Subtraction';
       }
       const row=names.get(labelKey(name))||add(id,name,practiceLink(level,subject,id));
+      if(area==='maths'&&reasoningIds.has(id))row.reasoning=true;
       keys.set(id,row);
       keys.set('hash.'+paperId(id),row);
       if(area==='science'){
@@ -94,13 +129,16 @@ export async function topicRows(level, area, records, pieces=[]) {
     add('mixed','Mixed maths',base+'topic=mixed&view=mock','Open test');
   } else if (area==='combined') {
     add('mixed','Full OC exam','oc-mock.html','Open');
-  } else if (area==='thinking' && !school(level)) {
-    await import('./selective-thinking-bank.js?v=practice-a3d1bdce5c');
+  } else if (area==='thinking' && school(level)) {
+    const maths=await topicRows(level,'maths',records);
+    rows.push(...maths.filter(r=>r.reasoning||/patterns|challenge problems|multi-step challenges/i.test(r.label)));
+  } else if (area==='thinking') {
+    await import('./selective-thinking-bank.js?v=practice-16434bfe19');
     const base='selective-practice.html?stream=thinking&'+(level==='oc'?'exam=oc&':'');
     for(const [id,,name] of window.SKILLUP_THINKING.topics)add(id,name,base+'view=practice&topic='+id);
     add('mixed','Mixed thinking skills',base+'view=mock','Open test');
   } else if (area==='english' && ['oc','selective'].includes(level)) {
-    await import('./selective-reading-bank.js?v=practice-a3d1bdce5c');
+    await import('./selective-reading-bank.js?v=practice-16434bfe19');
     const base=level==='selective'?'selective-reading-practice.html?':'selective-practice.html?exam=oc&stream=reading&';
     for(const [i,[id,,name]] of window.SKILLUP_READING.topics.entries())
       add(id,name,base+'topic='+id+'&view=practice','Practise',['reading.'+level+'.'+i]);
@@ -113,10 +151,17 @@ export async function topicRows(level, area, records, pieces=[]) {
         add('full-reading.'+id,'Full test '+id.slice(2)+' · '+title,base+'topic=mixed&view=full&paper='+id,'Open');
     }
   }
+  if((area==='thinking'||area==='maths')&&['5','6','selective'].includes(level)){
+    const bank=(level==='selective'?'S':level)+(area==='thinking'?'T':'M');
+    for(let n=1;n<=advancedSizes[bank];n++){
+      add('advanced.v1.'+bank+'.'+n,'Advanced '+(area==='thinking'?'logic':'maths')+' · Set '+n,
+        'advanced-challenge.html?bank='+bank+'&set='+n);
+    }
+  }
   for (const r of records) {
     if(!r.finished || r.course!==level || r.subject!==area || !modes.includes(r.mode))continue;
     const id=r.topic.replace(/\.(quality1|sep2|think[34]|arith[23]|oc2|sg2)$/,'')
-      .replace(/^(ac[134]:|oc2:)?(mix|5|6):/,'');
+      .replace(/^(ac[134]:|oc2:)/,'').replace(/^(mix|5|6):/,'');
     let row=keys.get(id);
     const skill=/^(reading|spelling|grammar|vocabulary)\.([^.]+)\.(\d+)$/.exec(id);
     if(skill&&!row) {

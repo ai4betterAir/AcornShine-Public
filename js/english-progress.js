@@ -39,7 +39,7 @@ export function progressStore(subject,scope=''){
         const access=await client.rpc('practice_cloud_allowed');
         if(access.error)throw access.error;
         if(!access.data){
-          const journal=await import('./journal-practice.js?v=practice-a3d1bdce5c');
+          const journal=await import('./journal-practice.js?v=practice-16434bfe19');
           const counts=await journal.countsOnly(client);
           client=null;
           status(counts?'Finished sets count in My journal. Answers stay on this device.':'Account sync requires an approved student account');
@@ -86,7 +86,7 @@ export function progressStore(subject,scope=''){
     }else if(!['practice','test','year'].includes(kind))return;
     const level=course==='writing'?'selective':String(course).replace(/^(intro|short|library|reading)-/,'');
     const {supabase}=await import('./supabase-client.js?v=20260927');
-    const journal=await import('./journal-practice.js?v=practice-a3d1bdce5c');
+    const journal=await import('./journal-practice.js?v=practice-16434bfe19');
     if(!await journal.countsOnly(supabase))return;
     await journal.finish(supabase,owner,level,'english',subject+'.'+course+'.'+topic,
       kind==='year'?'full':kind==='test'?'test':'practice',crypto.randomUUID());

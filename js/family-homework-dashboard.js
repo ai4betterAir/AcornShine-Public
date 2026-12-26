@@ -1,11 +1,11 @@
 import {deadlineTime,watchDeadlines} from './homework-deadlines.js?v=1';
 import {assignmentGroup} from './teacher-dashboard-model.js?v=scope2';
 import {sameChildScope} from './parent-dashboard-model.js';
-import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=deadline1';
+import {loadAssignmentActivity, renderAssignmentBoard} from './assignment-board.js?v=practice-16434bfe19';
 import {ensureTeacherGroups} from './teacher-groups-api.js';
 import {supabase, getProfile, friendlyError} from './supabase-client.js?v=profile-setup-fix';
-import {examProgrammes, getExamHomeworkBank, makeExamHomework} from './exam-homework-bank.js?v=practice-a3d1bdce5c';
-import {subjects, getHomeworkBank, makeHomework} from './homework-bank.js?v=practice-a3d1bdce5c';
+import {examProgrammes, getExamHomeworkBank, makeExamHomework} from './exam-homework-bank.js?v=practice-16434bfe19';
+import {subjects, getHomeworkBank, makeHomework} from './homework-bank.js?v=practice-16434bfe19';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let profile, children = [], classList = [], classMembers = [], bank, bankVersion = 0, busy = false, publishUnconfirmed=false;
 const assignmentPreview = new URLSearchParams(location.search).has('homework-preview');
@@ -446,6 +446,11 @@ function mountBoards() {
   for(const section of ['overviewSection','workSection']){
     const panel=document.createElement('article');panel.className='panel family-homework-panel';
     panel.innerHTML=`<div class="panel-heading"><div><h2>Assignment board</h2><p class="panel-subtitle">${profile.role==='student'?'See who sent your work, what is due and what you have submitted.':'See new assignments and completed submissions together.'}</p></div>${profile.role!=='student'?'<button class="primary-button" data-family-homework-open disabled type="button">＋ Assign homework</button>':''}</div><p data-assignment-setup role="status"></p><div data-family-homework-list>Loading assignment activity…</div>`;
+    const params=new URLSearchParams(location.search);
+    if(section==='workSection'&&['parent','teacher'].includes(profile.role)&&
+       params.get('section')==='journal'&&params.get('tab')==='assignments'){
+      panel.querySelector('[data-family-homework-list]').dataset.boardFilter='completed';
+    }
     if(section==='overviewSection' && ['parent','teacher'].includes(profile.role)){
       const actions=document.querySelector('.dashboard-header-actions');
       const assign=panel.querySelector('[data-family-homework-open]');

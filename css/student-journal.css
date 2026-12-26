@@ -103,3 +103,8 @@ body[data-view=journal] .dashboard-header-actions {display:none}
   .jj-small {font-size:12px;white-space:normal;display:block;min-height:18px}
   .jj-row {gap:4px}
 }
+
+#studentJournal .jj-topic-filter {width:fit-content;max-width:100%;margin:10px 0 16px}
+#studentJournal .jj-topic-filter select {width:100%;min-width:0;max-width:min(100%,32rem);text-overflow:ellipsis}
+#jj-related {padding:12px 15px;background:#eef5fd;border-radius:12px;color:#183350}
+#studentJournal #jj-related button {margin-block:4px}

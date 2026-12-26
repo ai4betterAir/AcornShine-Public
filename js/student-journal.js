@@ -1,4 +1,4 @@
-import {operations,levels,subjects,areas,modes,topicRows,suggestion,writingPage} from './journal-topics.js?v=practice-a3d1bdce5c';
+import {homeworkTopics,levels,subjects,areas,modes,topicRows,suggestion,writingPage} from './journal-topics.js?v=practice-16434bfe19';
 
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const headings=['Practice','Tests','Full tests'];
@@ -20,14 +20,14 @@ const date=new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'nu
 function submittedWork(items, titles) {
   if(!items.length)return `<p class="jj-empty">No submissions yet. Your finished assignments and homework will appear here.</p>
     <button type="button" data-work>My work →</button>`;
-  return `<ol class="jj-submissions" role="list">${items.map((item,i)=>{
+  const labels=[...new Set(items.flatMap(item=>item.labels))].sort((a,b)=>a.localeCompare(b,'en-AU'));
+  const filter=labels.length>1?`<label class="jj-topic-filter">Homework topic
+    <select id="jj-topic"><option value="">All topics</option>${labels.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label>`:'';
+  return filter+`<ol class="jj-submissions" role="list">${items.map((item,i)=>{
     const homework=item.source==='homework';
     const kind=homework?'Homework':'Assignment';
     const area=[levels[item.level],item.subject,kind].filter(Boolean).join(' · ');
-    const names=(item.topics||[]).map(t=>{
-      if(item.subject==='Maths'&&/^arithmetic-[0-3]$/.test(t))return operations[Number(t.at(-1))];
-      return t.replace(/[-_:]/g,' ').replace(/^./,c=>c.toUpperCase());
-    });
+    const names=item.labels;
     const detail=homework?names.join(', '):titles.get(item.id);
     const sent=date.format(new Date(item.sent));
     const link=homework
@@ -74,6 +74,7 @@ export function mountJournal(host, client, owner, year, demo, work=()=>({})) {
     <div id="jj-view" hidden>
       <div id="jj-assignments" hidden></div>
       <div id="jj-subject">
+      <div id="jj-related" hidden></div>
       <div id="jj-totals"></div><p id="jj-write" hidden></p><div id="jj-next"></div>
       <div class="jj-tools"><label class="jj-search">Find a topic <input type="search" id="jj-find" placeholder="Search topics"></label>
         <label>Show <select id="jj-sort"><option value="all">All topics</option><option value="least">Fewest finished first</option><option value="new">None finished</option><option value="used">Finished</option></select></label></div>
@@ -85,6 +86,17 @@ export function mountJournal(host, client, owner, year, demo, work=()=>({})) {
   const get=key=>host.querySelector('#jj-'+key);
   const tabs=host.querySelector('.jj-tabs');
   get('level').value=level;
+  function filterWork(){
+    const selected=get('topic')?.value;
+    let visible=0;
+    for(const [i,row] of get('assignments').querySelectorAll('li').entries()){
+      row.hidden=Boolean(selected&&!submitted[i].labels.includes(selected));
+      if(!row.hidden)row.querySelector('.jj-number').textContent=String(++visible);
+    }
+    get('status').textContent=visible+' of '+submitted.length+' submitted';
+    get('status').className='jj-sr';
+  }
+  get('assignments').onchange=filterWork;
   function filter(){
     const key=get('find').value.trim().toLowerCase(), order=get('sort').value;
     const count=row=>modes.reduce((n,m)=>n+row[m].finished,0);
@@ -96,6 +108,13 @@ export function mountJournal(host, client, owner, year, demo, work=()=>({})) {
     get('status').className='jj-sr';
   }
   function report(){
+    const related=get('related');
+    related.hidden=area!=='thinking'||!/^([K1-6])$/.test(level);
+    if(!related.hidden){
+      const course=level==='4'?'oc':['5','6'].includes(level)?'selective':null;
+      related.innerHTML='Reasoning activities shared with Maths show the same results here.'+
+        (course?` <button type="button" data-jump-to="${course}|thinking">See ${levels[course]} Thinking Skills →</button>`:'');
+    }
     get('totals').innerHTML=modes.map((m,i)=>{
       const sum=rows.reduce((n,row)=>n+row[m].finished,0);
       return `<div><h3>${headings[i]}</h3><b>${sum}</b> finished</div>`;
@@ -134,11 +153,12 @@ export function mountJournal(host, client, owner, year, demo, work=()=>({})) {
     if(assignments){
       const html=`<h3>Submitted work (${submitted.length})</h3>`+submittedWork(submitted,titles);
       if(html!==lastWork){
+        const selected=get('topic')?.value;
         get('assignments').innerHTML=html;
+        if(selected&&get('topic')&&submitted.some(item=>item.labels.includes(selected)))get('topic').value=selected;
         lastWork=html;
       }
-      get('status').textContent=submitted.length+' submitted';
-      get('status').className='jj-sr';
+      filterWork();
       get('view').hidden=false;
       return;
     }
@@ -165,7 +185,7 @@ export function mountJournal(host, client, owner, year, demo, work=()=>({})) {
   get('assignments').onclick=e=>{
     if(e.target.closest('[data-work]'))document.querySelector('[data-section="work"]')?.click();
   };
-  get('summary').onclick=e=>{
+  get('related').onclick=get('summary').onclick=e=>{
     const target=e.target.dataset.jumpTo;
     if(!target)return;
     [level,area]=target.split('|');
@@ -246,8 +266,12 @@ export function mountJournal(host, client, owner, year, demo, work=()=>({})) {
         savedPieces=result.data||[];
         retryTitles=Boolean(result.error);
       }
+      const workItems=(data.submitted||[]).filter(item=>item.sent&&Number.isFinite(Date.parse(item.sent)))
+        .sort((a,b)=>Date.parse(b.sent)-Date.parse(a.sent)||String(a.id).localeCompare(String(b.id)));
+      const labels=await homeworkTopics(workItems);
+      if(!active)return;
       records=data.rows;
-      submitted=data.submitted||[];
+      submitted=workItems.map((item,i)=>({...item,labels:labels[i]}));
       titles=new Map(assignments.map(a=>[a.id,a.title]));
       pieces=savedPieces;
       snapshot=retryTitles?null:next;

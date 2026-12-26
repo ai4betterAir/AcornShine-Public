@@ -1,4 +1,4 @@
-import {validSession} from './student-practice-model.js?v=practice-a3d1bdce5c';
+import {validSession} from './student-practice-model.js?v=practice-16434bfe19';
 const storageOrNull=()=>{try{return window.localStorage;}catch{return null;}};
 export function practiceStore(client,owner,storage=storageOrNull()){
   const prefix='acorn-practice:'+owner+':',indexKey=prefix+'index',clearMarkerKey='acorn-practice-cleared:'+owner;
@@ -48,7 +48,7 @@ export function practiceStore(client,owner,storage=storageOrNull()){
     if(!validSession(row,owner))throw new Error('Invalid practice session');
     if(!await allowed()){
       if(!browserOnly && row.state.checked.every(Boolean) && await sameAccount()){
-        const journal=await import('./journal-practice.js?v=practice-a3d1bdce5c');
+        const journal=await import('./journal-practice.js?v=practice-16434bfe19');
         if(await journal.countsOnly(client)){
           const subject=row.subject==='General Knowledge'?'knowledge':row.subject.toLowerCase();
           await journal.finish(client,owner,row.year_level,subject,

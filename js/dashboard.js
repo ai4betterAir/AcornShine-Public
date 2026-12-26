@@ -900,7 +900,7 @@ async function openJournal(){
  try {
   if(!refreshJournal){
    host.textContent='Opening your journal…';
-   const {mountJournal}=await import('./student-journal.js?v=practice-a3d1bdce5c');
+   const {mountJournal}=await import('./student-journal.js?v=practice-16434bfe19');
    if(dashboardLocked)return;
    refreshJournal??=mountJournal(host,supabase,user.id,profile.year_level,Boolean(demoRole),()=>({assignments,submissions}));
   }
@@ -911,6 +911,10 @@ async function openJournal(){
 }
 function setupDashboardNavigation(){
  $('journalNav').hidden=profile.role!=='student';
+ const params=new URLSearchParams(location.search);
+ if(['parent','teacher'].includes(profile.role)&&params.get('section')==='journal'&&params.get('tab')==='assignments'){
+   queueMicrotask(()=>showSection('work',$('workNav').textContent));
+ }
  if(profile.role==='student'){
   $('openJournal').hidden=false;
   $('openJournal').onclick=()=>$('journalNav').click();
