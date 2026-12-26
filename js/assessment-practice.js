@@ -111,7 +111,7 @@ if(['naplan5','naplan3','oc4'].includes(lockedMode)&&new URLSearchParams(locatio
   fallback.searchParams.set('bank','original');
   window.topicLayoutReady=Promise.all([
     lockedMode==='oc4'?import('./oc-maths.js?v=practice-16434bfe19'):requestedYear==='3'?import('./naplan-three.js?v=practice-16434bfe19'):import('./naplan-five.js?v=practice-16434bfe19'),
-    import('./reasoning-workspace.js?v=practice-16434bfe19')
+    import('./reasoning-workspace.js?v=practice-b1102d25d9')
   ]).then(async ([course])=>{
     document.querySelector('link[href*="assessment-practice.css"]')?.remove();
     await window.openReasoning(buildPool(lockedMode),null,course);

@@ -363,24 +363,36 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   }
   async function round(sync){
     let at=sync?.at||0,score=sync?.score||0;
+    // Signed-in mixed sets have a finite saved bank. Guests can keep
+    // drawing random questions. Only an explicit restart replaces a score.
+    const savedMix=mixed&&!!sync;
+    const size=mixed&&!profile?35:20;
+    function finishPractice(){
+      reset();
+      panel.innerHTML='<h3 tabindex="-1">Practice complete</h3><p>'+score+' of '+size+' correct</p>'+
+        actions(button('again','Practise again'),`<a class="gold" href="${url(topic,'mock')}">Take a test →</a>`);
+      find('#again').onclick=sync?()=>sync.restart():practice;
+      find('h3',panel).focus({preventScroll:true});
+    }
+    if(savedMix&&sync.complete){finishPractice();return}
     let items=await useSet(mixed?'mock':'practice',sync);
  async function show(){
       reset();
       let picked=sync?.picked??-1;
       if(mixed&&!sync&&!items.length)items=await useSet('mock');const q=current=mixed&&!sync?items.pop():items[at];
       const typed=typedAt(q,at);
-      panel.innerHTML=`<div class="mr-row"><b>${icon(mixed?'mix':'practice')}${mixed?'Random question':'Question '+(at+1)+' of 20'}</b>
+      panel.innerHTML=`<div class="mr-row"><b>${icon(mixed?'mix':'practice')}${mixed&&!savedMix?'Random question':'Question '+(at+1)+' of '+size}</b>
         <span class="mr-badge">${mixed?esc(label(q)):score+' correct'}</span>${button('saveQ',icon('mark'))}</div>
         ${mixed?'':progress(at,20)}${prompt(q)}${typed?'<div class="short-answer"></div>':choices(q)}
         <div class="mr-hint" hidden></div><div class="mr-feedback" role="status"></div>
-        ${actions(button('hint',icon('hint')+' Show hint'),button('check','Check answer','gold'),button('next',!mixed&&at===19?'Finish':'Next'))}
+        ${actions(button('hint',icon('hint')+' Show hint'),button('check','Check answer','gold'),button('next',(!mixed||savedMix)&&at===size-1?'Finish':'Next'))}
         <div class="mr-explain"></div>`;
       if(mixed)extra.innerHTML=`<div class="mr-explore"><strong>${icon('book')} ${esc(label(q))}</strong>
         <a href="${url(q.id,'explore')}">Explore</a>
         <a class="navy" href="${url(q.id,'practice')}">Practice</a><a href="${url(q.id,'mock')}">Test</a></div>`;
       bookmark(q);
       const check=find('#check'),next=find('#next'),feedback=find('.mr-feedback'),hint=find('#hint'),note=find('.mr-hint');
-      next.disabled=!mixed;
+      next.disabled=!mixed||savedMix;
       note.textContent=q.hint||'Identify the known amounts and the missing value.';
       if(q.arithmetic){const clue={sel_addition_advanced:'Combine the known parts. For a missing addend, subtract the known parts from the total.',sel_subtraction_advanced:'Find the difference or work backwards. For a transfer, remember that both quantities change.',sel_multiplication_advanced:'Split a factor into useful parts, or determine the size and number of equal groups.',sel_division_advanced:'Find the number or size of equal groups. Decide what the remainder means in this question.'};if(clue[topic])note.textContent=clue[topic];}
       hint.setAttribute('aria-expanded','false');
@@ -413,7 +425,9 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
         });
         feedback.textContent=ok?'Correct!':(response?.help?response.help+' ':'')+'The correct answer is '+q.answer+'.';
         feedback.classList.add(ok?'right':'wrong');
-        check.disabled=true;next.disabled=false;hint.hidden=true;find('#saveQ').hidden=false;bookmark(q);note.hidden=true;
+        check.disabled=true;next.disabled=false;hint.hidden=true;find('#saveQ').hidden=false;bookmark(q);
+        if(savedMix)next.textContent=sync.complete?'Finish':'Next';
+        note.hidden=true;
         const box=find('.mr-explain');
         if(q.method){
           box.innerHTML=`<div class="mr-row"><b>How it works</b>${listenButton()}</div>${teaching(q)}`;
@@ -428,14 +442,17 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
       check.onclick=()=>mark(false);
       if(sync?.mark(at))mark(true);
       next.onclick=()=>{
-        at++;
-        if(sync&&mixed&&at===items.length){sync.restart();return}
-        if(!mixed&&at===20){
-          reset();
-          panel.innerHTML=`<h3>Practice complete</h3><p>${score} of 20 correct</p>`+
-            actions(button('again','Practise again'),`<a class="gold" href="${url(topic,'mock')}">Take a test →</a>`);
-          find('#again').onclick=sync?()=>sync.restart():practice;
-        }else{sync?.move(at);show()}
+        if(savedMix){
+          if(sync.complete){finishPractice();return}
+          // Earlier versions allowed skipping. Return to the next unanswered
+          // question so a partially saved set can still be completed.
+          for(let step=0;step<size;step++){
+            at=(at+1)%size;
+            if(!sync.mark(at))break;
+          }
+        }else if(++at===size&&!mixed){finishPractice();return}
+        sync?.move(at);
+        show();
       };
     }
     show();

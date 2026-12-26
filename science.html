@@ -3,7 +3,12 @@
 <head><script src="js/practice-service.js?v=sg2"></script><script src="js/year-tests.js?v=yt2"></script>
 <style>
 html.sg-starting .science-hero,html.sg-starting #work{display:none!important}
-#sg-startup{display:none;margin:1.25rem auto;padding:1rem;max-width:72rem}
+#sg-startup{display:none;box-sizing:border-box;margin:1.25rem auto;padding:1rem;max-width:min(100%,72rem);overflow-wrap:anywhere}
+@media(max-width:860px){
+  html.sg-starting .studio-header .nav-inner{min-width:0;gap:8px;flex-wrap:wrap}
+  html.sg-starting .studio-header .site-logo{min-width:0;max-width:100%}
+  html.sg-starting .studio-header .site-logo img{max-width:100%}
+}
 html.sg-starting #sg-startup{display:block}
 </style>
 <script>
