@@ -747,7 +747,10 @@ dialog::backdrop {
 .garageTools {
   position: absolute;
   bottom: 12%;
-  left: 68%;display:flex;gap:6px;white-space:nowrap;
+  left: 68%;
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
   transform: translateX(-50%);
   background: #071831db;
   border: 1px solid #ffffff5c;
@@ -779,12 +782,15 @@ header {
 }
 @media (max-height: 780px) and (max-width: 740px),
   (max-height: 620px) and (max-aspect-ratio: 1/1) {
-  .garageTools {padding:1px;
-    display:flex;
+  .garageTools {
+    padding: 1px;
+    display: flex;
   }
 }
-@media (max-height: 780px) and (min-height:526px) and (max-width:740px){
- .garageTools{top:41%}
+@media (max-height: 780px) and (min-height: 526px) and (max-width: 740px) {
+  .garageTools {
+    top: 41%;
+  }
 }
 @media (max-height: 525px) and (min-width: 741px) {
   .garageTools {
@@ -1577,128 +1583,694 @@ header {
   color: #08162a;
 }
 .telemetry em {
-  display:block;
-  font: 800 12px Nunito, sans-serif;
+  display: block;
+  font:
+    800 12px Nunito,
+    sans-serif;
   color: #ffbf87;
 }
-@media(max-height:525px),(max-width:650px){
-  .keys button.drift {height:42px;bottom:calc(100% + 5px);font-size:13px}
-  .telemetry em {font-size:10px}
+@media (max-height: 525px), (max-width: 650px) {
+  .keys button.drift {
+    height: 42px;
+    bottom: calc(100% + 5px);
+    font-size: 13px;
+  }
+  .telemetry em {
+    font-size: 10px;
+  }
 }
 
-#paint {gap: 3px}
-.tyre {color:#a7e4f1;font-size:11px;letter-spacing:0;margin-top:2px}
-@media (max-height:525px), (max-width:650px){
- .tyre {font-size:10px}
- #views.two .tyre {display:none}
+#paint {
+  gap: 3px;
 }
-@media (max-height:525px){
- .design-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
- .design-tabs button {font-size:10px}
+.tyre {
+  color: #a7e4f1;
+  font-size: 11px;
+  letter-spacing: 0;
+  margin-top: 2px;
+}
+@media (max-height: 525px), (max-width: 650px) {
+  .tyre {
+    font-size: 10px;
+  }
+  #views.two .tyre {
+    display: none;
+  }
+}
+@media (max-height: 525px) {
+  .design-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .design-tabs button {
+    font-size: 10px;
+  }
 }
 
 /* Endurance controls stay clear of the thumb zones and the instruments. */
 .pitPanel {
- position:absolute;top:202px;left:14px;display:grid;grid-template-columns:auto auto;
- background:#061631e6;box-shadow:0 4px 16px #030c1833;
- padding:5px;border-radius:14px;gap:4px;z-index:2;
+  position: absolute;
+  top: 202px;
+  left: 14px;
+  display: grid;
+  grid-template-columns: auto auto;
+  background: #061631e6;
+  box-shadow: 0 4px 16px #030c1833;
+  padding: 5px;
+  border-radius: 14px;
+  gap: 4px;
+  z-index: 2;
 }
-.pitPanel button{height:40px;min-width:72px;background:#ffcf45;color:#11223b;padding:0 12px;font-size:14px}
-.pitPanel .booked,.pitPanel .compound{background:#254770;color:white}
-.pitPanel button:disabled{background:#304563;color:#c5d5eb}
-.pitPanel small{grid-column:1/-1;text-align:center;color:#fff;font-size:11px;padding:1px 5px 3px}
-.serviceCard{position:absolute;left:50%;top:14%;transform:translateX(-50%);min-width:244px;
- padding:14px 19px;border-radius:18px;background:#051629ee;color:white;text-align:center;border:1px solid #c7f3ff66;z-index:4}
-.serviceCard b{color:#65eccd;letter-spacing:2px;font-size:12px}
-.serviceCard strong{display:block;font-size:32px;font-variant-numeric:tabular-nums}
-.serviceCard i{display:block;height:5px;border-radius:8px;margin:4px 0 8px;background:linear-gradient(to right,#ffcc35 var(--done),#4a596b var(--done))}
-.serviceCard span{font-size:14px}
-.view:has(.serviceCard:not([hidden])) .note{display:none}
-@media(max-width:740px),(max-height:525px){
- .pitPanel{left:8px;top:161px}
- .pitPanel button{font-size:12px;min-width:61px;height:36px}
- .view:has(.pitPanel) .note{top:29%;font-size:12px;padding:5px 9px}
- .serviceCard{min-width:176px;padding:7px 10px;top:28%}
- .serviceCard b{font-size:10px}.serviceCard strong{font-size:23px}
+.pitPanel button {
+  height: 40px;
+  min-width: 72px;
+  background: #ffcf45;
+  color: #11223b;
+  padding: 0 12px;
+  font-size: 14px;
 }
-@media(max-height:525px){
- .pitPanel{top:151px}
- .view:has(.pitPanel) .note{top:18%}
- .serviceCard{top:6%}
+.pitPanel .booked,
+.pitPanel .compound {
+  background: #254770;
+  color: white;
 }
-@media(max-width:740px) and (min-height:526px){
- #views.cockpit .view:has(.pitPanel) .note{top:30%}
+.pitPanel button:disabled {
+  background: #304563;
+  color: #c5d5eb;
 }
-@media(max-width:740px) and (max-height:660px) and (min-height:526px){
- #views .view:has(.pitPanel) .note{top:36%}
+.pitPanel small {
+  grid-column: 1/-1;
+  text-align: center;
+  color: #fff;
+  font-size: 11px;
+  padding: 1px 5px 3px;
 }
-@media(min-width:741px) {
-  .serviceCard {left:max(32%, 310px);top:8%}
+.serviceCard {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+  min-width: 244px;
+  padding: 14px 19px;
+  border-radius: 18px;
+  background: #051629ee;
+  color: white;
+  text-align: center;
+  border: 1px solid #c7f3ff66;
+  z-index: 4;
 }
-@media(max-height:525px) and (min-width:741px) {
-  .serviceCard {left:30%;top:5%}
+.serviceCard b {
+  color: #65eccd;
+  letter-spacing: 2px;
+  font-size: 12px;
 }
-@media(max-width:740px) and (min-height:700px) {
-  .serviceCard {top:26%}
+.serviceCard strong {
+  display: block;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
 }
-.garageTools{padding:4px;z-index:3}
-.garageTools button{padding:6px 12px;font-size:inherit;background:transparent;color:white;border:0;border-radius:20px}
-.garageTools #insideCar{color:#ffd546;background:#254666}
-#inspection{position:fixed;inset:0;z-index:8;color:white;pointer-events:none}
-#inspection button{pointer-events:auto;color:white;background:#1c3751;padding:11px 17px}
-#inspection button[aria-pressed=true]{background:#ffce36;color:#0c1a2b}
-#closeStudio{position:absolute;right:3%;top:3%}
-.studioTitle{position:absolute;top:3%;left:3%;font-size:12px;letter-spacing:1px;color:#8edccb}
-.studioTitle b{display:block;font-size:25px;color:white;letter-spacing:0}
-#presets{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;display:flex;gap:6px;padding:5px;border-radius:17px;background:#061224d9}
-@media(max-width:560px){#inspection button{font-size:12px;padding:11px}.studioTitle b{font-size:18px}.studioTitle{font-size:9px}.garageTools button{padding:5px 10px}}
-#replay{position:fixed;inset:0;z-index:9;color:white;pointer-events:none}
-.filmTop,.filmRow,.timeline,.photoFields{display:flex;align-items:center;gap:8px}
-.filmTop{justify-content:space-between;padding:max(16px,env(safe-area-inset-top)) 4vw 0}
-.filmTop div,.filmBar{background:rgba(5,18,34,.92);border:1px solid #ffffff40;border-radius:16px;padding:12px 16px;box-shadow:0 4px 16px #0004}
-.filmTop strong{font-size:12px;letter-spacing:1.55px;color:#79f9de}
-#filmSpeedo{font-size:13px;margin-left:12px}
-.filmBar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(15px,env(safe-area-inset-bottom));width:min(680px,95vw);pointer-events:auto}
-#replay button{pointer-events:auto;background:#233f59;color:white;font-size:14px;padding:10px 13px;min-height:39px}
-#replay button:hover{background:#395f7a}
-#replay :is(#playFilm,#saveShot){background:#ffd241;color:#101c31}
-#replay #photo{background:#78efd6;color:#101c31}
-.filmRow button{flex:1;white-space:nowrap}
-.timeline,.photoFields{margin-bottom:8px;font:700 13px system-ui;font-variant-numeric:tabular-nums}
-.timeline output{white-space:nowrap}
-#replay input{accent-color:#ffce36;width:100%;min-width:0;cursor:pointer;touch-action:none;display:block;height:28px}
-.photoFields label{flex:1;min-width:0}
-@media(max-width:600px){.filmRow:has(#photo){display:grid;grid-template-columns:repeat(3,1fr)}.filmBar{padding:10px}#replay button{padding:8px 10px;font-size:13px}.filmTop div{padding:9px 10px}.timeline{font-size:12px}}
-@media(max-height:490px){.filmTop{padding-top:6px}.filmBar{padding:5px 10px;bottom:6px}#replay button{min-height:31px;padding:6px 9px}.timeline,.photoFields{margin:0}.photoFields label{display:flex;align-items:center;gap:5px}}
+.serviceCard i {
+  display: block;
+  height: 5px;
+  border-radius: 8px;
+  margin: 4px 0 8px;
+  background: linear-gradient(
+    to right,
+    #ffcc35 var(--done),
+    #4a596b var(--done)
+  );
+}
+.serviceCard span {
+  font-size: 14px;
+}
+.view:has(.serviceCard:not([hidden])) .note {
+  display: none;
+}
+@media (max-width: 740px), (max-height: 525px) {
+  .pitPanel {
+    left: 8px;
+    top: 161px;
+  }
+  .pitPanel button {
+    font-size: 12px;
+    min-width: 61px;
+    height: 36px;
+  }
+  .view:has(.pitPanel) .note {
+    top: 29%;
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  .serviceCard {
+    min-width: 176px;
+    padding: 7px 10px;
+    top: 28%;
+  }
+  .serviceCard b {
+    font-size: 10px;
+  }
+  .serviceCard strong {
+    font-size: 23px;
+  }
+}
+@media (max-height: 525px) {
+  .pitPanel {
+    top: 151px;
+  }
+  .view:has(.pitPanel) .note {
+    top: 18%;
+  }
+  .serviceCard {
+    top: 6%;
+  }
+}
+@media (max-width: 740px) and (min-height: 526px) {
+  #views.cockpit .view:has(.pitPanel) .note {
+    top: 30%;
+  }
+}
+@media (max-width: 740px) and (max-height: 660px) and (min-height: 526px) {
+  #views .view:has(.pitPanel) .note {
+    top: 36%;
+  }
+}
+@media (min-width: 741px) {
+  .serviceCard {
+    left: max(32%, 310px);
+    top: 8%;
+  }
+}
+@media (max-height: 525px) and (min-width: 741px) {
+  .serviceCard {
+    left: 30%;
+    top: 5%;
+  }
+}
+@media (max-width: 740px) and (min-height: 700px) {
+  .serviceCard {
+    top: 26%;
+  }
+}
+.garageTools {
+  padding: 4px;
+  z-index: 3;
+}
+.garageTools button {
+  padding: 6px 12px;
+  font-size: inherit;
+  background: transparent;
+  color: white;
+  border: 0;
+  border-radius: 20px;
+}
+.garageTools #insideCar {
+  color: #ffd546;
+  background: #254666;
+}
+#inspection {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  color: white;
+  pointer-events: none;
+}
+#inspection button {
+  pointer-events: auto;
+  color: white;
+  background: #1c3751;
+  padding: 11px 17px;
+}
+#inspection button[aria-pressed="true"] {
+  background: #ffce36;
+  color: #0c1a2b;
+}
+#closeStudio {
+  position: absolute;
+  right: 3%;
+  top: 3%;
+}
+.studioTitle {
+  padding:7px 13px;border-radius:12px;background:#071831da;
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #8edccb;
+}
+.studioTitle b {
+  display: block;
+  font-size: 25px;
+  color: white;
+  letter-spacing: 0;
+}
+#presets {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 5%;
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 17px;
+  background: #061224d9;
+}
+@media (max-width: 560px) {
+  #inspection button {
+    font-size: 12px;
+    padding: 11px;
+  }
+  .studioTitle b {
+    font-size: 18px;
+  }
+  .studioTitle {
+    font-size: 9px;
+  }
+  .garageTools button {
+    padding: 5px 10px;
+  }
+}
+#replay {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  color: white;
+  pointer-events: none;
+}
+.filmTop,
+.filmRow,
+.timeline,
+.photoFields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filmTop {
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) 4vw 0;
+}
+.filmTop div,
+.filmBar {
+  background: rgba(5, 18, 34, 0.92);
+  border: 1px solid #ffffff40;
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: 0 4px 16px #0004;
+}
+.filmTop strong {
+  font-size: 12px;
+  letter-spacing: 1.55px;
+  color: #79f9de;
+}
+#filmSpeedo {
+  font-size: 13px;
+  margin-left: 12px;
+}
+.filmBar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(15px, env(safe-area-inset-bottom));
+  width: min(680px, 95vw);
+  pointer-events: auto;
+}
+#replay button {
+  pointer-events: auto;
+  background: #233f59;
+  color: white;
+  font-size: 14px;
+  padding: 10px 13px;
+  min-height: 39px;
+}
+#replay button:hover {
+  background: #395f7a;
+}
+#replay :is(#playFilm, #saveShot) {
+  background: #ffd241;
+  color: #101c31;
+}
+#replay #photo {
+  background: #78efd6;
+  color: #101c31;
+}
+.filmRow button {
+  flex: 1;
+  white-space: nowrap;
+}
+.timeline,
+.photoFields {
+  margin-bottom: 8px;
+  font: 700 13px system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.timeline output {
+  white-space: nowrap;
+}
+#replay input {
+  accent-color: #ffce36;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  touch-action: none;
+  display: block;
+  height: 28px;
+}
+.photoFields label {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .filmRow:has(#photo) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .filmBar {
+    padding: 10px;
+  }
+  #replay button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .filmTop div {
+    padding: 9px 10px;
+  }
+  .timeline {
+    font-size: 12px;
+  }
+}
+@media (max-height: 490px) {
+  .filmTop {
+    padding-top: 6px;
+  }
+  .filmBar {
+    padding: 5px 10px;
+    bottom: 6px;
+  }
+  #replay button {
+    min-height: 31px;
+    padding: 6px 9px;
+  }
+  .timeline,
+  .photoFields {
+    margin: 0;
+  }
+  .photoFields label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
 
-#filmDriver{margin-left:auto}
-@media(max-width:475px){
- .filmTop{gap:5px;padding-inline:10px}
- .filmTop strong{display:block;font-size:10px}
- #filmSpeedo{margin-left:0;font-size:12px}
- #replay .filmTop button{font-size:12px;padding-inline:9px}
+#filmDriver {
+  margin-left: auto;
 }
-#historyGP{background:#ffd23b;color:#102036;border-radius:24px}
-#clipTools{position:absolute;top:max(78px,calc(68px + env(safe-area-inset-top)));right:4vw;display:flex;gap:7px}
-#replay #keepFilm{background:#f9d247;color:#102237}
-#filmMessage:not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:24%;background:#051530e8;border:1px solid #fff3;border-radius:10px;padding:10px 14px;width:max-content;max-width:94vw;font-size:14px}
-#box:has(.career){width:min(94vw,560px);max-height:94dvh;overflow:auto;text-align:center}
-#box:has(.career) h3{margin:14px 0 8px;font-size:18px}
-#box:has(.career) small{font-size:12px;line-height:1.4;color:#b0c7d9}
-.scoreLine{color:#78edd6;font-size:14px;font-weight:800}
-.career,.cups{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
-.career div,.cups div{background:#122b42;border-radius:12px;padding:9px 2px;display:grid;justify-items:center;align-content:center;font-size:12px;color:#b9cee4}
-.career b{display:block;font-size:19px}
-.cups{grid-template-columns:repeat(4,1fr)}
-.cups .earned{color:#ffdb5b;background:linear-gradient(140deg,#574026,#2d2a28);box-shadow:inset 0 0 0 1px #ffd23b66}
-.cups .locked{color:#8da1b4}
-#savedFilms{font-size:13px}
-#savedFilms>div{display:flex;gap:6px;align-items:stretch;margin:4px 0}
-#savedFilms button{font-size:12px;padding:8px 10px}
-#savedFilms .watchRace{flex:1;text-align:left}
-.watchRace b,.watchRace small{display:block}
-#savedFilms .watchRace b{font-size:14px;color:#fff}
-@media(max-height:525px){#clipTools{top:47px}#filmMessage:not(:empty){top:14%}}
-@media(max-width:480px){#clipTools{top:76px;right:10px}#replay #clipTools button{font-size:12px;min-height:32px;padding:7px 10px}.garageTools{gap:2px}.garageTools button{padding-inline:7px}.cups div{font-size:10px}.career b{font-size:16px}}
-@media(orientation:portrait) and (min-width:741px){.garageTools{top:48%}}
-@media(max-height:525px) and (max-width:740px){.garageTools{bottom:4%;left:73%;font-size:11px;gap:1px}.garageTools button{padding-inline:6px}}
+@media (max-width: 475px) {
+  .filmTop {
+    gap: 5px;
+    padding-inline: 10px;
+  }
+  .filmTop strong {
+    display: block;
+    font-size: 10px;
+  }
+  #filmSpeedo {
+    margin-left: 0;
+    font-size: 12px;
+  }
+  #replay .filmTop button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+}
+#historyGP {
+  background: #ffd23b;
+  color: #102036;
+  border-radius: 24px;
+}
+#clipTools {
+  position: absolute;
+  top: max(78px, calc(68px + env(safe-area-inset-top)));
+  right: 4vw;
+  display: flex;
+  gap: 7px;
+}
+#replay #keepFilm {
+  background: #f9d247;
+  color: #102237;
+}
+#filmMessage:not(:empty) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 24%;
+  background: #051530e8;
+  border: 1px solid #fff3;
+  border-radius: 10px;
+  padding: 10px 14px;
+  width: max-content;
+  max-width: 94vw;
+  font-size: 14px;
+}
+#box:has(.career) {
+  width: min(94vw, 560px);
+  max-height: 94dvh;
+  overflow: auto;
+  text-align: center;
+}
+#box:has(.career) h3 {
+  margin: 14px 0 8px;
+  font-size: 18px;
+}
+#box:has(.career) small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #b0c7d9;
+}
+.scoreLine {
+  color: #78edd6;
+  font-size: 14px;
+  font-weight: 800;
+}
+.career,
+.cups {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+.career div,
+.cups div {
+  background: #122b42;
+  border-radius: 12px;
+  padding: 9px 2px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  font-size: 12px;
+  color: #b9cee4;
+}
+.career b {
+  display: block;
+  font-size: 19px;
+}
+.cups {
+  grid-template-columns: repeat(4, 1fr);
+}
+.cups .earned {
+  color: #ffdb5b;
+  background: linear-gradient(140deg, #574026, #2d2a28);
+  box-shadow: inset 0 0 0 1px #ffd23b66;
+}
+.cups .locked {
+  color: #8da1b4;
+}
+#savedFilms {
+  font-size: 13px;
+}
+#savedFilms > div {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  margin: 4px 0;
+}
+#savedFilms button {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+#savedFilms .watchRace {
+  flex: 1;
+  text-align: left;
+}
+.watchRace b,
+.watchRace small {
+  display: block;
+}
+#savedFilms .watchRace b {
+  font-size: 14px;
+  color: #fff;
+}
+@media (max-height: 525px) {
+  #clipTools {
+    top: 47px;
+  }
+  #filmMessage:not(:empty) {
+    top: 14%;
+  }
+}
+@media (max-width: 480px) {
+  #clipTools {
+    top: 76px;
+    right: 10px;
+  }
+  #replay #clipTools button {
+    font-size: 12px;
+    min-height: 32px;
+    padding: 7px 10px;
+  }
+  .garageTools {
+    gap: 2px;
+  }
+  .garageTools button {
+    padding-inline: 7px;
+  }
+  .cups div {
+    font-size: 10px;
+  }
+  .career b {
+    font-size: 16px;
+  }
+}
+@media (orientation: portrait) and (min-width: 741px) {
+  .garageTools {
+    top: 48%;
+  }
+}
+@media (max-height: 525px) and (max-width: 740px) {
+  .garageTools {
+    bottom: 4%;
+    left: 73%;
+    font-size: 11px;
+    gap: 1px;
+  }
+  .garageTools button {
+    padding-inline: 6px;
+  }
+}
+
+/* The countdown still accepts driving input. The finish is skippable. */
+#broadcast {
+  position: absolute;
+  left: clamp(14px, 4vw, 82px);
+  bottom: clamp(20px, 9vh, 96px);
+  padding: 12px 36px 14px 18px;
+  background: linear-gradient(105deg, #061323f7 70%, #061323bb);
+  border-left: 5px solid var(--yellow);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  pointer-events: none;
+}
+#eventLine {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--yellow);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+#eventLine i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #475365;
+}
+#eventLine span {
+  margin-left: 6px;
+}
+#broadcast[data-lights] i:first-child,
+#broadcast[data-lights="2"] i:nth-child(2),
+#broadcast[data-lights="3"] i {
+  background: #ff4d45;
+  box-shadow: 0 0 9px #ff413fa8;
+}
+#broadcast strong {
+  display: block;
+  font:
+    bold italic clamp(21px, 3.2vw, 48px)/1.2 Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 3px 0;
+}
+#broadcast small {
+  font-size: clamp(12px, 1.1vw, 16px);
+  color: #d1def0;
+}
+.finishShow #eventLine i {
+  border-radius: 0;
+  background: repeating-conic-gradient(#fff 0 25%, transparent 25% 50%) 0 0/8px
+    8px;
+  box-shadow: none;
+  width: 8px;
+  height: 12px;
+  margin-right: -5px;
+}
+.gridShow #views,
+.finishShow #views,
+.finishShow #camera,
+.finishShow #pause,
+.finishShow #count {
+  opacity: 0;
+}
+.finishShow #views,
+.finishShow #camera,
+.finishShow #pause {
+  visibility: hidden;
+}
+.gridShow #count {
+  top: 16%;
+  font-size: clamp(36px, 7vh, 78px);
+}
+#skipFinish {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  padding: 10px 18px;
+  background: var(--glass);
+  color: white;
+}
+@media (max-height: 510px) {
+  #broadcast {
+    padding: 7px 30px 6px 12px;
+    bottom: 10px;
+  }
+  #broadcast strong {
+    font-size: 21px;
+  }
+}
+@media(max-width:560px){
+ #inspection #presets button {padding:10px clamp(5px,1.7vw,9px)}
+ #presets{gap:3px;max-width:99vw}
+}
+#replay #moment {color:#9df6df;border:1px solid #78e1ca73}
+#filmMessage {pointer-events:none}
+@media(max-width:380px){
+ #replay #clipTools button {padding-inline:7px}
+ #replay .filmTop div {max-width:40vw;line-height:1.2}
+}
+@media(max-width:720px) {
+  #inspection #presets{width:max-content;max-width:96vw;gap:4px;justify-content:center}
+  #inspection #presets button{padding:10px 8px;font-size:12px}
+}
+@media(max-width:470px) {
+  #inspection #presets{width: min(292px,94vw);flex-wrap:wrap;bottom:max(3%,env(safe-area-inset-bottom))}
+  #inspection #presets button{flex:1 0 21%;padding:11px 4px}
+  #inspection #presets button:nth-child(n+5){flex-basis:28%}
+}
+
+#tyreReadings { margin: -5px 0 16px; }
+#tyreReadings summary { cursor:pointer; padding-block:6px; color: #82e4de; }
+#cornerData { white-space:pre-line; line-height:1.55; font-variant-numeric: tabular-nums; }
+#frameExport, #reportExport {
+  margin: -5px 0 14px;
+  min-height: 38px;
+  padding: 6px 13px;
+  font-size: 14px;
+  color: var(--yellow);
+}

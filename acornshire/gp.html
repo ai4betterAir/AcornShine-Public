@@ -8,8 +8,8 @@
     />
     <title>Coastline GP · Acorn Shire</title>
     <link rel="icon" href="art/shire.svg" />
-    <link rel="stylesheet" href="gp.css?v=22" />
-    <script defer src="gp.js?v=22"></script>
+    <link rel="stylesheet" href="gp.css?v=64" />
+    <script defer src="gp.js?v=64"></script>
   </head>
   <body>
     <canvas
@@ -52,7 +52,7 @@
       </section>
       <div class="garageTools"><button id="turnCar" aria-label="Rotate car 45 degrees">
         ↻ &nbsp; Rotate car
-      </button><button id="insideCar">Interior</button><button id="historyGP">My races</button></div>
+      </button><button id="insideCar">Inspect</button><button id="historyGP">My races</button></div>
       <section id="panel">
         <div class="tabs" id="modes">
           <button id="solo" aria-pressed="true">Vs computer</button
@@ -95,11 +95,11 @@
     <div id="inspection" hidden>
       <div class="studioTitle"><span>GARAGE / INTERIOR</span><b id="inspected"></b></div>
       <button id="closeStudio">Back to garage</button>
-      <div id="presets"><button>Cutaway</button><button>Seats</button><button>Pedals</button><button>Controls</button></div>
+      <div id="presets"><button>Cutaway</button><button>Seats</button><button>Pedals</button><button>Controls</button><button>Wheel</button><button>Body</button><button>Bonnet</button></div>
     </div>
     <section id="replay" hidden aria-label="Race replay">
       <div class="filmTop"><div><strong id="filmLabel">RACE REPLAY</strong> <b id="filmSpeedo"></b></div><button id="filmDriver" aria-label="Follow next car"></button><button id="results">Results</button></div>
-      <div id="clipTools"><button id="keepFilm">Save replay</button><button id="video">Video</button></div>
+      <div id="clipTools"><button id="moment" aria-label="Next race highlight">Highlights</button><button id="keepFilm">Save replay</button><button id="video">Video</button></div>
       <output id="filmMessage" role="status"></output>
       <div class="filmBar">
         <div id="filmTools">
@@ -148,6 +148,11 @@
         </svg>
       </button>
       <div id="count" role="status"></div>
+      <div id="broadcast" hidden>
+        <div id="eventLine"><i></i><i></i><i></i><span></span></div>
+        <strong></strong><small></small>
+      </div>
+      <button id="skipFinish" hidden>Skip ›</button>
     </div>
     <dialog id="box">
       <h2></h2>
@@ -157,7 +162,13 @@
     <dialog id="options" aria-labelledby="settingsTitle">
       <form method="dialog">
         <h2 id="settingsTitle">Driving settings</h2>
-        <p>Applies to both drivers on this device.</p>
+        <p id="frameStats">Applies to both drivers on this device.</p>
+        <details id="tyreReadings" hidden>
+          <summary>Tyre temperatures and wear</summary>
+          <p id="cornerData"></p>
+        </details>
+        <button id="frameExport" type="button" hidden>Frames (.csv)</button>
+        <button id="reportExport" type="button" hidden>Performance (.json)</button>
         <div class="tuning">
           <label
             >Camera<select id="lens">
@@ -205,7 +216,7 @@
           <input type="range" id="volume" min="0" max="100" step="1" />
         </label>
         <label class="blur"
-          ><input id="motion" type="checkbox" />Scenery motion, camera roll and speed blur</label
+          ><input id="motion" type="checkbox" />Cinematics, scenery motion, roll and blur</label
         >
         <p id="roadHint" aria-live="polite"></p>
         <div class="tuneActions">
