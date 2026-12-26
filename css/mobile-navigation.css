@@ -1,6 +1,12 @@
 /* Shared responsive header. */
 .as-menu-trigger { display: none; }
 @media (max-width: 860px) {
+  /* Reasoning replaces its header before the mobile menu module arrives.
+     Keep links reachable inside the available space even on a slow load. */
+  body > header.mr-head:not(.as-mobile-ready) nav {
+    min-width: 0;
+    overflow-x: auto;
+  }
   body > header.as-mobile-ready { z-index: 200; box-sizing: border-box; max-width: 100%; }
   body > header.as-mobile-anchor { position: relative; }
   body > header.as-mobile-ready .as-mobile-trigger {
