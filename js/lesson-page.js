@@ -250,7 +250,7 @@ if(lesson && subject==='science'){
   document.head.append(css);
   const loadReader=name=>new Promise(resolve=>{
     const script=document.createElement('script');
-    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'yt1':'1');
+    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'entry2':'1');
     script.onload=script.onerror=resolve;
     document.body.append(script);
   });

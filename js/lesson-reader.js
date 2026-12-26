@@ -183,7 +183,11 @@
         if(s.picked===choice)b.className=ok?'correct':'retry';
       }
       if(!ok && !s.missed && (n===2||n===1&&i%2===1)){
-        window.ResponseLab?.attach(options,null,solution,ask.textContent,subject,{values:alternatives[n]});
+        window.ResponseLab?.attach(options,null,solution,ask.textContent,subject,{
+          values:alternatives[n],
+          // Keep an unsubmitted entry only in this question's in-memory state.
+          value:s.entry,change:value=>{s.entry=value;}
+        });
       }
       const result=make(board,'div','guide-response');
       result.setAttribute('role','status');

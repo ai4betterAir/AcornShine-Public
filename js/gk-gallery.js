@@ -53,7 +53,7 @@
     3:'bush river coast|tape tape tape|mic weave compass|mangrove seastar estuary|lens scope thermometer|paper calendar notice|sunrise stars sky|clean recycle waste||river estuary dam|quill archive capital|caravan museum colosseum|cliffs town desert|price coins stall|glacier ocean river|check pencil bookshop',
     4:'estuary harbour dunes|compass compass compass|museum mic archive|leaf caterpillar fungi|gauge wind station|council survey price|cup notice clean|waterbottle clock tap||uluru seaside gorge|microscope code fossil|caravan bookshop desert|eljem africa bush|cargo port farm|earth sky eclipse|bookshop library paper',
     5:'river tape coast|globe compassball earth|journal calendar archive|junction river creek|motor meter wind|ball survey ballot|waste recycle clean|bike traffic car||gorge reef ocean|chamber court archive|ship museum capital|bush andes coast|bag suitcase cargo|satellite planets motor|gift tap green',
-    6:'port bag clean|globe compassball atlas|calendar archive paper|creek junction river|code motor meter|news graph paper|green plans green|port cargo truck||parliament reef court|chamber council parliament|quill ballot archive|town cliffs museum|shop price plans|earth planets scope|paper check survey'
+    6:'parliament bag clean|globe compassball atlas|calendar archive paper|creek junction river|code motor meter|news graph paper|green plans green|port cargo truck||parliament reef court|chamber council parliament|quill ballot archive|town cliffs museum|shop price plans|earth planets scope|paper check survey'
   };
   const neutral = ['pencil','worldcase','lens','collection','notice','pencil','tape','graph','globe','postcard','bookshop','journal','suitcase','price','scope','pencil'];
   const byName = {
