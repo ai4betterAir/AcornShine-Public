@@ -14,7 +14,7 @@ import { createTicOpponent, ticLine } from "./tic-strategy.js?v=1";
     query = new URLSearchParams(location.search);
   const entry = games.find((g) => g.id === query.get("game") && g.board);
   if (!entry) {
-    location.replace("index.html");
+    location.replace("../index.html#community-games");
     return;
   }
   const game = entry.id;
@@ -424,7 +424,7 @@ import { createTicOpponent, ticLine } from "./tic-strategy.js?v=1";
   }
   function home() {
     reset();
-    location.assign("index.html#together");
+    location.assign("../index.html#community-games");
   }
   function choose() {
     reset();
