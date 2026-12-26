@@ -1,0 +1,81 @@
+#stick {
+  display: flex;
+  gap: 9px;
+}
+#stick button {
+  border-radius: 22px;
+  font-size: 24px;
+  height: calc(var(--size) * 1.08);
+}
+#throttle [data-hold="power"] {
+  font-size: 20px;
+}
+#dial b {
+  font-size: 18px;
+}
+#dial #surface {
+  font-size: 16px;
+}
+#winch {
+  position: absolute;
+  bottom: var(--pad);
+  padding: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(390px, 94%);
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+#pulls {
+  color: #ffda70;
+}
+#tension {
+  height: 19px;
+  position: relative;
+  margin: 6px;
+  background: linear-gradient(90deg, #f76d40, #ffbc5d, #f76d40);
+  border-radius: 9px;
+}
+#tension span,
+#tension i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100%;
+  background: #0ad09c;
+}
+#tension i {
+  top: -5px;
+  height: 29px;
+  width: 7px;
+  border-radius: 5px;
+  box-shadow: 0 0 5px #062637;
+  background: white;
+}
+#pull {
+  justify-self: stretch;
+}
+@media (max-width: 750px) {
+  #dial b,
+  #dial #surface {
+    font-size: 14px;
+  }
+  #dial {
+    gap: 5px;
+  }
+  #stick button {
+    font-size: 19px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #winch {
+    padding: 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  #winch .gold {
+    min-height: 38px;
+  }
+}

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fffaf0" />
+    <title>Acorn Shire · Community games by Acorn &amp; Shine</title>
+    <meta
+      name="description"
+      content="Play SPOOLWING, Coastline GP, Motacorn and five board games with friends or against the computer on Acorn &amp; Shine."
+    />
+    <link rel="canonical" href="https://acornandshine.com/acornshire/" />
+    <link rel="icon" href="art/shire.svg" />
+    <link rel="stylesheet" href="css/shire.css?v=acorn1" />
+    <link rel="preload" as="image" href="art/start.webp" fetchpriority="high" />
+    <script type="module" src="js/home.js?v=moto1"></script>
+  </head>
+  <body>
+    <header class="mast" id="all">
+      <a class="back-acorn wrap" href="../index.html#community-games">← Acorn &amp; Shine</a>
+      <div class="wrap">
+        <a href="./" class="brand"
+          ><img src="art/shire.svg" width="51" height="51" alt="" /><span
+            >Acorn <em>Shire</em></span
+          ></a
+        >
+        <nav aria-label="Game library">
+          <a href="#all" aria-current="page" id="allNav"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="2" />
+              <rect x="14" y="3" width="7" height="7" rx="2" />
+              <rect x="3" y="14" width="7" height="7" rx="2" />
+              <rect x="14" y="14" width="7" height="7" rx="2" /></svg
+            >All games</a
+          >
+          <a href="#saved" id="savedNav"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21 4 13C-2 6 6-1 12 6c6-7 14 0 8 7Z" /></svg
+            ><span id="saved">Saved</span></a
+          >
+        </nav>
+        <button id="help" aria-label="How to play">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14M12 17h.01" /></svg
+          ><span>How to play</span>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <h1 class="sr">Acorn Shire community games</h1>
+      <section id="feature" aria-label="Featured adventure">
+        <div class="feature-copy">
+          <div class="badge">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="m12 2 3.2 6.2 6.8 1-4.9 5 1.2 6.8-6.3-3.2L5.7 21 7 14.2l-5-5 6.8-1Z"
+              /></svg
+            >Featured adventure
+          </div>
+          <h2>
+            <img src="art/logo.webp" fetchpriority="high" alt="SPOOLWING" />
+          </h2>
+          <p>Drive, sail, fly and dive across eight worlds.</p>
+          <div class="actions">
+            <a class="primary" id="launch" href="spoolwing.html"
+              ><svg viewBox="0 0 22 22" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  stroke-linejoin="round"
+                  d="M5 3 19 11 5 19Z"
+                /></svg
+              >Play now</a
+            >
+            <a class="secondary" href="campaign.html"
+              ><svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15M15 6v15"
+                /></svg
+              >Choose level</a
+            >
+          </div>
+        </div>
+      </section>
+      <section id="together" aria-labelledby="heading">
+        <div class="heading">
+          <div>
+            <h2 id="heading">Play together</h2>
+            <p id="subtitle">
+              Take turns on one device or challenge the computer.
+            </p>
+          </div>
+          <a
+            id="online"
+            href="https://acornandshine.com/play-together.html"
+            rel="noopener"
+            >Online play at Acorn &amp; Shine
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 18 18 6M6 6h12v12" /></svg
+          ></a>
+        </div>
+        <div id="cards"></div>
+        <div id="empty" hidden>
+          <p>Tap the heart on a game to save it here.</p>
+          <a href="#all">Browse all games</a>
+        </div>
+        <noscript
+          ><p>Turn on JavaScript to open the community games.</p></noscript
+        >
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Acorn Shire is part of</span
+      ><img
+        src="assets/acorn-and-shine-logo-display.webp"
+        alt="Acorn &amp; Shine"
+      />
+    </footer>
+    <dialog aria-labelledby="guide">
+      <form method="dialog"><button aria-label="Close help">×</button></form>
+      <h2 id="guide">How to play</h2>
+      <h3>SPOOLWING</h3>
+      <p>
+        Choose a level to jump into the campaign, or select Play now to visit
+        the main menu. Use the on-screen controls or a keyboard. The 3D game
+        needs WebGL 2.
+      </p>
+      <h3>Play together</h3>
+      <p>
+        Race in Coastline GP or Motacorn on a split screen, take turns in board games or
+        play against the computer. Online matches open on Acorn &amp; Shine and
+        use its student sign-in and permissions.
+      </p>
+      <h3>Saved games</h3>
+      <p>
+        Tap a heart to save a favourite. Favourites and SPOOLWING progress stay
+        in this browser. Board game rounds finish when you leave.
+      </p>
+    </dialog>
+    <p class="sr" role="status" id="status"></p>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#07435a" />
+    <title>Emerald Valley · SPOOLWING</title>
+    <link rel="icon" href="art/logo.webp" />
+    <link rel="stylesheet" href="valley.css?v=pearl1" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="Emerald Valley 3D world"></canvas>
+    <main id="hud" hidden>
+      <header>
+        <button id="task" aria-label="Open mission log">
+          <small id="stage"></small><strong id="title"></strong
+          ><span id="objective"></span><i id="bar"></i>
+        </button>
+        <div id="top">
+          <button id="map" aria-label="Valley map">
+            <canvas id="radar" width="272" height="272"></canvas>
+          </button>
+          <button id="pause" aria-label="Pause">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor">
+              <path d="M3 2h5v16H3zM12 2h5v16h-5z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div id="tools">
+        <button id="view">Camera</button
+        ><button id="guide" aria-pressed="false">Guide off</button
+        ><button id="lights" hidden>Lights</button>
+      </div>
+      <div id="bearing"><span id="arrow">➤</span><b id="remaining"></b></div>
+      <div id="note" aria-live="polite"></div>
+      <div id="timer" hidden></div>
+      <div id="controls">
+        <div class="cluster">
+          <button data-hold="left" aria-label="Turn left">←</button
+          ><button data-hold="right" aria-label="Turn right">→</button>
+        </div>
+        <div id="status"><b id="speed"></b><span id="mode"></span></div>
+        <div class="cluster pedals">
+          <div id="height" hidden>
+            <button data-hold="down">Dive</button
+            ><button data-hold="up">Climb</button>
+          </div>
+          <div>
+            <button data-hold="back">Brake</button
+            ><button data-hold="gas">Go</button>
+          </div>
+        </div>
+      </div>
+      <button id="use" hidden></button>
+    </main>
+    <div id="screen">
+      <section class="card">
+        <small>SPOOLWING · 04</small>
+        <h1>Emerald Valley</h1>
+        <p>Opening the valley…</p>
+      </section>
+    </div>
+    <script src="valley.js?v=pearl1"></script>
+  </body>
+</html>

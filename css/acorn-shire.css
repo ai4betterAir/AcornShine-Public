@@ -1,0 +1,35 @@
+/* Shared entry to the community games, separate from learning progress. */
+a.shire-entry {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.5vw, 20px);
+  margin: 18px auto;
+  padding: 14px clamp(12px, 2vw, 28px);
+  border: 1px solid #b6ded1;
+  border-radius: 20px;
+  background: linear-gradient(108deg, #e1f6ec, #f4fae3);
+  color: #113d35;
+  text-decoration: none;
+  text-align: left;
+  line-height: 1.25;
+}
+.shire-entry:hover { border-color: #197158; }
+.shire-entry:focus-visible { outline: 4px solid #e18916; outline-offset: 3px; }
+.shire-entry .shire-icon { width: clamp(42px, 5vw, 62px); height: auto; flex: none; }
+.shire-entry .shire-copy { flex: 1; min-width: 0; }
+.shire-entry .shire-copy strong { display: block; line-height: 1.2; font-weight: 900; font-size: clamp(20px, 2.1vw, 29px); }
+.shire-entry .shire-copy span { display: block; color: #2f5b50; margin-top: 4px; font-size: clamp(14px, 1.3vw, 17px); font-weight: 700; }
+.shire-entry .shire-go { background: #066449; color: white; border-radius: 30px; padding: 12px 18px; font-size: 16px; font-weight: 900; white-space: nowrap; }
+.shire-entry:hover .shire-go { background: #004a37; }
+.shire-entry .shire-covers { display: flex; gap: 6px; }
+.shire-covers img { width: clamp(80px, 9vw, 116px); height: 75px; object-fit: cover; border-radius: 12px; }
+@media (max-width: 960px) {
+  .shire-entry .shire-covers { display: none; }
+}
+@media (max-width: 560px) {
+  .shire-entry .shire-go span { display: none; }
+  .shire-entry .shire-go { padding: 6px 9px; font-size: 20px; }
+  a.shire-entry { gap: 9px; border-radius: 16px; margin-block: 12px; }
+  .shire-entry .shire-copy span { font-size: 13px; }
+  .shire-entry .shire-icon { width: 36px; }
+}

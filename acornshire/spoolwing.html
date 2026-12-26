@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#126f85" />
+    <title>SPOOLWING · Build an island. Pass the wind.</title>
+    <link rel="icon" href="art/logo.webp" />
+    <link rel="stylesheet" href="game.css?v=shire1" />
+    <link rel="preload" as="image" href="art/start.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="art/logo.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="art/harbour.webp" fetchpriority="auto" />
+    <link rel="preload" as="image" href="art/04.webp" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/workshop.webp" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/02.webp" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/island.webp" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/06.webp" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/beacon.webp" media="(aspect-ratio > 9/10)" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/beacontall.webp" media="(aspect-ratio <= 9/10)" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/relay.webp" media="(aspect-ratio > 9/10)" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/relaytall.webp" media="(aspect-ratio <= 9/10)" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/treasure.webp" media="(aspect-ratio > 9/10)" fetchpriority="low" />
+    <link rel="preload" as="image" href="art/treasuretall.webp" media="(aspect-ratio <= 9/10)" fetchpriority="low" />
+  </head>
+  <body>
+    <main id="game" class="start">
+      <div id="backdrop"></div>
+      <canvas id="world" aria-label="Spoolwing 3D game"></canvas>
+      <div id="ui"></div>
+      <div id="notice" role="status"></div>
+      <dialog id="sheet" aria-labelledby="heading"></dialog>
+    </main>
+    <a id="home-shire" href="index.html">← Acorn Shire</a>
+    <noscript>Enable JavaScript to play Spoolwing.</noscript>
+    <script defer src="game.js?v=acorn1"></script>
+  </body>
+</html>

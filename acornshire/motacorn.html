@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#081419" />
+    <title>Motacorn • Acorn Shire</title>
+    <link rel="stylesheet" href="motacorn.css?v=25.2" />
+    <script defer src="motacorn.js?v=25.1"></script>
+  </head>
+  <body>
+    <canvas id="world" aria-label="3D motorcycle preview and race"></canvas>
+    <div id="fallback">
+      <img src="art/motacorn.webp" alt="Teal and orange Coronet 750 concept" />
+      <h1>Motacorn</h1>
+      <p id="loading">Preparing the paddock…</p>
+      <a href="./">← Acorn Shire</a>
+    </div>
+    <main id="home" hidden>
+      <header>
+        <a href="./" aria-label="Back to Acorn Shire">‹</a
+        ><strong
+          ><svg width="43" height="29" viewBox="0 0 46 30" aria-hidden="true">
+            <path
+              fill="#45ead9"
+              d="M0 27 15 3H25L20 15 32 3H43L32 27H24L32 12 16 27H10L16 13 8 27Z"
+            />
+            <path fill="#ff7b38" d="M35 27 42 15H46L41 27Z" /></svg
+          >MOTACORN</strong
+        ><button data-action="setup">Ride Setup</button>
+      </header>
+      <section id="display">
+        <div id="title">
+          <small id="bikeTag"></small>
+          <h1 id="bikeName"></h1>
+          <p id="spec"></p>
+        </div>
+        <div id="turn" aria-label="Drag to rotate motorcycle"></div>
+        <button id="prev" aria-label="Previous motorcycle">‹</button
+        ><button id="next" aria-label="Next motorcycle">›</button>
+        <button id="return" data-action="walk">Paddock</button>
+        <div id="angles">
+          <button data-action="side0">Front</button
+          ><button data-action="side1">Left</button
+          ><button data-action="side2">Rear</button
+          ><button data-action="side3">Right</button
+          ><button data-action="side4">¾</button
+          ><button data-action="wider" aria-label="Zoom out">−</button
+          ><button data-action="closer" aria-label="Zoom in">+</button>
+        </div>
+        <div id="tools">
+          <button data-action="walk">Walkaround</button
+          ><button id="riderToggle">Rider</button
+          ><button data-action="kit">Fit Kit</button
+          ><button data-action="bikes">Bike Bench</button>
+        </div>
+      </section>
+      <section id="entry">
+        <nav>
+          <button id="open">Open Ride</button
+          ><button id="series">Crown Series</button
+          ><button id="twin">Twin Grid</button
+          ><button id="more" data-action="modes">More +</button>
+        </nav>
+        <div id="course"></div>
+        <div id="meta"></div>
+        <button id="forecast" data-action="strategy"></button
+        ><button class="primary" id="launch"></button>
+        <div id="minor">
+          <button id="practice" data-action="practice">Practise</button>
+          <button data-action="log">Ride Log</button
+          ><button data-action="help">How to ride</button>
+          <a id="fpsTest" href="motacorn-test.html">FPS test</a>
+        </div>
+      </section>
+    </main>
+    <section id="play" hidden>
+      <div id="stats">
+        <b id="rank"></b><span id="lap"></span><span id="clock"></span>
+      </div>
+      <div id="goal"></div>
+      <div id="context"></div>
+      <div id="actions">
+        <button id="view"></button
+        ><button id="pause" aria-label="Pause">II</button>
+      </div>
+      <canvas id="map" width="240" height="160"></canvas>
+      <div id="signal"></div>
+      <div id="visor" hidden><span id="beads"></span><b id="cluster"></b></div>
+      <div id="service" hidden><button data-action="call">Service</button></div>
+      <div id="film" hidden>
+        <div>
+          <button id="run">Pause</button><button id="lens">Follow</button
+          ><button id="rate">1×</button><button id="exitFilm">Results</button>
+        </div>
+        <label
+          ><b id="stamp"></b
+          ><input
+            id="timeline"
+            type="range"
+            min="0"
+            max="100"
+            value="0"
+            aria-label="Replay position"
+        /></label>
+      </div>
+      <div id="damage"></div>
+      <div id="data" hidden></div>
+      <div id="fade"></div>
+      <div id="dial">
+        <i id="rev"></i><span id="speed"></span><small>KM/H</small
+        ><em id="gear"></em>
+      </div>
+      <div id="pad">
+        <div class="steer">
+          <button data-key="left" aria-label="Left">‹</button
+          ><button data-key="right" aria-label="Right">›</button>
+        </div>
+        <div class="drive">
+          <button data-key="tuck">Tuck</button
+          ><button data-key="brake">Brake</button
+          ><button data-key="go">GO</button>
+        </div>
+      </div>
+    </section>
+    <dialog id="panel"></dialog>
+    <div id="warn" hidden></div>
+  </body>
+</html>

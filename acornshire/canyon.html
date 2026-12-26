@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <title>Amber Canyon • SPOOLWING</title>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link rel="icon" href="art/logo.webp" />
+    <link rel="stylesheet" href="coral.css?v=pearl1" />
+    <link rel="stylesheet" href="sky.css?v=pearl1" />
+    <script src="canyon.js?v=pearl1" defer></script>
+    <link rel="stylesheet" href="canyon.css?v=pearl1" />
+  </head>
+  <body>
+    <main>
+      <canvas id="world" aria-label="Amber Canyon off-road adventure"></canvas>
+      <section id="hud" hidden>
+        <div class="top">
+          <button id="mission" class="glass" data-do="log">
+            <small id="count"></small><strong id="name"></strong
+            ><span id="details"></span>
+          </button>
+          <div class="tools">
+            <button
+              class="glass"
+              id="camera"
+              data-do="camera"
+              aria-label="Switch view"
+            ></button
+            ><button
+              class="glass"
+              id="pause"
+              data-do="pause"
+              aria-label="Pause"
+            ></button>
+          </div>
+        </div>
+        <div id="nav">
+          <canvas
+            id="map"
+            width="248"
+            height="248"
+            aria-label="North-up road map"
+          ></canvas
+          ><span id="wind" class="glass"></span>
+        </div>
+        <div id="dial" class="glass">
+          <div><b id="speedValue"></b><small>km/h</small></div>
+          <i></i>
+          <div><b id="surface"></b><small>Surface</small></div>
+          <i></i>
+          <div><b id="grade"></b><small>Slope</small></div>
+        </div>
+        <div id="notice" role="status" hidden></div>
+        <button class="gold" id="use" data-do="action" hidden></button>
+        <div id="winch" class="glass" hidden>
+          <small id="pulls"></small>
+          <div>Press Pull in the green zone</div>
+          <div id="tension"><span></span><i></i></div>
+          <button class="gold" data-do="action" id="pull">Pull</button>
+        </div>
+        <div id="stick">
+          <button class="glass" data-hold="left" aria-label="Steer left">
+            ❮</button
+          ><button class="glass" data-hold="right" aria-label="Steer right">
+            ❯
+          </button>
+        </div>
+        <div id="throttle">
+          <button class="glass" id="guide" data-do="guide">Guide on</button>
+          <button class="glass" data-hold="brake">Brake</button>
+          <button class="gold" data-hold="power">Go</button>
+        </div>
+      </section>
+      <div id="screen">
+        <section class="panel">Preparing the canyon…</section>
+      </div>
+    </main>
+    <noscript>Enable JavaScript to play.</noscript>
+  </body>
+</html>

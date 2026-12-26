@@ -1,0 +1,93 @@
+#sonar {
+  position: absolute;
+  bottom: var(--pad);
+  padding: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(354px, 94%);
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+#sonar small {
+  color: #9bfff2;
+  font-size: 14px;
+}
+#code {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+#code b {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #001d37;
+  border: 2px solid #257498;
+  font-size: 23px;
+  width: 42px;
+  height: 43px;
+}
+#code .next {
+  color: #ffde70;
+  border-color: currentColor;
+}
+#code .past {
+  color: #33f9c3;
+  border-color: currentColor;
+}
+#sonar button {
+  font-size: 21px;
+  min-height: 42px;
+}
+#dial b {
+  font-size: 18px;
+}
+#stick button[data-hold="up"],
+#stick button[data-hold="down"] {
+  color: #8dffeb;
+}
+#stick button.held {
+  color: #003d4c;
+}
+@media (max-width: 820px) {
+  #dial b {
+    font-size: 14px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  #sonar {
+    padding: 9px;
+    gap: 4px;
+  }
+  #code b {
+    height: 32px;
+    font-size: 17px;
+  }
+  #sonar button {
+    font-size: 16px;
+    min-height: 38px;
+    padding: 4px;
+  }
+  #dial div {
+    min-width: 38px;
+  }
+  #dial {
+    gap: 3px;
+  }
+}
+@media (max-width: 350px) {
+  #dial {
+    gap: 3px;
+    padding: 6px;
+  }
+  #stick {
+    grid-template-columns: repeat(3, 40px);
+  }
+  #throttle {
+    gap: 5px;
+  }
+  #hud {
+    --size: 41px;
+  }
+}

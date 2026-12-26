@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Play together · Acorn Shire</title>
+    <link rel="icon" href="art/shire.svg" />
+    <link rel="stylesheet" href="css/together.css" />
+    <link rel="stylesheet" href="css/shire.css" />
+    <script type="module" src="js/together.js"></script>
+  </head>
+  <body class="board-page">
+    <header class="mast">
+      <div class="wrap">
+        <a class="brand" href="./"
+          ><img src="art/shire.svg" width="51" height="51" alt="" /><span
+            >Acorn <em>Shire</em></span
+          ></a
+        >
+        <a href="./#together" class="all-games">← All games</a>
+      </div>
+    </header>
+    <main>
+      <section id="match" class="panel" hidden>
+        <img id="preview" alt="" />
+        <h1 id="title"></h1>
+        <p id="rules"></p>
+        <label id="difficulty" hidden
+          >Numbers
+          <select id="limit">
+            <option value="5">1 to 5</option>
+            <option value="10" selected>1 to 10</option>
+            <option value="30">1 to 30</option>
+          </select></label
+        >
+        <h2>Who’s playing?</h2>
+        <div class="modes">
+          <button id="local">Two on this device</button
+          ><button id="cpu">Play the computer</button>
+        </div>
+        <a id="online" href="https://acornandshine.com/play-together.html"
+          >Online play at Acorn &amp; Shine
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 18 18 6M6 6h12v12" /></svg
+        ></a>
+        <p class="note">
+          Online matches use your Acorn &amp; Shine student account and
+          permissions.
+        </p>
+      </section>
+      <section id="play" hidden class="panel">
+        <div class="row">
+          <button class="back" id="leave">← Leave game</button
+          ><span id="kind"></span>
+        </div>
+        <h1 id="name"></h1>
+        <div id="players">
+          <div></div>
+          <div></div>
+        </div>
+        <h2 id="turn" role="status"></h2>
+        <div id="table"></div>
+        <p id="help"></p>
+        <div id="after" class="modes"></div>
+      </section>
+      <noscript>Turn on JavaScript to play.</noscript>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <title>Spoolwing • Coral Harbour &amp; Garage</title>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link rel="icon" href="art/logo.webp" />
+    <link rel="stylesheet" href="coral.css?v=pearl1" />
+    <script defer src="coral.js?v=pearl1"></script>
+  </head>
+  <body>
+    <main>
+      <div id="sea">
+        <canvas id="world" aria-label="Coral Harbour in 3D"></canvas>
+      </div>
+      <section id="hud" hidden>
+        <div class="top">
+          <button id="mission" data-do="journal" class="glass">
+            <small id="count"></small><strong id="name"></strong
+            ><span id="details"></span>
+          </button>
+          <div class="tools">
+            <button
+              class="glass"
+              data-do="garage"
+              aria-label="Garage"
+              id="garage"
+            ></button
+            ><button
+              class="glass"
+              data-do="pause"
+              id="pause"
+              aria-label="Pause"
+            ></button>
+          </div>
+        </div>
+        <div id="nav">
+          <canvas
+            id="map"
+            width="240"
+            height="240"
+            aria-label="North-up chart"
+          ></canvas>
+          <div class="glass" id="speed"></div>
+        </div>
+        <div id="sailing">
+          <button id="guide" data-do="guide" class="glass">Guide</button>
+          <div class="pair left">
+            <button data-hold="left" aria-label="Turn left">❮</button
+            ><button data-hold="right" aria-label="Turn right">❯</button>
+          </div>
+          <div class="pair right">
+            <button data-hold="reverse">Brake</button
+            ><button class="gold" data-hold="go">Go</button>
+          </div>
+          <button class="gold" data-do="use" id="use" hidden></button>
+        </div>
+        <div id="angling" class="glass" hidden>
+          <small id="fishHead"></small>
+          <div id="explain"></div>
+          <div id="meter">
+            <div id="zone"></div>
+            <div id="fill"></div>
+            <i id="needle"></i>
+          </div>
+          <div class="row">
+            <button data-do="cancel" id="cut">Exit</button
+            ><button class="gold" id="rod"></button>
+          </div>
+        </div>
+        <div id="notice" role="status" hidden></div>
+      </section>
+      <div id="screen"><div class="panel">Preparing Coral Harbour…</div></div>
+    </main>
+    <noscript>Enable JavaScript to play.</noscript>
+  </body>
+</html>

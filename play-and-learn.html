@@ -38,6 +38,7 @@
 <link rel="apple-touch-icon" href="assets/acorn-and-shine-icon-192.png?v=e533cf96">
 <link rel="manifest" href="site.webmanifest">
 <meta property="og:image:alt" content="Acorn &amp; Shine learning activity illustration">
+<link rel="stylesheet" href="css/acorn-shire.css?v=1">
 </head>
 <body>
 <header><a id="home" href="index.html#grades">← Acorn &amp; Shine</a>
@@ -49,6 +50,11 @@
 <p id="intro"></p><span aria-hidden="true">🌳</span></div>
 <a id="togetherLink" href="play-together.html" style="display:flex;justify-content:center;align-items:center;gap:12px;margin:14px auto;padding:12px 18px;border-radius:22px;background:#3027ad;color:white;width:fit-content;text-align:center;font-weight:900">Play Together · 2 players →</a>
 <script>document.getElementById("togetherLink").href+="?year="+encodeURIComponent(new URLSearchParams(location.search).get("year")||"K")</script>
+<a class="shire-entry" href="acornshire/">
+  <img class="shire-icon" src="acornshire/art/shire.svg" width="60" height="60" alt="">
+  <span class="shire-copy"><strong>Acorn Shire</strong><span>Community games · Adventures, racing and board games</span></span>
+  <span class="shire-go"><span>Explore games </span>→</span>
+</a>
 <div id="filters" role="group" aria-label="Filter games by subject"></div>
 <div id="cards"></div>
 </section>

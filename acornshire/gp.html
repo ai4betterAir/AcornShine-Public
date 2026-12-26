@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Coastline GP · Acorn Shire</title>
+    <link rel="icon" href="art/shire.svg" />
+    <link rel="stylesheet" href="gp.css?v=22" />
+    <script defer src="gp.js?v=22"></script>
+  </head>
+  <body>
+    <canvas
+      id="road"
+      aria-label="Three-dimensional race on the Lighthouse Loop"
+    ></canvas>
+    <div id="load" role="status">
+      <span>COASTLINE <b>GP</b></span
+      ><small id="loadingName">Loading Lighthouse Loop…</small>
+    </div>
+    <main id="garage" hidden>
+      <header>
+        <a href="./" target="_top"
+          ><img src="art/shire.svg" width="34" height="34" alt="" />Acorn
+          Shire</a
+        >
+        <button id="designs">Designs</button>
+        <button id="settings" aria-label="Driving settings">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 6h4m5 0h9M3 18h9m5 0h4M3 12h10m5 0h3" />
+            <circle cx="9" cy="6" r="2" />
+            <circle cx="15" cy="12" r="2" />
+            <circle cx="14" cy="18" r="2" /></svg
+          ><span>Settings</span>
+        </button>
+        <button id="help">How to race <b>?</b></button>
+      </header>
+      <section id="title">
+        <div class="over"><i></i> <span id="where">LIGHTHOUSE LOOP</span></div>
+        <h1>COASTLINE <span>GP</span></h1>
+      </section>
+      <div class="garageTools"><button id="turnCar" aria-label="Rotate car 45 degrees">
+        ↻ &nbsp; Rotate car
+      </button><button id="insideCar">Interior</button><button id="historyGP">My races</button></div>
+      <section id="panel">
+        <div class="tabs" id="modes">
+          <button id="solo" aria-pressed="true">Vs computer</button
+          ><button id="split" aria-pressed="false">Split screen</button>
+        </div>
+        <div hidden id="online">
+          <label for="scope">Play Together</label>
+          <select id="scope"></select>
+        </div>
+        <nav id="toolbar" aria-label="Race options">
+          <button id="routes">Tracks</button><button id="cup">Cup</button
+          ><button id="fit">Accessories</button>
+        </nav>
+        <section id="custom" hidden>
+          <div class="kitHeader">
+            <h2 id="kitName">Accessories</h2>
+            <button id="factory">Factory look</button>
+          </div>
+          <p>Win Cup levels to unlock more styles.</p>
+          <div id="fittings"></div>
+          <button id="doneKit" class="go">Done</button>
+        </section>
+        <div id="normal">
+          <div id="driver" class="over">CHOOSE YOUR CAR</div>
+          <div class="choose">
+            <button aria-label="Previous car" id="prev">‹</button>
+            <div aria-live="polite">
+              <h2 id="name"></h2>
+              <span id="type"></span>
+            </div>
+            <button aria-label="Next car" id="next">›</button>
+          </div>
+          <div id="paint" aria-label="Car paint"></div>
+          <div id="specs"></div>
+          <button class="go" id="go">Start race</button>
+        </div>
+        <div id="record"></div>
+      </section>
+    </main>
+    <div id="inspection" hidden>
+      <div class="studioTitle"><span>GARAGE / INTERIOR</span><b id="inspected"></b></div>
+      <button id="closeStudio">Back to garage</button>
+      <div id="presets"><button>Cutaway</button><button>Seats</button><button>Pedals</button><button>Controls</button></div>
+    </div>
+    <section id="replay" hidden aria-label="Race replay">
+      <div class="filmTop"><div><strong id="filmLabel">RACE REPLAY</strong> <b id="filmSpeedo"></b></div><button id="filmDriver" aria-label="Follow next car"></button><button id="results">Results</button></div>
+      <div id="clipTools"><button id="keepFilm">Save replay</button><button id="video">Video</button></div>
+      <output id="filmMessage" role="status"></output>
+      <div class="filmBar">
+        <div id="filmTools">
+          <div class="timeline"><output id="filmTime"></output><input id="scrub" type="range" min="0" step=".01" aria-label="Replay time"></div>
+          <div class="filmRow">
+            <button id="playFilm">Play</button><button id="filmSpeed" aria-label="Playback speed"></button>
+            <button id="filmCam" aria-label="Change replay camera"></button>
+            <button id="whole">Full race</button><button id="finale">Finish</button><button id="photo">Photo</button>
+          </div>
+        </div>
+        <div id="photoTools" hidden>
+          <div class="photoFields">
+            <label>Orbit<input id="orbit" type="range" min="-3.142" max="3.142" step=".01"></label>
+            <label>Height<input id="elevation" type="range" min=".73" max="5.4" step=".01"></label>
+            <label>Distance<input id="distance" type="range" min="3.3" max="10" step=".01"></label>
+          </div>
+          <div class="filmRow"><button id="backFilm">Back to replay</button><button id="saveShot">Save PNG</button></div>
+        </div>
+      </div>
+    </section>
+    <div id="race" hidden>
+      <div id="views"></div>
+      <button id="camera" aria-label="Switch camera" title="Switch camera (C)">
+        <svg
+          width="22"
+          height="20"
+          viewBox="0 0 24 22"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M2 6h5l2-3h6l2 3h5v13H2z" />
+          <circle cx="12" cy="12" r="4" /></svg
+        ><span aria-live="polite">Chase</span>
+      </button>
+      <button id="pause" aria-label="Pause race">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M3 1h4v16H3zm8 0h4v16h-4z" />
+        </svg>
+      </button>
+      <div id="count" role="status"></div>
+    </div>
+    <dialog id="box">
+      <h2></h2>
+      <div id="info"></div>
+      <div id="actions"></div>
+    </dialog>
+    <dialog id="options" aria-labelledby="settingsTitle">
+      <form method="dialog">
+        <h2 id="settingsTitle">Driving settings</h2>
+        <p>Applies to both drivers on this device.</p>
+        <div class="tuning">
+          <label
+            >Camera<select id="lens">
+              <option>Chase</option>
+              <option>Cinematic</option>
+              <option>Bonnet</option>
+              <option>Cockpit</option>
+            </select></label
+          >
+          <label
+            >Graphics<select id="quality">
+              <option>Auto</option>
+              <option>Economy</option>
+              <option>Balanced</option>
+              <option>High</option>
+            </select></label
+          >
+          <label
+            >Weather<select id="weather">
+              <option>Clear</option>
+              <option>Rain</option>
+              <option>Mist</option>
+              <option>Dust</option>
+            </select></label
+          >
+          <label
+            >Time of day<select id="time">
+              <option value="Circuit">Track default</option>
+              <option>Day</option>
+              <option>Sunset</option>
+              <option>Night</option><option>Day to night</option>
+            </select></label
+          >
+        </div>
+        <label class="opponents"
+          >Rival skill
+          <select id="skill">
+            <option>Rookie</option>
+            <option>Club</option>
+            <option>Expert</option>
+          </select></label
+        >
+        <label class="volume"
+          >Race sound <output for="volume" id="soundLevel"></output>
+          <input type="range" id="volume" min="0" max="100" step="1" />
+        </label>
+        <label class="blur"
+          ><input id="motion" type="checkbox" />Scenery motion, camera roll and speed blur</label
+        >
+        <p id="roadHint" aria-live="polite"></p>
+        <div class="tuneActions">
+          <button id="defaults" type="button">Reset</button
+          ><button class="go" id="apply">Apply</button>
+        </div>
+      </form>
+    </dialog>
+    <noscript
+      >Turn on JavaScript to race. <a href="./">Acorn Shire</a></noscript
+    >
+  </body>
+</html>
