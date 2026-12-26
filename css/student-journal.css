@@ -10,7 +10,7 @@ body[data-view=journal] .dashboard-header-actions {display:none}
 #studentJournal :is(a,button) {cursor:pointer; font-weight:700; display:inline-flex; align-items:center}
 #studentJournal a {color:var(--jj-blue); text-decoration:underline; text-underline-offset:3px}
 #studentJournal :focus-visible {outline:3px solid #b36b10;outline-offset:3px}
-#studentJournal .jj-tools,#studentJournal .jj-tabs,#jj-next,#studentJournal .jj-key {display:flex; align-items:center; flex-wrap:wrap;gap:10px}
+#studentJournal .jj-tools,#studentJournal .jj-tabs,#jj-next {display:flex; align-items:center; flex-wrap:wrap;gap:10px}
 #studentJournal .jj-tools,#jj-next {justify-content:space-between}
 #studentJournal .jj-tools {align-items:end}
 #studentJournal label {display:grid;gap:5px;font-weight:650;font-size:14px;color:#415975;max-width:100%}
@@ -38,24 +38,39 @@ body[data-view=journal] .dashboard-header-actions {display:none}
 .jj-link {text-align:right}
 #studentJournal .jj-link a {padding:6px 9px;background:#e7f1fe;text-decoration:none;font-size:14px}
 #studentJournal .jj-link a:hover {background:#d0e5fc;text-decoration:underline}
-.jj-result,.jj-marks {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jj-result {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .jj-result {min-height:27px;color:var(--jj-green)}
 .jj-result b {min-width:1.2em;font-variant-numeric:tabular-nums}
-.jj-key {font-size:14px;font-weight:650;color:#3d5365}
-.jj-jumps,.jj-submissions li {display:flex;align-items:center;gap:10px}
+.jj-jumps {display:flex;align-items:center;gap:10px}
 .jj-jumps {flex-wrap:wrap;margin:15px 0}
 #studentJournal .jj-jumps button {font-size:14px;border:1px solid #adddce;background:#effaf5;color:#125547}
-.jj-submissions {padding:12px 15px;background:#f5f8fc;border-radius:12px;margin:12px 0}
-.jj-submissions summary {cursor:pointer;font-weight:700}
-.jj-submissions .jj-marks,#jj-summary p .jj-marks {display:inline-flex;vertical-align:middle;color:var(--jj-green);margin-inline:6px}
-.jj-submissions ul {padding:0;list-style:none;max-height:215px;overflow:auto;margin:6px 0 0}
-.jj-submissions li {justify-content:space-between;border-top:1px solid var(--jj-line);padding:10px 3px}
-.jj-submissions small {display:block;color:#405878;font-size:13px}
-.jj-submissions a {flex-shrink:0}
+#studentJournal [hidden] {display:none!important}
+#studentJournal [data-area="assignments"] {gap:5px}
+#jj-assignments h3 {font:700 17px/1.4 system-ui;margin:18px 0 10px;color:#183350}
+#jj-assignments .jj-empty {margin:0 0 12px}
+.jj-submissions {padding:0;margin:0;list-style:none}
+.jj-submissions li {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;
+  align-items:center;border-bottom:1px solid var(--jj-line);padding:14px 10px;
+}
+.jj-submissions li:first-child {border-top:1px solid var(--jj-line)}
+.jj-submissions li:hover {background:#f7fafe}
+.jj-number {
+  background:#e7f1fe;color:var(--jj-blue);border-radius:9px;min-width:32px;padding:5px;
+  text-align:center;font-weight:750;font-variant-numeric:tabular-nums;
+}
+.jj-submissions small {display:block;color:#405878;font-size:14px;margin-top:3px}
+#studentJournal .jj-submissions :is(button,a) {
+  border:0;background:#e7f1fe;color:var(--jj-blue);font-size:14px;
+  padding:6px 10px;justify-self:end;text-decoration:none;
+}
+#studentJournal .jj-submissions :is(button,a):hover {background:#d0e5fc;text-decoration:underline}
+@container (max-width:480px) {
+  .jj-submissions li {grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start;padding:12px 0}
+  #studentJournal .jj-submissions :is(button,a) {grid-column:2;justify-self:start}
+  .jj-submissions small {font-size:13px}
+}
 #jj-summary p {color:#405878;font-size:14px}
-.jj-marks {font-size:13px;gap:5px}
-.jj-marks i {display:block;width:20px;height:16px;position:relative;transform:skew(-4deg);background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px)}
-.jj-marks .five:after {content:'';position:absolute;height:2px;background:currentColor;top:7px;left:-3px;width:23px;transform:rotate(-35deg)}
 .jj-help,.jj-empty,#jj-note {font-size:14px;color:#445970;margin:16px 0 0}
 #jj-note:empty {display:none}
 .jj-sr,.jj-small {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
@@ -78,7 +93,6 @@ body[data-view=journal] .dashboard-header-actions {display:none}
   #jj-totals>div {padding:8px 5px}
   #jj-totals b {display:block}
   .jj-result {gap:3px}
-  .jj-key {font-size:12px}
   .jj-result b {min-width:1em}
   #studentJournal select {width:100%}
 }
@@ -86,7 +100,6 @@ body[data-view=journal] .dashboard-header-actions {display:none}
 @container (max-width:310px) {
   #studentJournal .jj-link a {font-size:12px;padding:5px}
   .jj-name {font-size:14px}
-  .jj-submissions li {align-items:start;flex-wrap:wrap}
   .jj-small {font-size:12px;white-space:normal;display:block;min-height:18px}
   .jj-row {gap:4px}
 }

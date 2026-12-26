@@ -24,8 +24,8 @@ const readable = text => text.replace(/[_.:-]+/g,' ').replace(/^./,x=>x.toUpperC
 const practiceLink = (year,subject,id) => 'student-practice.html?'+
   new URLSearchParams({year,subject,topics:JSON.stringify([id])});
 const examMaths = {
-  selective:()=>import('./reasoning-topics.js?v=arith1'), oc:()=>import('./oc-maths.js?v=practice-abe42e3b2f'),
-  n3:()=>import('./naplan-three.js?v=practice-abe42e3b2f'), n5:()=>import('./naplan-five.js?v=practice-abe42e3b2f')
+  selective:()=>import('./reasoning-topics.js?v=arith1'), oc:()=>import('./oc-maths.js?v=practice-a3d1bdce5c'),
+  n3:()=>import('./naplan-three.js?v=practice-a3d1bdce5c'), n5:()=>import('./naplan-five.js?v=practice-a3d1bdce5c')
 };
 export const operations = ['Addition','Subtraction','Multiplication','Division'];
 export const writingPage = level => school(level) ? 'english-writing.html?grade='+level :
@@ -53,7 +53,7 @@ export async function topicRows(level, area, records, pieces=[]) {
       }
     }
     const subject=subjects[area];
-    const {getPracticeBank}=await import('./student-practice-bank.js?v=practice-abe42e3b2f');
+    const {getPracticeBank}=await import('./student-practice-bank.js?v=practice-a3d1bdce5c');
     const {topics}=await getPracticeBank(level,subject);
     for(const {id,label} of topics) {
       let name=label.replace(/^\d+\.\s*/,'');
@@ -95,12 +95,12 @@ export async function topicRows(level, area, records, pieces=[]) {
   } else if (area==='combined') {
     add('mixed','Full OC exam','oc-mock.html','Open');
   } else if (area==='thinking' && !school(level)) {
-    await import('./selective-thinking-bank.js?v=practice-abe42e3b2f');
+    await import('./selective-thinking-bank.js?v=practice-a3d1bdce5c');
     const base='selective-practice.html?stream=thinking&'+(level==='oc'?'exam=oc&':'');
     for(const [id,,name] of window.SKILLUP_THINKING.topics)add(id,name,base+'view=practice&topic='+id);
     add('mixed','Mixed thinking skills',base+'view=mock','Open test');
   } else if (area==='english' && ['oc','selective'].includes(level)) {
-    await import('./selective-reading-bank.js?v=practice-abe42e3b2f');
+    await import('./selective-reading-bank.js?v=practice-a3d1bdce5c');
     const base=level==='selective'?'selective-reading-practice.html?':'selective-practice.html?exam=oc&stream=reading&';
     for(const [i,[id,,name]] of window.SKILLUP_READING.topics.entries())
       add(id,name,base+'topic='+id+'&view=practice','Practise',['reading.'+level+'.'+i]);

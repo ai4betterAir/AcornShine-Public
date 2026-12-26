@@ -1,4 +1,4 @@
-import {operations,levels,subjects,areas,modes,topicRows,suggestion,writingPage} from './journal-topics.js?v=practice-abe42e3b2f';
+import {operations,levels,subjects,areas,modes,topicRows,suggestion,writingPage} from './journal-topics.js?v=practice-a3d1bdce5c';
 
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const headings=['Practice','Tests','Full tests'];
@@ -7,40 +7,36 @@ const samples=[
   ['arithmetic-2','practice',5],['year.20.mixed','full',1]
 ].map(([topic,mode,finished])=>({course:'4',subject:'maths',topic,mode,finished}));
 
-function tally(n) {
-  const groups=Math.floor(n/5), rest=n%5;
-  const five='<i class="five"></i>';
-  const marks=groups>2?five+' × '+groups:five.repeat(groups);
-  return '<span class="jj-marks" aria-hidden="true">'+marks+
-    (rest?'<i style="width:'+rest*5+'px"></i>':'')+'</span>';
-}
 function topic(row) {
   const link=row.href
     ? `<a href="${esc(row.href)}" aria-label="${row.action} · ${esc(row.label)}">${row.action} →</a>` : '';
   return `<li class="jj-row"><strong class="jj-name">${esc(row.label)}</strong>
     ${modes.map((m,i)=>`<div class="jj-cell"><span class="jj-small">${headings[i]}</span>
-      <div class="jj-result"><b>${row[m].finished}</b>${tally(row[m].finished)}</div></div>`).join('')}
+      <div class="jj-result"><b>${row[m].finished}</b></div></div>`).join('')}
     <div class="jj-link">${link}</div></li>`;
 }
 
 const date=new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'Australia/Sydney'});
-function submittedWork(items) {
-  if(!items.length)return '';
-  return `<details class="jj-submissions" open>
-    <summary>Submitted work · ${items.length} ${tally(items.length)}</summary>
-    <ul>${items.map(item=>{
-      const kind=item.source==='homework'?'Homework':'Assignment';
-      const area=[levels[item.level],item.subject].filter(Boolean).join(' · ');
-      const names=(item.topics||[]).map(t=>{
-        if(item.subject==='Maths'&&/^arithmetic-[0-3]$/.test(t))return operations[Number(t.at(-1))];
-        return t.replace(/[-_:]/g,' ').replace(/^./,c=>c.toUpperCase());
-      });
-      const link=item.source==='homework'
-        ? `<a href="family-homework.html?id=${encodeURIComponent(item.id)}" aria-label="Review ${esc(area)} homework">Review →</a>`
-        : '<button type="button" data-work>My work →</button>';
-      return `<li><div><strong>${esc(area)} · ${kind}</strong>
-        <small>${esc([date.format(new Date(item.sent)),names.join(', ')].filter(Boolean).join(' · '))}</small></div>${link}</li>`;
-    }).join('')}</ul></details>`;
+function submittedWork(items, titles) {
+  if(!items.length)return `<p class="jj-empty">No submissions yet. Your finished assignments and homework will appear here.</p>
+    <button type="button" data-work>My work →</button>`;
+  return `<ol class="jj-submissions" role="list">${items.map((item,i)=>{
+    const homework=item.source==='homework';
+    const kind=homework?'Homework':'Assignment';
+    const area=[levels[item.level],item.subject,kind].filter(Boolean).join(' · ');
+    const names=(item.topics||[]).map(t=>{
+      if(item.subject==='Maths'&&/^arithmetic-[0-3]$/.test(t))return operations[Number(t.at(-1))];
+      return t.replace(/[-_:]/g,' ').replace(/^./,c=>c.toUpperCase());
+    });
+    const detail=homework?names.join(', '):titles.get(item.id);
+    const sent=date.format(new Date(item.sent));
+    const link=homework
+      ? `<a href="family-homework.html?id=${encodeURIComponent(item.id)}" aria-label="Review ${esc(area)} submitted ${sent}">Review →</a>`
+      : '<button type="button" data-work>My work →</button>';
+    return `<li><span class="jj-number" aria-hidden="true">${i+1}</span>
+      <div><strong>${esc(area)}</strong>
+      <small>${esc([sent,detail].filter(Boolean).join(' · '))}</small></div>${link}</li>`;
+  }).join('')}</ol>`;
 }
 
 // A single mixed assignment is one submission, never a full paper for
@@ -58,29 +54,33 @@ function summary(data) {
   });
   const earlier=(data.earlier||[]).map(row=>
     `<p>${esc(subjects[row.subject])} · ${row.mode==='test'?'Tests':'Practice'} finished
-      <b>${row.finished}</b> ${tally(row.finished)} · Year and topic unavailable</p>`
+      <b>${row.finished}</b> · Year and topic unavailable</p>`
   ).join('');
   return (buttons.length?`<div class="jj-jumps"><strong>Completed work</strong>${buttons.join('')}</div>`:'')
-    +submittedWork(data.submitted||[])+earlier;
+    +earlier;
 }
 
-export function mountJournal(host, client, owner, year, demo) {
+export function mountJournal(host, client, owner, year, demo, work=()=>({})) {
   let level=Object.hasOwn(levels,year)?String(year):'3', area='maths';
+  if(new URLSearchParams(location.search).get('tab')==='assignments')area='assignments';
+  let submitted=[], titles=new Map(), lastWork='';
   let rows=[], records=[], pieces=[], active=true, pending=null, snapshot=null, change=0;
   host.innerHTML=`<div class="jj-tools">
-    <label>Year or program <select id="jj-level">${['K','1','2','3','4','5','6','n3','n5','oc','selective']
+    <label>Year or program <select id="jj-level"><option value="all" hidden disabled>All years and programs</option>${['K','1','2','3','4','5','6','n3','n5','oc','selective']
       .map(k=>`<option value="${k}">${levels[k]}</option>`).join('')}</select></label>
     <button type="button" id="jj-refresh">Refresh</button></div>
-    <p id="jj-note"></p><div id="jj-summary"></div><div class="jj-tabs" role="group" aria-label="Subjects"></div>
+    <p id="jj-note"></p><div id="jj-summary"></div><div class="jj-tabs" role="group" aria-label="Journal tabs"></div>
     <div id="jj-status" role="status"></div>
     <div id="jj-view" hidden>
+      <div id="jj-assignments" hidden></div>
+      <div id="jj-subject">
       <div id="jj-totals"></div><p id="jj-write" hidden></p><div id="jj-next"></div>
       <div class="jj-tools"><label class="jj-search">Find a topic <input type="search" id="jj-find" placeholder="Search topics"></label>
         <label>Show <select id="jj-sort"><option value="all">All topics</option><option value="least">Fewest finished first</option><option value="new">None finished</option><option value="used">Finished</option></select></label></div>
-      <p class="jj-key">Finished work only · ${tally(5)} = 5</p>
       <div class="jj-header" aria-hidden="true"><span>Topic</span>${headings.map(x=>'<span>'+x+'</span>').join('')}<span>Activity</span></div>
       <ul id="jj-list"></ul>
-      <p class="jj-help">Each finished set counts once. Submitted homework is shown separately. A mixed set counts once under mixed topics. Older repeats may be missing where only the latest result was saved. Casual writing stays a draft.</p>
+      <p class="jj-help">Each finished set counts once. Open Assignments to see submitted work. A mixed set counts once under mixed topics. Older repeats may be missing where only the latest result was saved. Casual writing stays a draft.</p>
+      </div>
     </div>`;
   const get=key=>host.querySelector('#jj-'+key);
   const tabs=host.querySelector('.jj-tabs');
@@ -126,6 +126,22 @@ export function mountJournal(host, client, owner, year, demo) {
     if(!quiet)loading('Loading topics…');
     if(reset){get('find').value='';get('sort').value='all';}
     for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.area===area));
+    const assignments=area==='assignments';
+    get('level').value=assignments?'all':level;
+    get('level').disabled=assignments;
+    get('assignments').hidden=!assignments;
+    get('subject').hidden=assignments;
+    if(assignments){
+      const html=`<h3>Submitted work (${submitted.length})</h3>`+submittedWork(submitted,titles);
+      if(html!==lastWork){
+        get('assignments').innerHTML=html;
+        lastWork=html;
+      }
+      get('status').textContent=submitted.length+' submitted';
+      get('status').className='jj-sr';
+      get('view').hidden=false;
+      return;
+    }
     try {
       const result=await topicRows(level,area,records,pieces);
       if(ticket!==change||!active)return;
@@ -137,12 +153,19 @@ export function mountJournal(host, client, owner, year, demo) {
   }
   function drawTabs(){
     const available=areas(level,records);
+    available.splice(available.indexOf('writing')+1,0,'assignments');
     if(!available.includes(area))area='maths';
-    if(available.join('|')===Array.from(tabs.children,b=>b.dataset.area).join('|'))return;
-    tabs.innerHTML=available.map(k=>`<button type="button" data-area="${esc(k)}">${esc(subjects[k]||k)}</button>`).join('');
+    if(available.join('|')!==Array.from(tabs.children,b=>b.dataset.area).join('|')){
+      tabs.innerHTML=available.map(k=>k==='assignments'
+        ? '<button type="button" data-area="assignments">Assignments<span></span></button>'
+        : `<button type="button" data-area="${esc(k)}">${esc(subjects[k]||k)}</button>`).join('');
+    }
+    tabs.querySelector('[data-area="assignments"] span').textContent='('+submitted.length+')';
   }
+  get('assignments').onclick=e=>{
+    if(e.target.closest('[data-work]'))document.querySelector('[data-section="work"]')?.click();
+  };
   get('summary').onclick=e=>{
-    if(e.target.hasAttribute('data-work'))document.querySelector('[data-section="work"]')?.click();
     const target=e.target.dataset.jumpTo;
     if(!target)return;
     [level,area]=target.split('|');
@@ -150,7 +173,10 @@ export function mountJournal(host, client, owner, year, demo) {
     drawTabs();
     choose().then(()=>{if(active)tabs.scrollIntoView({block:'center'});});
   };
-  tabs.onclick=e=>{if(e.target.dataset.area){area=e.target.dataset.area;choose();}};
+  tabs.onclick=e=>{
+    const button=e.target.closest('button[data-area]');
+    if(button){area=button.dataset.area;choose();}
+  };
   get('level').onchange=e=>{level=e.target.value;drawTabs();choose();};
   get('find').oninput=filter;
   get('sort').onchange=filter;
@@ -169,7 +195,9 @@ export function mountJournal(host, client, owner, year, demo) {
     document.removeEventListener('visibilitychange',onReturn);
     window.removeEventListener('focus',onReturn);
     window.removeEventListener('online',onReturn);
-    rows=records=pieces=[];
+    rows=records=pieces=submitted=[];
+    titles.clear();
+    lastWork='';
     snapshot=null;
     host.replaceChildren();
   },{once:true});
@@ -177,9 +205,12 @@ export function mountJournal(host, client, owner, year, demo) {
   function clearReport(message){
     ++change;
     snapshot=null;
-    rows=records=pieces=[];
+    rows=records=pieces=submitted=[];
+    titles.clear();
+    lastWork='';
     tabs.replaceChildren();
     get('list').replaceChildren();
+    get('assignments').replaceChildren();
     get('level').disabled=true;
     get('note').textContent='';
     get('summary').replaceChildren();
@@ -189,7 +220,12 @@ export function mountJournal(host, client, owner, year, demo) {
     if(!snapshot)clearReport('Checking finished work…');
     try {
       const request=demo?null:client.rpc('student_journal');
-      const {data,error}=demo?{data:{owner,rows:samples,cloud:true}}:
+      const {assignments=[],submissions=[]}=work();
+      const {data,error}=demo?{data:{owner,rows:samples,cloud:true,
+        submitted:submissions.filter(s=>s.submitted_at).map(s=>({
+          source:'assignment',id:s.assignment_id,level:String(year),sent:s.submitted_at,
+          subject:assignments.find(a=>a.id===s.assignment_id)?.subject
+        })).sort((a,b)=>b.sent.localeCompare(a.sent))}}:
         await (request.abortSignal && globalThis.AbortSignal?.timeout
           ? request.abortSignal(AbortSignal.timeout(12000)) : request);
       if(!active)return;
@@ -211,16 +247,14 @@ export function mountJournal(host, client, owner, year, demo) {
         retryTitles=Boolean(result.error);
       }
       records=data.rows;
+      submitted=data.submitted||[];
+      titles=new Map(assignments.map(a=>[a.id,a.title]));
       pieces=savedPieces;
       snapshot=retryTitles?null:next;
-      get('note').textContent=demo?'Preview · Sample tallies':data.cloud?'':data.counts_only
-        ?'Practice and test tallies sync here. Answers stay on the device you used.'
+      get('note').textContent=demo?'Preview · Sample counts':data.cloud?'':data.counts_only
+        ?'Practice and test counts sync here. Answers stay on the device you used.'
         :'Only work saved to your account appears here.';
-      const collapsed=get('summary').querySelector('details')?.open===false;
       get('summary').innerHTML=summary(data);
-      const details=get('summary').querySelector('details');
-      if(details&&collapsed)details.open=false;
-      get('level').disabled=false;
       drawTabs();
       await choose(false,background&&!get('view').hidden);
     } catch {

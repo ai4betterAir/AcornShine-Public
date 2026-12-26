@@ -410,7 +410,7 @@ main.addEventListener('click',async e=>{
    t.pick=i;
       if(!testing){
       const journalSet=[items,year,'knowledge','unit.'+number,items.every(q=>q.pick!==null)];
-      import('./journal-practice.js?v=practice-abe42e3b2f').then(j=>j.record(...journalSet)).catch(()=>{});
+      import('./journal-practice.js?v=practice-a3d1bdce5c').then(j=>j.record(...journalSet)).catch(()=>{});
     }
       quiz(!testing);break;
   }
