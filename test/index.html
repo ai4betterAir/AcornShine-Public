@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://ozulajyjcttnpesvrbbm.supabase.co; img-src 'self' blob:; style-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Private test room | Acorn &amp; Shine</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/private-selective.css?v=1">
+<script defer src="/js/private-selective.js?v=1"></script>
+</head>
+<body>
+<header id="brand"><a href="/" aria-label="Acorn and Shine home"><img src="/assets/acorn-and-shine-logo-display.webp" width="168" height="56" alt="Acorn &amp; Shine"></a><span id="private">Private practice</span><button id="lock" hidden>Sign out</button></header>
+<main id="root">
+<div id="gate">
+<section class="intro"><small>ACORN &amp; SHINE</small><h1>Selective<br>test room</h1><p>Choose one section at a time.<br>Your work saves as you go.</p>
+<svg viewBox="0 0 360 185" aria-hidden="true" fill="none">
+<ellipse cx="172" cy="166" rx="157" ry="10" fill="#113e40"/>
+<g stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+<path d="M65 131Q42 78 16 69M48 97L46 63M67 133L78 93" stroke="#86cdb2"/>
+<path d="M49 99Q8 104 9 63Q35 62 49 99M48 82Q27 55 50 36Q68 59 48 82M63 121Q62 80 87 78Q92 107 63 121" fill="#8fcca3"/>
+<path d="M267 136Q289 76 335 63M293 91L293 59" stroke="#76bb91"/>
+<path d="M293 88Q266 69 282 37Q306 44 293 88M304 77Q308 35 348 38Q335 73 304 77M281 111Q327 78 339 103Q322 127 281 111" fill="#7fc8ae"/>
+<path d="M256 128H80Q55 128 55 147T80 165H256" fill="#ffecc2" stroke="#e09b50" stroke-width="8"/>
+<path d="M79 128H158V165H79Q54 165 54 147T79 128" fill="#f0ad55"/>
+<path d="M236 143H165M248 153H188" stroke="#dcc891" stroke-width="2"/>
+<path d="M88 125V94H267Q291 94 291 109T267 125Z" fill="#fff8e0" stroke="#7bc9bc" stroke-width="6"/>
+<path d="M198 93H270Q294 93 294 109T270 126H198Z" fill="#63b1ac"/>
+<path d="M122 111V140L131 133L141 140V111" fill="#ec7651"/>
+<g transform="rotate(-10 110 90)"><rect x="68" y="62" width="182" height="28" rx="7" fill="#e07a58"/><path d="M158 68H247V84H158" fill="#fff1ce"/><path d="M85 66V86M94 66V86" stroke="#fbd392"/></g>
+<g transform="rotate(33 263 134)"><rect x="247" y="90" width="34" height="49" rx="15" fill="#d88540"/><path d="M245 107Q239 83 264 83T283 107Z" fill="#855532"/><path d="M263 88L258 77" stroke="#bb8146"/></g>
+<path d="M110 20v18m-9-9h18M230 13v14m-7-7h14M152 44v9m-5-4h10" stroke="#ffdb8a"/>
+</g></svg></section>
+<form id="entry"><div class="symbol"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg></div>
+<h2>Enter the test room</h2><p>Use your private test password.</p>
+<label for="pass">Password</label><div class="pw"><input type="password" id="pass" maxlength="64" autocomplete="current-password" required><button id="reveal" type="button">Show</button></div>
+<button class="primary wide" type="submit">Enter room &nbsp; →</button><p role="alert" id="loginError"></p></form>
+</div>
+<div id="app" hidden></div>
+</main>
+<dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript to open your test room.</noscript>
+</body></html>
