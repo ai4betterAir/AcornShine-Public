@@ -122,6 +122,8 @@ function render(data){
   $('answers').innerHTML=w.choices.map((v,i)=>'<div class="ans" id="q'+(i+1)+'"></div>').join('');
   w.choices.forEach((_,i)=>drawRow(w,i+1));
  }
+ w.reader=/^[58][RMT]$/.test(r.code);
+ if(w.reader)readerControl(w);
  progress(w);go(w,r.page,true);zoom(w,0);
  setStatus(review?(writing?'For parent review':'✓ Correct · × Incorrect · Green shows the key'):'Saved');
  if(!review){w.clock=setInterval(()=>tick(w),350);tick(w);}
@@ -131,18 +133,74 @@ function zoom(w,value){
  w.zoom=Math.max(0,Math.min(2,value));$('scan').className='scan '+['','big','bigger'][w.zoom];
  $('plus').disabled=w.zoom===2;$('minus').disabled=!w.zoom;
 }
+// Rebuild the page with selectable type. The artwork and text both use PDF coordinates.
+function typeset(page,url){
+ const element=(tag,attrs)=>{
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));
+  return el;
+ };
+ const svg=element('svg',{viewBox:page.box.join(' '),class:'typeset',lang:'en-AU'});
+ if(url)svg.append(element('image',{href:url,x:0,y:0,width:page.w,height:page.h,preserveAspectRatio:'none','aria-hidden':'true'}));
+ for(const [x,y,width,size,style,colour,value] of page.lines){
+  const font=style&4?'"Times New Roman",serif':style&16?'Calibri,Carlito,Arial,sans-serif':'Arial,sans-serif';
+  const line=element('text',{
+   x,y,textLength:width,lengthAdjust:'spacingAndGlyphs',
+   'font-size':size,'font-family':font,'font-weight':style&1?700:400,
+   'font-style':style&2?'italic':'normal',
+   fill:colour===16777215?'#fff':style&1?'#103e3c':'#16212c'
+  });
+  if(style&8)line.setAttribute('transform','rotate(-90 '+x+' '+y+')');
+  line.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+  line.textContent=value;
+  svg.append(line);
+ }
+ return svg;
+}
+function readerControl(w){
+ const source=w.r.code[0]==='5'?'Trinity Tuition College · Test 01':'Scholarly · Handbook';
+ const row=document.createElement('div');
+ row.className='edition';
+ const credit=document.createElement('span');
+ credit.textContent=source;
+ const views=document.createElement('div');
+ views.className='switch';
+ views.setAttribute('role','group');
+ views.setAttribute('aria-label','Paper view');
+ for(const label of ['Clean text','Original']){
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.setAttribute('aria-pressed',String(label==='Clean text'));
+  button.onclick=()=>{
+   if(button.getAttribute('aria-pressed')==='true')return;
+   for(const sibling of views.children)sibling.setAttribute('aria-pressed',String(sibling===button));
+   w.reader=label==='Clean text';
+   go(w,w.r.page,true);
+  };
+  views.append(button);
+ }
+ row.append(credit,views);
+ $('scan').before(row);
+}
 async function go(w,n,initial=false){
  if(n<1||n>w.pages||w!==work)return;
  w.r.page=n;$('page').value=String(n);$('prev').disabled=n===1;$('next').disabled=n===w.pages;
  if(!initial&&!w.r.finished)dirty(w,200);
  const serial=++w.serial;$('scan').innerHTML='<p>Loading page…</p>';
  try{
-  const blob=await call('page',{id:w.r.id,page:n});if(w!==work||serial!==w.serial)return;
+  const result=await call('page',{id:w.r.id,page:n,view:w.reader?'reader':'original'});
+  if(w!==work||serial!==w.serial)return;
   if(w.url)URL.revokeObjectURL(w.url);
-  w.url=URL.createObjectURL(blob);
-  const img=new Image();img.alt=caption(w.r.code)+' · Paper page '+n;img.src=w.url;
-  await img.decode();if(w!==work||serial!==w.serial)return;
-  $('scan').replaceChildren(img);$('scan').scrollTo(0,0);
+  w.url=null;
+  const page=result.reader;
+  const blob=page?(page.art?new Blob([Uint8Array.from(atob(page.art),c=>c.charCodeAt(0))],{type:'image/webp'}):null):result;
+  const img=new Image();
+  if(blob){
+   w.url=URL.createObjectURL(blob);
+   img.alt=caption(w.r.code)+' · Paper page '+n;img.src=w.url;
+   await img.decode();if(w!==work||serial!==w.serial)return;
+  }
+  $('scan').replaceChildren(page?typeset(page,w.url):img);$('scan').scrollTo(0,0);
  }catch{if(w===work&&serial===w.serial){$('scan').innerHTML='<p>Page unavailable. <button id="retryPage">Try again</button></p>';$('retryPage').onclick=()=>go(w,n,true);}}
 }
 function progress(w){
