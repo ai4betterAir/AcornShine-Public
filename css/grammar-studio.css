@@ -142,3 +142,12 @@ body.rc-active .rs-app .gn-card .example .sentence{font-size:1.14em;line-height:
 body.rc-active .rs-app .gn-page{margin-bottom:24px}
 body.rc-active .rs-app .rc-guide{margin:20px 0}
 body.rc-active .rs-app .rc-guide>summary{cursor:pointer;color:var(--rs-green);font-weight:bold;padding:16px;border-radius:16px;background:white}
+
+/* Separate the model sentence from the general rule without changing the reader size controls. */
+body.gs-active .rs-app .rs-story .rs-text .gs-application-rule{
+  background:#edf7f2;border-left:4px solid #16835a;border-radius:0 10px 10px 0;
+  font:600 calc(1.04 * var(--read-size))/1.48 var(--rs-type);
+  color:#183e36;padding:12px 15px;margin:16px 0 0;letter-spacing:normal
+}
+body.gs-active .rs-app .gs-application-rule strong{font-weight:900;color:#005a3a}
+body.gs-active .rs-app .gs-example .rs-tag{margin:16px 0 7px;color:#00613e}

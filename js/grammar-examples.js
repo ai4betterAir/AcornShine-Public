@@ -1,3 +1,5 @@
+import {selectivePractice,selectiveTest} from './selective-grammar.js?v=sg1';
+
 // One visual model per course topic, in the same order as DATA.grammar.
 // The marked phrase is highlighted during instruction. Tests use plain text.
 const examples = {
@@ -288,9 +290,11 @@ const features={
 };
 features.light.questionKind='Subject–verb agreement';
 export function examModels(id){
-  return examItems[id].split(' ').map(k=>features[k]?{...features[k],note:k}:modelFor(k[0],+k.slice(1),titles[k[0]][+k.slice(1)]));
+  const items=examItems[id].split(' ').map(k=>features[k]?{...features[k],note:k}:modelFor(k[0],+k.slice(1),titles[k[0]][+k.slice(1)]));
+  return id==='selective'?items.map(selectivePractice):items;
 }
 export function testModel(q){
+  if(q.transfer)return selectiveTest(q.note);
   let text=q.text;
   // Remove supplied answers from completion and punctuation questions.
   if(/which (verb (fits|agrees|gives)|form (agrees|indicates)|phrase completes)|verb form fits/i.test(q.prompt)){

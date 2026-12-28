@@ -1,4 +1,4 @@
-import {modelFor, firstModel, kindergarten, examModels, testModel} from './grammar-examples.js?v=gn2';
+import {modelFor, firstModel, kindergarten, examModels, testModel} from './grammar-examples.js?v=sg1';
 import {trackGrammar} from './grammar-progress.js?v=ep1';
 export {firstModel,trackGrammar};
 const levels=['K','1','2','3','4','5','6','n3','n5','oc','selective'];
@@ -87,6 +87,11 @@ function scene(ui,q,next){
     body.append(part.startsWith('[')?block('mark','',part.slice(1,-1)):
       part.startsWith('{')?block('u','',part.slice(1,-1)):part);
   }
+  if(q.transfer){
+    const rule=block('p','gs-application-rule',q.rule);
+    rule.prepend(block('strong','','Rule · '));
+    body.append(rule);
+  }
   if(q.model.includes('{')){
     const key=block('div','gs-legend');
     key.append(block('span','','Dependent clause'),block('span','','Main clause'));
@@ -107,10 +112,12 @@ function question(ui,q,i,count,key,next,native,save){
   const action=button('Check answer →',check,'rs-primary');
   const options=choices(q,-1,k=>{choice=k;feedback.hidden=true});
   const feedback=block('div','gs-feedback');feedback.setAttribute('role','status');feedback.hidden=true;
+  if(q.transfer)card.append(block('div','rs-tag','Apply the rule'));
   card.append(title,options);
   if(!q.young)card.append(hint(q.clue||'Read the sentence aloud. Try each option and check its meaning in the sentence.'));
   card.append(feedback,action);
-  if (!native && i%2) window.ResponseLab?.attach(options,action,q.answer,q.prompt,'grammar',{values:q.options});
+  // The generic short-response variant prints a fragment of the correct option.
+  if (!native && !q.transfer && i%2) window.ResponseLab?.attach(options,action,q.answer,q.prompt,'grammar',{values:q.options});
   function check(){
     if(choice==null){feedback.textContent='Choose an answer first.';feedback.hidden=false;return}
     const ok=q.options[choice]===q.answer;
@@ -273,13 +280,18 @@ export function standalone(ui){
     if(mode==='test'){
       const scoreKey='acorn:grammar:test:'+key(group);
       const ordered=young?rows:[...rows.slice(n),...rows.slice(0,n)];
-      test(ordered.map(testModel),rows.length*(young?90:60),()=>show(n),(score,total)=>{
+      const paper=ordered.map(item=>{
+        const q=testModel(item);
+        return item.transfer?{...q,options:ui.shuffle(q.options)}:q;
+      });
+      test(paper,rows.length*(young?90:60),()=>show(n),(score,total)=>{
         remember(scoreKey,{score,total});
         save?.('test',score,total);
       });
       if(!save)lastScore({block,panel},recall(scoreKey));
     }else{
       const q={...all[n],young};
+      if(q.transfer)q.options=ui.shuffle(q.options);
       const next=()=>show((n+1)%all.length);
       panel.replaceChildren(split(scene(ui,q,next),
         question(ui,q,young?n%5:n,rows.length,key(n),next,false,save)));
