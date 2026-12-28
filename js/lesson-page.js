@@ -277,7 +277,7 @@ window.lessonPageReady=(async function(){
       document.querySelector('.as-view-switch') && document.getElementById('activity')) {
     // The public build extracts this block into js/lesson-page.js?v=wa1.
     // Resolve from the page URL so both forms load the same module.
-    await import(new URL('js/reading-studio.js?v=wa2',location.href).href);
+    await import(new URL('js/reading-studio.js?v=wa3',location.href).href);
     await window.readingStudioReady;
   }
   // Wait for styles inserted by the final player, not just the introductory page.

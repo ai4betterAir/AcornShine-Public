@@ -1,4 +1,4 @@
-import {useSpelling,setSpellingTask} from './spelling-transfer.js?v=wa1';
+import {useSpelling,setSpellingTask} from './spelling-transfer.js?v=wa3';
 // Illustrated spelling activities. Native English workshop IDs stay in the original lesson order.
 import {clips} from './dictation-tracks.js?v=4';
 function recorded(block,w,mode){
