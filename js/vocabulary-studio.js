@@ -1,4 +1,4 @@
-import {applyVocabulary,workedUses} from './vocabulary-transfer.js?v=wa1';
+import {applyVocabulary,workedUses} from './vocabulary-transfer.js?v=wa2';
 import {inContext} from './vocabulary-context.js?v=vn1';
 import {methodFor} from './vocabulary-methods.js?v=vn1';
 import {vocabularyNotes} from './vocabulary-notes.js?v=vn1';

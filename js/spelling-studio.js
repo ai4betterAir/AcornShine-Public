@@ -70,7 +70,7 @@ function exercise(ui,{id,w,q,unit,build,n,key,next,record,step}){
   const card=block('section','rs-paper rs-question ss-task');
   const [head,bar]=progress(2*n+(build?0:1),unit.words.length*2,key);
   const steps=block('div','ss-steps');
-  ['Build the word',q.error?'Spell in context':'Listen and spell'].forEach((text,i)=>{
+  ['Build the word',q.error||['n3','n5','selective'].includes(id)?'Spell in context':'Listen and spell'].forEach((text,i)=>{
     const b=button(text,()=>step(i===0));
     b.setAttribute('aria-pressed',String(build===(i===0)));
     steps.append(b);
@@ -170,11 +170,16 @@ export function spellingStudio(ui,course){
   if(!bank[group])group=0;
   let pos=Number(course?course.word:params.get('word'))-1;
   if(!bank[group].words[pos])pos=Math.max(0,bank[group].words.indexOf(initial));
+  // Keep the service and journal tied to the original position. Count the
+  // visible steps from the beginning of this practice rotation.
+  let firstPos=mode==='practice'&&!params.has('word')?pos:0;
+  const offset=()=> (pos-firstPos+bank[group].words.length)%bank[group].words.length;
   const topicKey=j=>'acorn:spelling:'+id+':'+j;
   const keyFor=(j,n)=>id+':'+j+':'+n;
   function go(j,n){
     build=true;
     if(course&&j!==group){course.choose(j,n+1,mode);return}
+    if(group!==j)firstPos=0;
     group=j;pos=n;render(true);
   }
   function next(){
@@ -186,7 +191,7 @@ export function spellingStudio(ui,course){
       if(!recall('acorn:spelling:build:'+keyFor(group,i))||
          !recall('acorn:spelling:practice:'+keyFor(group,i))){go(group,i);return}
     }
-    if(pos+1<list.length)go(group,pos+1);
+    if(offset()+1<list.length)go(group,(pos+1)%list.length);
     else go((group+1)%bank.length,0);
   }
   let version=0;async function render(focus){const request=++version;
@@ -206,6 +211,7 @@ export function spellingStudio(ui,course){
     function change(m){
       // Start on a neighbouring word so the student applies the pattern.
       if(mode==='explore'&&m!=='explore'&&unit.words.length>1)pos=(pos+1)%unit.words.length;
+      if(mode==='explore'&&m==='practice')firstPos=pos;
       mode=m;build=true;render(true);
     }
     tabs(mode,change);
@@ -239,7 +245,7 @@ export function spellingStudio(ui,course){
         if(course&&unit.words.every((_,n)=>['build','practice'].every(k=>recall('acorn:spelling:'+k+':'+keyFor(group,n)))))course.done();
         save?.(kind,Number(ok),1,pos);
       }
-      const task=exercise(ui,{id,w,q,unit,build,n:pos,key,next:build?()=>step(false):next,record,step});
+      const task=exercise(ui,{id,w,q,unit,build,n:offset(),key,next:build?()=>step(false):next,record,step});
       panel.replaceChildren(split(story,task));
       if(course){
         const details=block('details','ss-workshop');
