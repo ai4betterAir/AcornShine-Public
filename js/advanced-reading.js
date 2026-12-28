@@ -108,8 +108,10 @@ function install(data){
     R[a.id-1]={id:x.id,title:x.title,size:x.size,level:x.level,v:x.v,time:x.time,words:x.words,...data.content};
   }
   let x=byId(a.id);
-  for(const [pos,feedback] of Object.entries(data.feedback||{}))Object.assign(items(x)[Number(pos)],feedback);
-  if(data.restored)x.text=data.restored;
+  if(a.done){
+    for(const [pos,feedback] of Object.entries(data.feedback||{}))Object.assign(items(x)[Number(pos)],feedback);
+    if(data.restored)x.text=data.restored;
+  }
   lib[a.id+'-'+a.mode]=a;
   active=a;
   idx=a.index;
@@ -184,7 +186,7 @@ function home(){
  (recent?'<div class="flex note"><div><b>'+esc(byId(recent.id).title)+'</b> &nbsp; · &nbsp; '+recent.mode+' &nbsp; · &nbsp; '+count(recent)+' of '+total(byId(recent.id))+' answered</div>'+button('open:'+recent.id+':'+recent.mode,'Resume '+icon('arrow'),'primary')+'</div>':'')+
  '<div class="flex stage"><h2>Choose your level</h2><span class="small">'+R.filter(x=>complete(record(x))).length+' of 361 completed</span></div>'+levelCards()+
  '<section class="panel catalog" id="list"><div class="tools"><div class="tabs">'+['Practice','Test'].map(m=>button('mode:'+m,icon(m==='Practice'?'pen':'timer')+m,m===mode?'primary':'off')).join('')+'</div><div class="actions"><label class="search">'+icon('searchIcon')+'<input aria-label="Search all levels" type="search" id="search" placeholder="Search all levels" value="'+esc(search)+'"></label><select id="status" aria-label="Exercise status">'+['All statuses','Not started','In progress','Completed'].map(t=>'<option '+(filter===t?'selected':'')+'>'+t+'</option>').join('')+'</select></div></div>'+
- '<div class="modehint small">'+(mode==='Practice'?'Work at your own pace. Pause the timer and check answers as you go.':'One countdown per exercise. Answers are marked on submission or when time runs out.')+'</div><div id="results"></div></section>'+
+ '<div class="modehint small">'+(mode==='Practice'?'Work at your own pace. Answer every question, then submit to see your score and explanations.':'Answer every question before submitting. When time runs out, the test submits automatically.')+'</div><div id="results"></div></section>'+
  '<div class="small" id="guestInfo">'+saveInfo()+(student?'':button('newGuest','New guest','alt'))+'</div>';
  $('search').oninput=e=>{search=e.target.value;page=0;listing()};$('status').onchange=e=>{filter=e.target.value;page=0;listing()};listing()
 }
@@ -215,35 +217,57 @@ function reader(){
  '<div class="flex readhead"><h2>'+esc(x.title)+'</h2><span class="small">'+code(x)+' · '+x.words+' words · '+total(x)+' questions</span></div><div class="reader"><article class="text panel" id="text"></article><article class="task panel" id="question"></article></div></div>';
  update();timer();scrollTopNow()
 }
+// Students can revisit and change any choice until the whole exercise is submitted.
+function advanceButton(a,N){
+  if(review)return idx<N-1?button('next','Next question '+icon('arrow'),'primary'):button('result','Score','primary');
+  if(count(a)===N)return button('finish',test(a)?'Submit test':'Submit answers','primary');
+  if(idx<N-1)return button('next','Next question '+icon('arrow'),'primary');
+  const skipped=a.answers.findIndex((answer,i)=>i!==idx&&!Number.isInteger(answer));
+  return skipped>=0?button('jump:'+skipped,'Go to question '+(skipped+1),'primary'):
+    button('finish',test(a)?'Submit test':'Submit answers','primary',true);
+}
 function update(){
- let a=active,x=byId(a.id),n=x.gaps.length,q=items(x)[idx],v=a.answers[idx],select=Number.isInteger(v),locked=review||a.locked.includes(idx),flag=a.flags.includes(idx),g=idx<n,N=total(x);
+ let a=active,x=byId(a.id),n=x.gaps.length,q=items(x)[idx],v=a.answers[idx],select=Number.isInteger(v),locked=review&&a.done,flag=a.flags.includes(idx),g=idx<n,N=total(x);
  let ps=review?x.text:x.activity;
  let left=$('text'),last=left.scrollTop;
  left.innerHTML='<div class="flex"><h3>'+(review?'Restored reading':n?'Reading passage':'Poem')+'</h3><div class="actions">'+button('smaller','A−','alt',zoom<=-1)+button('larger','A+','alt',zoom>=3)+'</div></div><div class="read" style="font-size:'+(18+zoom*2)+'px">'+ps.map((p,k)=>'<p id="p'+(k+1)+'"><small>'+(k+1)+'</small>'+esc(p).replace(/\[(\d+)\]/g,(_,h)=>'<button data-go="jump:'+(h-1)+'" class="gap '+(h-1===idx?'current':'')+'">['+h+'] '+esc(x.bank[a.answers[h-1]]||'…')+'</button>')+'</p>').join('')+'</div><p class="small">'+esc(x.source)+'</p>';
  left.scrollTop=last;
  const options=g?x.bank:q.opts;
- $('question').innerHTML='<div class="flex"><strong>Question '+(idx+1)+' of '+N+'</strong><span class="small">'+count(a)+' answered</span></div><div class="qnums">'+items(x).map((z,j)=>button('jump:'+j,j+1,(a.flags.includes(j)?'marked ':'')+(idx===j?'cur ':'')+(review||a.locked.includes(j)?(a.answers[j]===z.ans?'ok':'wrong'):a.answers[j]!=null?'primary':''))).join('')+'</div>'+
+ $('question').innerHTML='<div class="flex"><strong>Question '+(idx+1)+' of '+N+'</strong><span class="small">'+count(a)+' answered</span></div><div class="qnums">'+items(x).map((z,j)=>button('jump:'+j,j+1,(a.flags.includes(j)?'marked ':'')+(idx===j?'cur ':'')+(locked?(a.answers[j]===z.ans?'ok':'wrong'):a.answers[j]!=null?'primary':''))).join('')+'</div>'+
  '<div class="flex"><small class="badge">'+(g?'Restore the phrase':review?q.skill:'Multiple choice')+'</small>'+(review?'':button('flag',icon('flag')+(flag?'Flagged':'Flag'),flag?'marked':''))+'</div>'+
  '<div class="stem">'+(g?'Which phrase best fits gap ['+(idx+1)+'] in paragraph '+q.par+'?':esc(q.stem))+'</div>'+
  (g?'<p class="sub">Use each phrase once. Select a gap in the passage to jump to it.</p>':'')+
  options.map((o,j)=>{let used=g?a.answers.slice(0,n).findIndex((z,h)=>z===j&&h!==idx):-1;return '<button data-go="pick:'+j+'" aria-pressed="'+(v===j)+'" class="option '+(v===j?'chosen ':'')+(locked?(j===q.ans?'good':v===j?'wrong':''):'')+'" '+(locked?'disabled':'')+'><span>'+letters[j]+'</span><div>'+esc(o)+(used>=0&&!locked?' <small>· Used in ['+(used+1)+']</small>':'')+'</div></button>'}).join('')+
  (locked?'<div class="feedback '+(v!==q.ans?'wrong':'')+'"><b>'+(v===q.ans?'Correct':!select?'Unanswered':'Incorrect')+' · '+letters[q.ans]+' · '+(n?'Paragraph ':'Stanza ')+q.par+'</b><br>'+(g?'… '+esc(q.why)+' …':esc(q.why))+'</div>':'')+
- '<div class="flex barend">'+button('back','Previous','alt',idx===0)+(review||locked||test(a)?'':button('check','Check answer','soft',!select))+(idx<N-1?button('next','Next question '+icon('arrow'),'primary'):review?button('result','Score','primary'):button('finish',test(a)?'Submit test':'Finish','primary'))+'</div>'+
- (review?'':'<div class="flex" style="margin-top:12px"><small class="small" id="answerStatus">'+savedLabel()+'</small>'+(idx<N-1?button('finish',test(a)?'Submit test':'Finish practice'):'')+'</div>');
+ '<div class="flex barend">'+button('back','Previous','alt',idx===0)+advanceButton(a,N)+'</div>'+
+ (review?'':'<div class="small" style="margin-top:12px" role="status">'+
+   (count(a)===N?'All '+N+' answered. You can change your choices before submitting.':
+    'Answer all '+N+' questions and submit to see the correct answers.')+
+   '</div><small class="small" id="answerStatus">'+savedLabel()+'</small>');
  helper();
 }
 function helper(){let left=$('text'),target=left.querySelector('.current')||(review?$('p'+items(byId(active.id))[idx].par):null);
  if(target){let diff=target.getBoundingClientRect().top-left.getBoundingClientRect().top;
  if(diff<0||diff>left.clientHeight-58)left.scrollTop+=diff-70}}
 function result(){
+ if(!active?.done)return;
  let a=active,x=byId(a.id);view='result';review=false;nav();
  main.innerHTML='<div class="topline">'+button('exit','← Exercises','alt')+'<span class="badge">'+a.mode+' · '+x.level+'</span></div><h2>'+esc(x.title)+'</h2>'+
  '<div class="panel review"><div class="kicker">'+(a.timeout?'Time expired · auto-submitted':'Marked')+'</div><div class="flex"><div><div class="big">'+a.score+' / '+total(x)+'</div>Correct answers</div><div><div class="big">'+Math.round(100*a.score/total(x))+'%</div>Score</div><div><div class="big">'+clock(Math.floor(a.ms/1000))+'</div>Time spent</div></div><div class="note">'+(total(x)-count(a))+' unanswered · '+a.flags.length+' flagged · '+a.history.length+' finished attempt'+(a.history.length===1?'':'s')+'</div><div class="actions">'+button('review:0','Review answers','primary')+button('retry','Try again','alt')+button('progress','My progress','alt')+'</div></div>'+
- '<div class="panel review"><h3>Review by question</h3>'+items(x).map((q,j)=>'<div class="flex barend"><b>'+(j+1)+'. '+(q.skill||'Missing phrase')+(a.flags.includes(j)?' ⚑':'')+'</b>'+button('review:'+j,(a.answers[j]===q.ans?'Correct':a.answers[j]==null?'Unanswered':'Incorrect')+' →',a.answers[j]===q.ans?'ok':'wrong')+'</div>').join('')+'</div>';scrollTopNow()
+ '<div class="panel review"><h3>Review by question</h3>'+items(x).map((q,j)=>{
+   const chosen=a.answers[j],correct=chosen===q.ans;
+   const label=correct?'Correct':chosen==null?'Unanswered':'Incorrect';
+   return '<div class="flex barend"><div><b>'+(j+1)+'. '+esc(q.skill||'Missing phrase')+(a.flags.includes(j)?' ⚑':'')+'</b>'+
+     '<div class="small">Your answer &nbsp;'+(letters[chosen]||'—')+' &nbsp; · &nbsp; Correct answer &nbsp;<b>'+letters[q.ans]+'</b></div></div>'+
+     button('review:'+j,label+' →',correct?'ok':'wrong')+'</div>';
+ }).join('')+'</div>';scrollTopNow()
 }
 function finishDialog(){
-  const a=active,N=total(byId(a.id)),none=N-count(a);
-  ask(test(a)?'Submit test?':'Finish practice?',count(a)+' of '+N+' answered. '+(none?none+' unanswered will score zero. ':'')+(a.flags.length?a.flags.length+' flagged for review. ':'')+'You can review your answers after marking.','Submit answers',()=>change('finish'),'Keep working');
+  const a=active,N=total(byId(a.id));
+  if(count(a)!==N)return jump(a.answers.findIndex(answer=>!Number.isInteger(answer)));
+  ask(test(a)?'Submit test?':'Submit practice?', 'All '+N+' questions answered. '+
+    (a.flags.length?a.flags.length+' flagged for review. ':'')+
+    'Submit to see your score, correct answers and explanations.','Submit answers',()=>change('finish'),'Keep working');
 }
 async function jump(j){
   if(review)idx=j;
@@ -277,15 +301,19 @@ async function handle(action){
   if(k==='open')return openSet(j,z);
   const a=active;
   if(!a)return;
-  if(k==='result')return result();
-  if(k==='review'){idx=j;review=true;return reader()}
+  if(k==='result'&&a.done)return result();
+  if(k==='review'&&a.done){idx=j;review=true;return reader()}
   if(k==='retry')return openSet(a.id,a.mode,true);
   if(k==='smaller'||k==='larger'){zoom+=k==='larger'?1:-1;return update()}
-  if(k==='jump'||k==='back'||k==='next')return jump(k==='jump'?j:idx+(k==='next'?1:-1));
+  if(k==='jump'||k==='back'||k==='next'){
+    const dest=k==='jump'?j:idx+(k==='next'?1:-1);
+    if(dest>=0&&dest<total(byId(a.id)))return jump(dest);
+    return;
+  }
   if(review||a.done||paused)return;
   if(k==='finish')return finishDialog();
   if(k==='pause')return pause();
-  if(k==='flag'||k==='pick'||k==='check'){
+  if(k==='flag'||k==='pick'){
     if(await change(k,k==='pick'?j:undefined))update();
   }
 }
