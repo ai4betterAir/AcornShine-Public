@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; connect-src https://ozulajyjcttnpesvrbbm.supabase.co; img-src 'self'; font-src 'self' data:; style-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <title>Advanced Learning | Acorn &amp; Shine</title>
   <link rel="canonical" href="https://acornandshine.com/advanced_learning/">
   <link rel="icon" href="../favicon.svg">
   <link rel="stylesheet" href="../css/advanced-reading.css?v=1">
-  <link rel="stylesheet" href="../css/advanced-learning.css?v=1">
+  <link rel="stylesheet" href="../css/advanced-learning.css?v=2">
+  <script defer src="../js/supabase-config.js"></script>
+  <script defer src="../js/device-progress.js?v=1"></script>
+  <script defer src="../js/advanced-access.js?v=1"></script>
+  <script defer src="../js/advanced-learning.js?v=1"></script>
 </head>
 <body>
   <header>
@@ -27,11 +32,25 @@
         <p>Practise one passage or work through a full test.</p>
       </div>
     </section>
-    <p class="access">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
-      Use the same room password for both activities.
-    </p>
-    <section class="activities" aria-label="Choose an activity">
+    <form id="entry" hidden method="post">
+      <div class="door-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></div>
+      <h2 id="destination">Enter Advanced Learning</h2>
+      <p>One password opens Advanced Reading and Full Test.</p>
+      <label for="pass">Room password</label>
+      <div class="password-row">
+        <input id="pass" type="password" autocomplete="current-password" maxlength="64" required spellcheck="false" autocapitalize="none">
+        <button id="reveal" type="button" aria-controls="pass">Show</button>
+      </div>
+      <button id="enter" type="submit" class="primary">Enter Advanced Learning →</button>
+      <div role="alert" id="loginError"></div>
+      <p class="hint">No student account required. To sync reading progress across devices, <a href="../sign-in.html?next=advanced-reading.html">sign in as a student</a> first.</p>
+    </form>
+    <noscript>Enable JavaScript to enter Advanced Learning.</noscript>
+    <div class="access" id="unlocked" hidden>
+      <span>Both activities are open in this tab. Lock them when you finish.</span>
+      <button type="button" class="alt" id="lockBoth">Lock both</button>
+    </div>
+    <section class="activities" id="activities" hidden aria-label="Choose an activity">
       <!-- Add a link per activity. The grid wraps automatically. Keep protected content in its room. -->
       <a class="activity" href="../ad_reading/" aria-labelledby="reading-title" aria-describedby="reading-count reading-detail">
         <img src="../assets/exam-oak/selective-3.webp" width="483" height="214" alt="">

@@ -10,34 +10,23 @@ const remaining=a=>Math.max(0,Math.ceil((a.deadline-now())/1000));
 // A room ticket is required even for a signed-in student. The shared password
 // is checked on the server and never stored in the browser.
 let R=[],owner,offset=0,working=false,blocked=false,lastSync=0,paused=false;
-let ticket='',expiry=0,student=false,client,guestKey='',persistent=true;
+let ticket='',expiry=0,student=false,client,persistent=true;
 const now=()=>Date.now()+offset;
 const savedLabel=()=>student?'Saved to account':persistent?'Saved for this browser':'Saved for this tab';
 const saveInfo=()=>student?'Your work syncs to your student account.':persistent?
   'Guest progress is linked to this browser. On a shared device, choose New guest before you start.':
   'Browser storage is off. Guest progress is only available in this tab.';
-const sessionKey='as-reading-room-v1', browserKey='as-reading-browser-v1';
+const access=window.AdvancedAccess, browserKey=access.browserKey;
 function device(msg){if($('answerStatus'))$('answerStatus').textContent=msg;$('device').innerHTML=icon('save')+esc(msg)}
-function randomKey(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')}
-function guestIdentity(){
-  try{
-    guestKey=localStorage.getItem(browserKey);
-    if(!/^[a-f0-9]{64}$/.test(guestKey||'')){
-      guestKey=randomKey();localStorage.setItem(browserKey,guestKey);
-    }
-  }catch{persistent=false;guestKey=randomKey()}
-}
-function gate(message=''){
+function gate(){
   if(dialog.open)dialog.close();
-  try{sessionStorage.removeItem(sessionKey)}catch{}
-  active=null; R=[];lib={};view='gate';owner=null;student=false;ticket='';expiry=0;
-  confirmFn=null;blocked=false;paused=false;review=false;idx=level=page=0;search='';filter='All statuses';mode='Practice';
+  active=null;R=[];lib={};view='gate';owner=null;student=false;ticket='';expiry=0;
   main.replaceChildren();main.hidden=true;
-  $('syncBanner').hidden=true;$('roomNav').hidden=true;$('lockRoom').hidden=true;
-  $('entrance').hidden=false;
-  $('pass').value='';$('pass').type='password';$('reveal').textContent='Show';
-  $('loginError').textContent=message;device('Private practice');
-  scrollTopNow();
+  access.lock('reading','expired');
+}
+function loadError(){
+  $('loading').textContent='Could not load your reading list. Check your connection and try again.';
+  $('retryLoad').hidden=false;
 }
 async function request(payload){
   if(client){
@@ -52,45 +41,20 @@ async function request(payload){
     body:JSON.stringify({p:payload}),signal:AbortSignal.timeout(16000)
   });
   const data=await res.json();
+  if(!res.ok&&(res.status===401||res.status===403||data.error==='locked'))throw Object.assign(Error('Locked'),{code:'42501'});
   if(!res.ok)throw Error(data.message||'Service unavailable');
   return data;
 }
 async function unlock(session){
   ticket=session.ticket;student=session.student;expiry=session.expiry;
   owner=student?'student':'guest';
-  try{sessionStorage.setItem(sessionKey,JSON.stringify({ticket,student,expiry}))}catch{}
   await showPage('home');
   $('entrance').hidden=true;main.hidden=false;
   $('roomNav').hidden=false;$('lockRoom').hidden=false;
 }
-async function lock(){
-  const credential=ticket;
-  gate('Reading room locked.');
-  if(credential)await request({op:'logout',ticket:credential}).catch(()=>{});
-}
+function lock(){access.lock()}
 $('lockRoom').onclick=()=>{if(blocked)lock();else enqueue(lock)};
-$('reveal').onclick=()=>{
-  const hidden=$('pass').type==='password';
-  $('pass').type=hidden?'text':'password';$('reveal').textContent=hidden?'Hide':'Show';
-};
-$('entry').onsubmit=async e=>{
-  e.preventDefault();
-  if(working||$('enter').disabled)return;
-  $('enter').disabled=true;$('loginError').textContent='Checking…';
-  try{
-    const data=await request({op:'login',pass:$('pass').value,device:guestKey});
-    $('pass').value='';
-    if(data.error){
-      $('loginError').textContent=data.error==='password'?'That password didn’t match. Please try again.':
-        data.error==='wait'?'Please wait '+Math.ceil(data.seconds/60)+' min before trying again.':'Unable to open the room.';
-      return;
-    }
-    if(!data.ticket)throw Error('No session');
-    $('loginError').textContent='';
-    await run(()=>unlock({ticket:data.ticket,student:data.student,expiry:Date.parse(data.expires)}));
-  }catch{gate('Unable to connect. Please try again.')}
-  finally{$('enter').disabled=false}
-};
+$('retryLoad').onclick=()=>location.reload();
 async function rpc(p){
   const current=ticket;
   const data=await request({...p,ticket:current});
@@ -116,11 +80,11 @@ async function run(fn){
     if(owner)device(savedLabel());
   }catch(e){
     if(e.code==='42501'||e.code==='PGRST301'){
-      gate('Please enter the room password again.');
+      gate();
       return;
     }
     if(!main.hidden&&dialog.open)dialog.close();
-    if(main.hidden){gate('Could not load your reading list. Please try again.');return}
+    if(main.hidden){loadError();return}
     blocked=true;
     const conflict=e.message?.includes('Progress changed');
     const running=e.message?.includes('running test');
@@ -216,7 +180,7 @@ function scrollTopNow(){window.scrollTo(0,0)}
 function home(){
  view='home';active=null;nav();
  let recent=entries().filter(a=>!a.done).sort((a,b)=>b.updated-a.updated)[0];
- main.innerHTML='<section class="hero"><img src="/assets/exam-oak/selective-hero.webp" alt=""><div class="copy"><div class="kicker">Selective English</div><h1>Advanced <span>Reading</span></h1><p>361 exercises &nbsp;·&nbsp; 3 levels &nbsp;·&nbsp; Practice and timed tests</p></div></section>'+
+ main.innerHTML='<p style="margin-top:16px"><a href="../advanced_learning/">← Advanced Learning</a></p><section class="hero"><img src="/assets/exam-oak/selective-hero.webp" alt=""><div class="copy"><div class="kicker">Selective English</div><h1>Advanced <span>Reading</span></h1><p>361 exercises &nbsp;·&nbsp; 3 levels &nbsp;·&nbsp; Practice and timed tests</p></div></section>'+
  (recent?'<div class="flex note"><div><b>'+esc(byId(recent.id).title)+'</b> &nbsp; · &nbsp; '+recent.mode+' &nbsp; · &nbsp; '+count(recent)+' of '+total(byId(recent.id))+' answered</div>'+button('open:'+recent.id+':'+recent.mode,'Resume '+icon('arrow'),'primary')+'</div>':'')+
  '<div class="flex stage"><h2>Choose your level</h2><span class="small">'+R.filter(x=>complete(record(x))).length+' of 361 completed</span></div>'+levelCards()+
  '<section class="panel catalog" id="list"><div class="tools"><div class="tabs">'+['Practice','Test'].map(m=>button('mode:'+m,icon(m==='Practice'?'pen':'timer')+m,m===mode?'primary':'off')).join('')+'</div><div class="actions"><label class="search">'+icon('searchIcon')+'<input aria-label="Search all levels" type="search" id="search" placeholder="Search all levels" value="'+esc(search)+'"></label><select id="status" aria-label="Exercise status">'+['All statuses','Not started','In progress','Completed'].map(t=>'<option '+(filter===t?'selected':'')+'>'+t+'</option>').join('')+'</select></div></div>'+
@@ -302,7 +266,7 @@ async function handle(action){
   if(k==='newGuest'&&!student){
     ask('Start a new guest profile?','This browser will lose access to the previous guest’s progress. The next guest will need the room password.','New guest',async()=>{
       try{localStorage.removeItem(browserKey)}catch{}
-      guestIdentity();await lock();
+      lock();
     });return;
   }
   if(k==='home'||k==='exit'||k==='progress')return leave(k);
@@ -341,7 +305,7 @@ document.addEventListener('click',e=>{
 });
 dialog.addEventListener('cancel',e=>{e.preventDefault();enqueue(()=>handle('cancel'))});
 function tick(){
-  if(owner&&expiry<=now()&&!working){gate('Session expired. Enter the password to resume.');return}
+  if(owner&&expiry<=now()&&!working){gate();return}
   timer();
   if(!owner||blocked||working)return;
   if(active&&!active.done&&view==='reader'){
@@ -360,22 +324,19 @@ document.addEventListener('visibilitychange',()=>{
     else if(view==='reader'&&active&&!active.done&&test(active))enqueue(()=>change('sync'));
   }
 });
-window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 async function startRoom(){
-  guestIdentity();
-  // Existing account sessions can sync. Guests do not need the account library.
-  if(window.AcornDeviceProgress?.key('reading')!=='reading'){
+  const saved=access.resume('reading');
+  if(!saved)return;
+  persistent=saved.persistent;
+  $('lockRoom').hidden=false;
+  if(saved.student){
     try{client=(await import('./supabase-client.js?v=profile-setup-fix')).supabase}
-    catch{gate('Could not load your account. Please refresh.');return}
+    catch{loadError();return}
     client.auth.onAuthStateChange((event,session)=>{
-      if(owner&&student&&!session?.user?.id)gate('Please enter the room password again.');
+      if(owner&&student&&!session?.user?.id)gate();
     });
   }
-  let saved;
-  try{saved=JSON.parse(sessionStorage.getItem(sessionKey))}catch{}
-  $('enter').disabled=false;
-  if(saved?.ticket&&saved.expiry>Date.now())await run(()=>unlock(saved));
-  else gate();
+  await run(()=>unlock(saved));
 }
 startRoom();
 setInterval(tick,500);

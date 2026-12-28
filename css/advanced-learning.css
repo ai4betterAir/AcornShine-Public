@@ -38,3 +38,23 @@ a:focus-visible { outline:3px solid #1867a0; outline-offset:4px }
   .open { width:100%; justify-content:space-between }
   .count { font-size:13px }
 }
+
+[hidden] { display:none !important }
+.access { justify-content:space-between }
+#lockBoth { flex:none }
+#entry {
+  width:min(100%,490px); margin:26px auto; padding:clamp(20px,4vw,34px);
+  background:white; border:1px solid var(--line); border-radius:22px; box-shadow:0 5px 16px #142e2510;
+}
+.door-icon { display:grid; place-items:center; width:46px; height:46px; border-radius:14px; background:var(--pale); color:var(--pine); margin-bottom:14px }
+.door-icon svg { width:25px; height:25px }
+#entry p { color:#435955; margin:10px 0 20px }
+#entry label { display:block; font-weight:700 }
+.password-row { display:flex; border:1px solid #93b0a6; border-radius:12px; margin:7px 0 16px; align-items:center }
+.password-row:focus-within { outline:2px solid var(--pine) }
+#pass { flex:1; min-width:0; font-size:18px; padding:12px; border:0; border-radius:12px; outline:0 }
+#enter { width:100%; padding:13px 8px }
+#entry .hint { font-size:14px; margin:18px 0 0 }
+#entry a { color:var(--pine); text-underline-offset:3px }
+#loginError:not(:empty) { margin-top:14px; color:#972720 }
+@media(max-width:620px){ #entry { margin:14px auto } #entry h2 { font-size:22px } }

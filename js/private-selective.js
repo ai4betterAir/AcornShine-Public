@@ -1,12 +1,14 @@
 (() => {
 'use strict';
-const endpoint='https://ozulajyjcttnpesvrbbm.supabase.co/functions/v1/selective-room';
+const access=window.AdvancedAccess, session=access.resume('test');
+if(!session)return;
+const endpoint=access.endpoint;
 const $=id=>document.getElementById(id), app=$('app'), gate=$('gate'), modal=$('modal');
 const subjects={R:'Reading',M:'Mathematical Reasoning',T:'Thinking Skills',W:'Writing'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const caption=k=>'Test 0'+k[0]+' · '+subjects[k[1]];
 let token='',room=null,work=null,offset=0,noticeTimer,loading=false,dashboardTimer;
-try{token=sessionStorage.getItem('as-room-session')||'';}catch{}
+token=session.token;
 function showMessage(msg){
  $('toast').textContent=msg;$('toast').hidden=false;clearTimeout(noticeTimer);
  noticeTimer=setTimeout(()=>$('toast').hidden=true,5000);
@@ -24,11 +26,9 @@ function dispose(){
  if(work){clearInterval(work.clock);clearTimeout(work.saveTimer);clearTimeout(work.retry);if(work.url)URL.revokeObjectURL(work.url);}
  work=null;
 }
-function lock(message=''){
- dispose();room=null;token='';document.body.className='';
- try{sessionStorage.removeItem('as-room-session');}catch{}
- app.replaceChildren();app.hidden=true;gate.hidden=false;$('private').hidden=false;$('lock').hidden=true;
- $('pass').value='';$('pass').type='password';$('reveal').textContent='Show';$('loginError').textContent=message;
+function lock(expired=false){
+ dispose();room=null;token='';app.replaceChildren();app.hidden=true;
+ if(expired)access.lock('test','expired');else access.lock();
 }
 async function call(op,args={}){
  const ticket=token;
@@ -36,24 +36,12 @@ async function call(op,args={}){
  if(ticket!==token)throw Error('closed');
  if(op==='page' && response.ok && response.headers.get('content-type')?.startsWith('image/webp'))return response.blob();
  const data=await response.json();
- if(data.error==='locked')lock('Please sign in again. Your saved work is still here.');
+ if(data.error==='locked')lock(true);
  if(!response.ok||data.error)throw Object.assign(Error(data.error||'service'),data);
  if(data.now)offset=Date.parse(data.now)-Date.now();
  return data;
 }
-$('reveal').onclick=()=>{const hidden=$('pass').type==='password';$('pass').type=hidden?'text':'password';$('reveal').textContent=hidden?'Hide':'Show';};
-$('entry').onsubmit=async ev=>{
- ev.preventDefault();const button=$('entry').querySelector('[type=submit]');
- button.disabled=true;$('loginError').textContent='Checking…';
- try{
-  const data=await call('login',{pass:$('pass').value});$('pass').value='';token=data.token;
-  try{sessionStorage.setItem('as-room-session',token);}catch{}
-  await home();
- }catch(e){
-  $('loginError').textContent=e.message==='password'?'That password didn’t match. Try again.':e.message==='wait'?'Too many attempts. Try again in '+Math.ceil(e.seconds/60)+' min.':'Could not connect. Please try again.';
- }finally{button.disabled=false;}
-};
-$('lock').onclick=async()=>{const out=call('logout').catch(()=>{});lock();await out;};
+$('lock').onclick=()=>lock();
 function left(r){return Math.max(0,Math.ceil((Date.parse(r.deadline)-Date.now()-offset)/1000));}
 function format(seconds){return [Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':');}
 function notes(p){return Object.keys(p.notes).length?'<details><summary>Paper notes and corrections</summary>'+Object.entries(p.notes).map(([q,s])=>'<p><b>Q'+esc(q)+'</b> &nbsp;'+esc(s)+'</p>').join('')+'</details>':'';}
@@ -73,13 +61,13 @@ function tile(k){
 }
 async function home(){
  const d=await call('list');if(!token)return;
- dispose();room=d;document.body.className='';gate.hidden=true;app.hidden=false;$('lock').hidden=false;$('private').hidden=true;
+ dispose();room=d;document.body.className='';gate.hidden=true;app.hidden=false;$('lock').hidden=false;
  const done=new Set(room.runs.filter(r=>r.finished).map(r=>r.code));
  const cards=Array.from({length:8},(_,i)=>{
   const keys=Object.keys(subjects).map(s=>String(i+1)+s);
   return '<section class="test"><div class="row"><h2>Test 0'+(i+1)+'</h2><small>'+keys.filter(k=>done.has(k)).length+' of 4 complete</small></div><div class="sections">'+keys.map(tile).join('')+'</div></section>';
  }).join('');
- app.innerHTML='<div class="home"><div class="top"><div><small>PRIVATE PRACTICE</small><h1>Selective tests</h1><p>Choose any section. Each has its own timer and saved answers.</p></div><div class="total"><strong>'+done.size+' / 32</strong><span>Sections completed</span></div></div><div class="grid">'+cards+'</div></div>';
+ app.innerHTML='<div class="home"><a href="../advanced_learning/">← Advanced Learning</a><div class="top"><div><small>PRIVATE PRACTICE</small><h1>Selective tests</h1><p>Choose any section. Each has its own timer and saved answers.</p></div><div class="total"><strong>'+done.size+' / 32</strong><span>Sections completed</span></div></div><div class="grid">'+cards+'</div></div>';
  app.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>choose(b.dataset.code));
  dashboardTimer=setInterval(()=>{
   if(loading||modal.open)return;
@@ -447,7 +435,12 @@ function tick(w){
  if(!s&&(!w.checkAfter||Date.now()>=w.checkAfter))finish(w,true);
 }
 window.addEventListener('beforeunload',e=>{if(work?.dirty){e.preventDefault();e.returnValue='';}});
-window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 document.addEventListener('visibilitychange',()=>{if(work){if(document.hidden)save(work);else tick(work);}});
-if(token)home().catch(()=>lock('Please sign in to reconnect.'));
+$('retry').onclick=()=>location.reload();
+$('lock').hidden=false;
+home().catch(()=>{
+ if(!token)return;
+ $('loading').textContent='Unable to load your tests. Check your connection and try again.';
+ $('retry').hidden=false;
+});
 })();

@@ -35,26 +35,11 @@
 <symbol id="level2" viewBox="0 0 102 86"><ellipse cx="50" cy="76" rx="35" ry="5" fill="#d8ccef"/><path d="M31 23H13q-1 25 26 24m32-24h18q1 25-25 24" stroke="#ce8129" fill="none" stroke-width="6"/><path d="M46 43h10v14q0 7 12 10H34q12-3 12-10Z" fill="#d68522"/><path d="M26 14h50q0 39-25 39T26 14" fill="#f3a82f"/><path d="M30 16h36Q63 54 45 51 31 46 30 16" fill="#ffce58"/><rect x="23" y="12" width="56" height="6" rx="3" fill="#ec9526"/><path d="m51 20 4 8 9 1-7 7 2 9-8-5-8 5 2-9-7-7 9-1Z" fill="#fff8df"/><rect x="31" y="64" width="40" height="11" rx="3" fill="#513584"/><rect x="41" y="66" width="20" height="6" rx="1" fill="#ffd76d"/><use href="#spark" x="9" y="1" width="14" height="14"/><use href="#spark" x="82" y="2" width="17" height="17"/><use href="#spark" x="11" y="49" width="11" height="11"/></symbol>
 </defs></svg>
 
-<header id="header"><div class="wrap flex"><a href="../selective.html" class="brand" aria-label="Back to Selective"><img alt="Acorn & Shine" src="../assets/acorn-and-shine-logo-display.webp"></a><nav id="roomNav" hidden><button data-go="home" id="home"><svg><use href="#book"/></svg>Exercises</button><button id="progress" data-go="progress"><svg><use href="#bars"/></svg>My progress</button></nav><div class="device" id="device">Private practice</div><button class="alt" id="lockRoom" hidden>Lock</button></div></header>
+<header id="header"><div class="wrap flex"><a href="../advanced_learning/" class="brand" aria-label="Back to Advanced Learning"><img alt="Acorn & Shine" src="../assets/acorn-and-shine-logo-display.webp"></a><nav id="roomNav" hidden><button data-go="home" id="home"><svg><use href="#book"/></svg>Exercises</button><button id="progress" data-go="progress"><svg><use href="#bars"/></svg>My progress</button></nav><div class="device" id="device">Private practice</div><button class="alt" id="lockRoom" title="Lock both activities" hidden>Lock</button></div></header>
 <div id="syncBanner" role="alert" hidden></div>
 <section id="entrance" class="wrap">
-  <div class="hero"><img src="../assets/exam-oak/selective-hero.webp" alt="">
-    <div class="copy"><div class="kicker">Selective English</div>
-      <h1>Advanced <span>Reading</span></h1><p>361 exercises · 3 levels · Practice and timed tests</p>
-    </div>
-  </div>
-  <form id="entry" class="panel">
-    <div class="kicker">Private practice</div>
-    <h2>Enter the reading room</h2>
-    <p>Use the same password as the Selective test room. No student account is required.</p>
-    <label for="pass">Room password</label>
-    <div class="pw"><input type="password" id="pass" autocomplete="current-password" required maxlength="64">
-      <button id="reveal" type="button">Show</button>
-    </div>
-    <button id="enter" class="primary" type="submit" disabled>Enter room &nbsp; →</button>
-    <div role="alert" id="loginError"></div>
-    <p class="small">Guest progress stays linked to this browser. For cross-device progress, <a href="../sign-in.html?next=advanced-reading.html">sign in as a student</a> before entering.</p>
-  </form>
+  <p id="loading" role="status">Opening Advanced Reading…</p>
+  <button id="retryLoad" hidden>Try again</button>
 </section>
 <main hidden class="wrap" id="main" data-fraction-display="off"><p>Loading Advanced Reading…</p></main><footer class="wrap">Acorn &amp; Shine &nbsp; · &nbsp; Selective English &nbsp; · &nbsp; <a href="../advanced_learning/">Back to Advanced Learning</a> &nbsp; · &nbsp; Independent practice for Years 5–6</footer>
 <dialog id="dialog" aria-labelledby="msgtitle"><div id="modal"></div></dialog>
@@ -62,5 +47,6 @@
 <script src="../js/supabase-config.js"></script>
 <script src="../js/device-progress.js?v=1"></script>
 <script defer src="../js/accessibility-core.js"></script>
-<script type="module" src="../js/advanced-reading.js?v=room1"></script>
+<script src="../js/advanced-access.js?v=1"></script>
+<script type="module" src="../js/advanced-reading.js?v=room2"></script>
 </body></html>
