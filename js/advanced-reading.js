@@ -7,22 +7,95 @@ const button=(go,label,cl='',disabled=false)=>'<button data-go="'+go+'" class="'
 const clock=n=>[Math.floor(n/60),n%60].map(y=>String(y).padStart(2,'0')).join(':');
 const test=a=>a.mode==='Test', elapsed=a=>a.ms+(a.start!=null?Math.max(now()-a.start,0):0);
 const remaining=a=>Math.max(0,Math.ceil((a.deadline-now())/1000));
-// Server-clocked reading attempts. No passage data or answer keys in the public build.
-import {supabase} from './supabase-client.js?v=profile-setup-fix';
+// A room ticket is required even for a signed-in student. The shared password
+// is checked on the server and never stored in the browser.
 let R=[],owner,offset=0,working=false,blocked=false,lastSync=0,paused=false;
+let ticket='',expiry=0,student=false,client,guestKey='',persistent=true;
 const now=()=>Date.now()+offset;
+const savedLabel=()=>student?'Saved to account':persistent?'Saved for this browser':'Saved for this tab';
+const saveInfo=()=>student?'Your work syncs to your student account.':persistent?
+  'Guest progress is linked to this browser. On a shared device, choose New guest before you start.':
+  'Browser storage is off. Guest progress is only available in this tab.';
+const sessionKey='as-reading-room-v1', browserKey='as-reading-browser-v1';
 function device(msg){if($('answerStatus'))$('answerStatus').textContent=msg;$('device').innerHTML=icon('save')+esc(msg)}
-function gate(message,signin=false){
-  if(dialog.open)dialog.close();
-  active=null; R=[]; lib={}; view='gate'; owner=null;
-  device('Student access');
-  main.innerHTML='<section class="hero"><img src="assets/exam-oak/selective-hero.webp" alt=""><div class="copy"><div class="kicker">Selective English</div><h1>Advanced <span>Reading</span></h1><p>361 exercises · 3 levels</p></div></section>'+
-  '<section class="panel empty"><h2>'+esc(message)+'</h2><p>Practice and timed tests save to your student account.</p>'+
-  (signin?'<a class="primary" href="sign-in.html?next=advanced-reading.html">Student sign in →</a>':'<a href="dashboard.html">My account</a> · <a href="advanced-reading.html">Try again</a>')+'</section>';
+function randomKey(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('')}
+function guestIdentity(){
+  try{
+    guestKey=localStorage.getItem(browserKey);
+    if(!/^[a-f0-9]{64}$/.test(guestKey||'')){
+      guestKey=randomKey();localStorage.setItem(browserKey,guestKey);
+    }
+  }catch{persistent=false;guestKey=randomKey()}
 }
+function gate(message=''){
+  if(dialog.open)dialog.close();
+  try{sessionStorage.removeItem(sessionKey)}catch{}
+  active=null; R=[];lib={};view='gate';owner=null;student=false;ticket='';expiry=0;
+  confirmFn=null;blocked=false;paused=false;review=false;idx=level=page=0;search='';filter='All statuses';mode='Practice';
+  main.replaceChildren();main.hidden=true;
+  $('syncBanner').hidden=true;$('roomNav').hidden=true;$('lockRoom').hidden=true;
+  $('entrance').hidden=false;
+  $('pass').value='';$('pass').type='password';$('reveal').textContent='Show';
+  $('loginError').textContent=message;device('Private practice');
+  scrollTopNow();
+}
+async function request(payload){
+  if(client){
+    const {data,error}=await client.rpc('advanced_reading',{p:payload});
+    if(error)throw error;
+    return data;
+  }
+  const config=window.SKILLUP_SUPABASE;
+  const res=await fetch(config.url+'/rest/v1/rpc/advanced_reading',{
+    method:'POST',credentials:'omit',cache:'no-store',
+    headers:{'Content-Type':'application/json',apikey:config.anonKey},
+    body:JSON.stringify({p:payload}),signal:AbortSignal.timeout(16000)
+  });
+  const data=await res.json();
+  if(!res.ok)throw Error(data.message||'Service unavailable');
+  return data;
+}
+async function unlock(session){
+  ticket=session.ticket;student=session.student;expiry=session.expiry;
+  owner=student?'student':'guest';
+  try{sessionStorage.setItem(sessionKey,JSON.stringify({ticket,student,expiry}))}catch{}
+  await showPage('home');
+  $('entrance').hidden=true;main.hidden=false;
+  $('roomNav').hidden=false;$('lockRoom').hidden=false;
+}
+async function lock(){
+  const credential=ticket;
+  gate('Reading room locked.');
+  if(credential)await request({op:'logout',ticket:credential}).catch(()=>{});
+}
+$('lockRoom').onclick=()=>{if(blocked)lock();else enqueue(lock)};
+$('reveal').onclick=()=>{
+  const hidden=$('pass').type==='password';
+  $('pass').type=hidden?'text':'password';$('reveal').textContent=hidden?'Hide':'Show';
+};
+$('entry').onsubmit=async e=>{
+  e.preventDefault();
+  if(working||$('enter').disabled)return;
+  $('enter').disabled=true;$('loginError').textContent='Checking…';
+  try{
+    const data=await request({op:'login',pass:$('pass').value,device:guestKey});
+    $('pass').value='';
+    if(data.error){
+      $('loginError').textContent=data.error==='password'?'That password didn’t match. Please try again.':
+        data.error==='wait'?'Please wait '+Math.ceil(data.seconds/60)+' min before trying again.':'Unable to open the room.';
+      return;
+    }
+    if(!data.ticket)throw Error('No session');
+    $('loginError').textContent='';
+    await run(()=>unlock({ticket:data.ticket,student:data.student,expiry:Date.parse(data.expires)}));
+  }catch{gate('Unable to connect. Please try again.')}
+  finally{$('enter').disabled=false}
+};
 async function rpc(p){
-  const {data,error}=await supabase.rpc('advanced_reading',{p});
-  if(error)throw error;
+  const current=ticket;
+  const data=await request({...p,ticket:current});
+  if(!current||current!==ticket||data.error==='locked')throw Object.assign(Error('Locked'),{code:'42501'});
+  if(data.error)throw Error(data.error);
   offset=data.time-Date.now();
   lastSync=Date.now();
   return data;
@@ -40,13 +113,14 @@ async function run(fn){
   device('Syncing…');
   try{
     await fn();
-    if(owner)device('Saved to account');
+    if(owner)device(savedLabel());
   }catch(e){
     if(e.code==='42501'||e.code==='PGRST301'){
-      gate('Use an approved student account to continue.',false);
+      gate('Please enter the room password again.');
       return;
     }
-    if(dialog.open)dialog.close();
+    if(!main.hidden&&dialog.open)dialog.close();
+    if(main.hidden){gate('Could not load your reading list. Please try again.');return}
     blocked=true;
     const conflict=e.message?.includes('Progress changed');
     const running=e.message?.includes('running test');
@@ -123,7 +197,7 @@ async function pause(){
   paused=true;
   if(!await change('pause'))return;
   timer();
-  ask('Practice paused','Your answers have been saved to your student account.','Resume',async()=>{
+  ask('Practice paused','Your answers have been saved.','Resume',async()=>{
     await change('resume');paused=false;timer();
   },'Save & exit');
 }
@@ -142,12 +216,12 @@ function scrollTopNow(){window.scrollTo(0,0)}
 function home(){
  view='home';active=null;nav();
  let recent=entries().filter(a=>!a.done).sort((a,b)=>b.updated-a.updated)[0];
- main.innerHTML='<section class="hero"><img src="assets/exam-oak/selective-hero.webp" alt=""><div class="copy"><div class="kicker">Selective English</div><h1>Advanced <span>Reading</span></h1><p>361 exercises &nbsp;·&nbsp; 3 levels &nbsp;·&nbsp; Practice and timed tests</p></div></section>'+
+ main.innerHTML='<section class="hero"><img src="/assets/exam-oak/selective-hero.webp" alt=""><div class="copy"><div class="kicker">Selective English</div><h1>Advanced <span>Reading</span></h1><p>361 exercises &nbsp;·&nbsp; 3 levels &nbsp;·&nbsp; Practice and timed tests</p></div></section>'+
  (recent?'<div class="flex note"><div><b>'+esc(byId(recent.id).title)+'</b> &nbsp; · &nbsp; '+recent.mode+' &nbsp; · &nbsp; '+count(recent)+' of '+total(byId(recent.id))+' answered</div>'+button('open:'+recent.id+':'+recent.mode,'Resume '+icon('arrow'),'primary')+'</div>':'')+
  '<div class="flex stage"><h2>Choose your level</h2><span class="small">'+R.filter(x=>complete(record(x))).length+' of 361 completed</span></div>'+levelCards()+
  '<section class="panel catalog" id="list"><div class="tools"><div class="tabs">'+['Practice','Test'].map(m=>button('mode:'+m,icon(m==='Practice'?'pen':'timer')+m,m===mode?'primary':'off')).join('')+'</div><div class="actions"><label class="search">'+icon('searchIcon')+'<input aria-label="Search all levels" type="search" id="search" placeholder="Search all levels" value="'+esc(search)+'"></label><select id="status" aria-label="Exercise status">'+['All statuses','Not started','In progress','Completed'].map(t=>'<option '+(filter===t?'selected':'')+'>'+t+'</option>').join('')+'</select></div></div>'+
  '<div class="modehint small">'+(mode==='Practice'?'Work at your own pace. Pause the timer and check answers as you go.':'One countdown per exercise. Answers are marked on submission or when time runs out.')+'</div><div id="results"></div></section>'+
- '<p class="small">Sign in on another device to continue from your last saved answer.</p>';
+ '<div class="small" id="guestInfo">'+saveInfo()+(student?'':button('newGuest','New guest','alt'))+'</div>';
  $('search').oninput=e=>{search=e.target.value;page=0;listing()};$('status').onchange=e=>{filter=e.target.value;page=0;listing()};listing()
 }
 function listing(){
@@ -163,7 +237,7 @@ function exerciseRow(x,m,full){
 }
 function progress(){
  view='progress';active=null;nav();let es=entries().sort((a,b)=>b.updated-a.updated),finished=es.flatMap(a=>a.history),n=R.filter(x=>['Practice','Test'].some(m=>complete(record(x,m)))).length;
- main.innerHTML='<div class="stage"><div class="kicker">Advanced Reading</div><h1>My progress</h1><p class="sub">Saved to your student account. Each exercise counts once when you complete either mode.</p></div>'+
+ main.innerHTML='<div class="stage"><div class="kicker">Advanced Reading</div><h1>My progress</h1><p class="sub">'+saveInfo()+' Each exercise counts once when you complete either mode.</p></div>'+
  '<div class="panel review flex"><div><div class="big">'+n+' / 361</div>Exercises completed</div><div><div class="big">'+finished.length+'</div>Finished attempts</div><div><div class="big">'+es.filter(a=>!a.done).length+'</div>In progress</div>'+button('home','Browse exercises '+icon('arrow'),'primary')+'</div>'+levelCards(true)+
  '<h2 class="stage">Recent activity</h2>'+(es.length?es.map(a=>{let x=byId(a.id);return '<div class="panel review"><div class="flex"><div><span class="kicker">'+code(x)+' · '+a.mode+' · '+x.level+'</span><h3>'+esc(x.title)+'</h3><div class="sub">'+(a.done?'Latest score '+a.score+' / '+total(x)+' · '+clock(Math.floor(a.ms/1000)):count(a)+' of '+total(x)+' answered'+(test(a)?' · Timer running':' · Paused'))+'</div></div>'+button('open:'+a.id+':'+a.mode,a.done?'Review':'Resume','alt')+'</div>'+(a.history.length?'<details><summary>Attempt history ('+a.history.length+')</summary>'+a.history.slice().reverse().map(h=>'<div class="sub">'+new Date(h.date).toLocaleString('en-AU')+' &nbsp; · &nbsp; '+h.score+' / '+total(x)+' &nbsp; · &nbsp; '+clock(Math.floor(h.ms/1000))+(h.timeout?' · Time expired':'')+'</div>').join('')+'</details>':'')+'</div>'}).join(''):'<div class="panel empty">Start a reading to see your answers, scores and time here.</div>');scrollTopNow()
 }
@@ -191,7 +265,7 @@ function update(){
  options.map((o,j)=>{let used=g?a.answers.slice(0,n).findIndex((z,h)=>z===j&&h!==idx):-1;return '<button data-go="pick:'+j+'" aria-pressed="'+(v===j)+'" class="option '+(v===j?'chosen ':'')+(locked?(j===q.ans?'good':v===j?'wrong':''):'')+'" '+(locked?'disabled':'')+'><span>'+letters[j]+'</span><div>'+esc(o)+(used>=0&&!locked?' <small>· Used in ['+(used+1)+']</small>':'')+'</div></button>'}).join('')+
  (locked?'<div class="feedback '+(v!==q.ans?'wrong':'')+'"><b>'+(v===q.ans?'Correct':!select?'Unanswered':'Incorrect')+' · '+letters[q.ans]+' · '+(n?'Paragraph ':'Stanza ')+q.par+'</b><br>'+(g?'… '+esc(q.why)+' …':esc(q.why))+'</div>':'')+
  '<div class="flex barend">'+button('back','Previous','alt',idx===0)+(review||locked||test(a)?'':button('check','Check answer','soft',!select))+(idx<N-1?button('next','Next question '+icon('arrow'),'primary'):review?button('result','Score','primary'):button('finish',test(a)?'Submit test':'Finish','primary'))+'</div>'+
- (review?'':'<div class="flex" style="margin-top:12px"><small class="small" id="answerStatus">Saved to account</small>'+(idx<N-1?button('finish',test(a)?'Submit test':'Finish practice'):'')+'</div>');
+ (review?'':'<div class="flex" style="margin-top:12px"><small class="small" id="answerStatus">'+savedLabel()+'</small>'+(idx<N-1?button('finish',test(a)?'Submit test':'Finish practice'):'')+'</div>');
  helper();
 }
 function helper(){let left=$('text'),target=left.querySelector('.current')||(review?$('p'+items(byId(active.id))[idx].par):null);
@@ -225,6 +299,12 @@ async function handle(action){
   }
   if(k==='confirm'){let f=confirmFn;dialog.close();return f()}
   if(!owner)return;
+  if(k==='newGuest'&&!student){
+    ask('Start a new guest profile?','This browser will lose access to the previous guest’s progress. The next guest will need the room password.','New guest',async()=>{
+      try{localStorage.removeItem(browserKey)}catch{}
+      guestIdentity();await lock();
+    });return;
+  }
   if(k==='home'||k==='exit'||k==='progress')return leave(k);
   if(k==='level'){level=j;page=0;filter='All statuses';search='';home();return}
   if(k==='mode'){mode=h;page=0;home();return}
@@ -261,6 +341,7 @@ document.addEventListener('click',e=>{
 });
 dialog.addEventListener('cancel',e=>{e.preventDefault();enqueue(()=>handle('cancel'))});
 function tick(){
+  if(owner&&expiry<=now()&&!working){gate('Session expired. Enter the password to resume.');return}
   timer();
   if(!owner||blocked||working)return;
   if(active&&!active.done&&view==='reader'){
@@ -280,13 +361,21 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-supabase.auth.onAuthStateChange((event,session)=>{
-  if(owner&&session?.user?.id!==owner)location.reload();
-});
-enqueue(async()=>{
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session)return gate('Sign in to start reading',true);
-  owner=session.user.id;
-  await showPage('home');
-});
+async function startRoom(){
+  guestIdentity();
+  // Existing account sessions can sync. Guests do not need the account library.
+  if(window.AcornDeviceProgress?.key('reading')!=='reading'){
+    try{client=(await import('./supabase-client.js?v=profile-setup-fix')).supabase}
+    catch{gate('Could not load your account. Please refresh.');return}
+    client.auth.onAuthStateChange((event,session)=>{
+      if(owner&&student&&!session?.user?.id)gate('Please enter the room password again.');
+    });
+  }
+  let saved;
+  try{saved=JSON.parse(sessionStorage.getItem(sessionKey))}catch{}
+  $('enter').disabled=false;
+  if(saved?.ticket&&saved.expiry>Date.now())await run(()=>unlock(saved));
+  else gate();
+}
+startRoom();
 setInterval(tick,500);

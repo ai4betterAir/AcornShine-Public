@@ -1,0 +1,16 @@
+[hidden]{display:none!important}
+#entry{max-width:490px;margin:32px auto;padding:clamp(20px,4vw,34px)}
+#entry h2{margin:7px 0}
+#entry p{margin:10px 0 18px;color:var(--light)}
+#entry label{font-weight:700}
+.pw{display:flex;align-items:center;border:1px solid #b2c9be;border-radius:12px;margin:7px 0 16px;overflow:hidden}
+.pw:focus-within{outline:2px solid var(--pine)}
+.pw input{min-width:0;flex:1;padding:14px 12px;border:0;outline:none;font:18px DM,system-ui}
+#entry .small{margin:16px 0 0}
+#enter{width:100%;justify-content:center;padding:13px}
+#loginError:not(:empty){margin:14px 0 0;color:#a52a2a}
+#lockRoom{margin-left:auto}
+#header .wrap{gap:10px}
+#roomNav{margin:auto}
+#guestInfo{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:660px){#header .wrap{height:auto;min-height:62px;flex-wrap:wrap;padding:7px 0}#roomNav{order:3;flex-basis:100%;height:38px;justify-content:center}#roomNav button{font-size:15px}#entry{margin:18px auto}}
