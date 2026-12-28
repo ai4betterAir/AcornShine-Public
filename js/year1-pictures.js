@@ -288,7 +288,7 @@
     listen.querySelector('span').textContent = 'Stop';
     tile?.classList.add('yp-speaking');
     try {
-      if((grammarPictures||spellingPictures)&&mode==='practice'&&positions.practice<practiceSize&&ids.length){
+      if((readingPictures||grammarPictures||spellingPictures)&&mode==='practice'&&positions.practice<practiceSize&&ids.length){
         if(!window.speechSynthesis){audioNote.textContent='Reading aloud is unavailable on this device.';stop();return}
         const msg=new SpeechSynthesisUtterance([box,working,options,note].map(el=>el.innerText).join('. ').replaceAll('____','blank'));
         msg.lang='en-AU';msg.rate=.85;
@@ -398,7 +398,18 @@
     find('.yp-modes').prepend(jump);
   }
   const combined=window.grammarLesson||window.spellingLesson||window.readingLesson;
-  if(window.readingLesson)window.readingModels=pages.map(({model,line})=>[model,line]);
+  if(window.readingLesson){
+    // The paper asks about Pip, Dot, Blue and the meaning of tiny.
+    const scenes=[
+      ['Rex pulls a rope. The knot comes loose.','The rope changes when Rex pulls.'],
+      ['A worm digs. It turns the soil.','Both sentences tell us about the worm.'],
+      ['“Come in, Ash,” says Fay. Ash opens the door.','Fay speaks and Ash opens the door. Both are characters.'],
+      ['Uma puts bread in the toaster. It pops up. She adds jam.','The bread pops up before Uma spreads the jam.'],
+      ['Four mugs stand on a shelf.','Four tells how many. On a shelf tells where.'],
+      ['The box is hollow. There is nothing inside.','The second sentence tells us that hollow means empty inside.']
+    ];
+    window.readingModels=[scenes[index]];
+  }
   if(combined||exploring||hub&&subject==='english')find('[data-mode="learn"]').remove();
   else find('[data-mode="learn"]').textContent='Explore';
   const practiceSize=combined?20:10;
@@ -411,7 +422,48 @@
   // Preserve the service-marked paper. Build separate application tasks for Practice.
   const grammarPictures=window.grammarLesson&&subject==='english'&&[0,1,5].includes(index);
   const spellingPictures=window.spellingLesson&&subject==='english'&&[2,4].includes(index);
-  const picturePractice=spellingPictures?unit.questions.map(q=>{
+  // Each picture has a fresh story for each skill. Keep the original marked paper intact.
+  const readingPictures=window.readingLesson&&subject==='reading';
+  function pictureStory(q,j){
+    const pets=['cat','dog','frog','rabbit','bird','pig','duck','hen','fox','bee','fish','goat','mouse','tiger','bear','sheep','lion','cow','snake','turtle'];
+    const data=[
+      ['washes its paws','licks its fur','stretches','Roo','a rug','neat','Every hair is in place.','tidy','messy'],
+      ['fetches a stick','sniffs the path','wags its tail','Ollie','a bench','keen','It cannot wait to play.','eager','unwilling'],
+      ['catches a fly','calls for a mate','dives in','Mint','a lily','wary','It checks for danger before it moves.','careful','careless'],
+      ['chews a leaf','twists its ears','ducks down','Nell','a stump','alert','Each little sound makes its ears turn.','listening closely','asleep'],
+      ['builds a nest','collects twigs','adds soft grass','Sky','a branch','bold','It comes close without fear.','brave','scared'],
+      ['sips some water','rolls in straw','shakes it off','Pearl','a fence','content','It has all it wants and grunts happily.','happy','cross'],
+      ['shakes its wings','steps into the pond','paddles away','Sunny','a reed','soaked','Water drips from every feather.','very wet','dry'],
+      ['calls to a chick','scratches the soil','finds a worm','Rose','a shed','proud','It holds its prize high for all to see.','pleased','ashamed'],
+      ['follows a scent','lifts its nose','trots away','Rusty','a bush','sly','It tricks the guard and slips by.','clever at tricks','easy to fool'],
+      ['visits a rose','collects pollen','returns home','Bram','a hive','laden','It carries as much pollen as it can.','loaded up','empty'],
+      ['blows bubbles','turns in a circle','darts away','Flash','a shell','gleaming','Its scales shine in the sun.','shining','dull'],
+      ['tugs a rope','stands up tall','plucks a leaf','Chip','a barrel','sturdy','Its strong legs hold it on the rocks.','strong','weak'],
+      ['carries a pea','pokes out its nose','scurries out','Poppy','a boot','peckish','It looks for a bit of bread to eat.','a little hungry','full'],
+      ['cools off in water','pads to the pool','steps in','Flame','a rock','striped','Dark lines run across its coat.','marked with lines','plain'],
+      ['turns over a log','follows a scent','finds some honey','Oak','a cave','drowsy','Its eyes keep closing.','sleepy','wide awake'],
+      ['follows the flock','waits by the gate','joins the flock','Belle','a trough','shorn','The farmer has cut off its wool.','with wool cut off','with long wool'],
+      ['licks a paw','climbs a hill','looks around','Zig','a tree','restless','It walks up and down without settling.','unable to settle','asleep'],
+      ['flicks its tail','lowers its head','takes a drink','Maple','a barn','thirsty','It drinks a whole bucket of water.','needing a drink','needing sleep'],
+      ['tests the air','winds around a stick','unwinds again','Stripe','a log','coiled','Its body forms loops like a spring.','curled up','straight'],
+      ['lifts its head','leaves the sand','enters the sea','Pebble','a jetty','safe','Inside its shell nothing can hurt it.','out of danger','in danger']
+    ];
+    const pet=pets[j], [action,first,last,name,place,word,clue,meaning,opposite]=data[j];
+    const task=(model,prompt,answer,other,why)=>({picture:['pet',pet],model,prompt,answer,
+      choices:[answer,...other],why,working:[why]});
+    if(index===0)return task('At noon the '+pet+' '+action+'.','What is happening at noon?',action,
+      [data[(j+1)%20][0],data[(j+3)%20][0]],'Read the words after the animal to find its action.');
+    if(index===1)return task('A '+pet+' '+first+'. It '+last+'.','Which title covers both parts?',
+      'A day with a '+pet,['A day with a '+pets[(j+2)%20],'A day with a '+pets[(j+6)%20]],'Who does “it” stand for?');
+    if(index===2)return task('“Come back, '+name+'!” calls Lou. The '+pet+' turns to look.',
+      'Who is Lou calling?',name,['Lou',data[(j+1)%20][3]],'Look inside the speech marks for the name Lou calls.');
+    if(index===3)return task('Before it '+last+', the '+pet+' '+first+'.',j%2?'Which action happens later?':'Which action comes earlier?',
+      j%2?last:first,[j%2?first:last],'Read the part after the comma first. The action after “before” comes later.');
+    if(index===4)return task('I spot a '+pet+' beside '+place+'.','What is beside the '+pet+'?',place,
+      [data[(j+3)%20][4],data[(j+5)%20][4]],'Read on from “beside” to find the place.');
+    return task('The '+pet+' is '+word+'. '+clue,'Which meaning fits “'+word+'”?',meaning,[opposite],clue);
+  }
+  const picturePractice=readingPictures?unit.questions.map(pictureStory):spellingPictures?unit.questions.map(q=>{
     const pet=q.picture[1];
     if(index===2){
       const end=({duck:'ck',fish:'sh',rabbit:'it',sheep:'p',mouse:'se',snake:'ke',bee:'ee',cow:'ow'})[pet]||pet.slice(-1);
@@ -566,7 +618,7 @@
         if (choice===q.answer) b.classList.add('yp-right');
       }
     });
-    if(!grammarPictures && !spellingPictures && mode==='practice' && n%2 && !finished && !assisted){
+    if(!readingPictures && !grammarPictures && !spellingPictures && mode==='practice' && n%2 && !finished && !assisted){
       if(!q.markId)window.ResponseLab?.attach(options,null,q.answer,q.prompt||unit.instruction,subject,{values:record.choices});
       if(options.classList.contains('rl-conceal'))playlist=read;
     }
@@ -578,7 +630,7 @@
       note.textContent=assisted?'You did it with the picture!':'Well done!';
       playlist=[audio?.feedback[0],...guide.slice(1)];
     } else if (assisted) {
-      note.textContent=unit.guide+' Try again.';
+      note.textContent=(readingPictures&&mode==='practice'?q.why:unit.guide)+' Try again.';
       playlist=[...guide,audio?.feedback[2]];
     }
     if (n) button(controls,'← Back','yp-back',()=>move(mode,n-1));

@@ -1,6 +1,6 @@
 import './device-progress.js?v=1';
 import {trackReading} from './reading-progress.js?v=practice-16434bfe19';
-import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=practice-16434bfe19';
+import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './reading-notes.js?v=rcx1';
 import {trackVocabulary} from './vocabulary-progress.js?v=vn1';
 import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1';
 // Shared reading workspace. The adapters keep the question banks and their original identifiers.
@@ -721,10 +721,6 @@ function test(rows,seconds,again,save,mock=null){
 
 
 const examLink=(id,view)=>(isOC?'selective-practice.html?exam=oc&stream=reading&':'selective-reading-practice.html?')+'topic='+id+'&view='+view;
-const names={
-  oc:['Bats at Dusk','After the Storm','Counting Lids','On the Path','Two Views','On Stage','At the Museum','A Rainy Afternoon','The Empty Platform','The Folded Note','The Clock','The Kite','A Full Hall','By the River','Through the Gate','The Narrow Track','Sports Day','A Letter','A Note','The Invitation','Morning Mist','A Breeze','The Curtain','After Dark','First Steps','The Ice Cube','The Map','The Experiment','A Paragraph','The Night Market','The Bus','The Creek','Different Accounts','Steep Hills','Reading a Map','Two Sources'],
-  sel:['The Advert','The Last Ferry','After the Flood','The Headline','A Busy Market','The Path Survey','Two Accounts','The River Trail','The Prize','A Choice','The Experiment','Earlier That Day','The Old Route','The Proposal','The Letter','The Commission','An Audience','The Invitation','Borrowing Books','The Student Editor','The City','The Ridge','The Poet','The Audience','The Wind','After the Storm','The Draft','The Rescue','The Class Test','The Bus','The Night Market','An Argument','The Editor','Blue Panels','Two Methods','Two Classes']
-};
 function examTabs(id,view){
   modeBar.classList.add('mr-tabs','sl-activities');
   modes.forEach((label,i)=>{
@@ -814,58 +810,29 @@ export async function exam(){
   }));
   const rows=mapAssessmentRows(pool);
   const skill=chosen?.[0]||'quick';
-  const models=await acornDraw({kind:'read-models',course:oc?'oc':'sel',topic:skill});
   const save=vocabulary?trackVocabulary(grammarUI(),oc?'reading-oc':'reading-selective',0,{
       count:rows.length+4,resume:i=>location.assign(examLink(topic,'practice')+'&question='+(i+1))
     }):
     trackReading(grammarUI(),oc?'oc':'selective',topic==='mixed'?9:topics.findIndex(t=>t[0]===topic),{
       count:rows.length,resume:i=>location.assign(examLink(topic,'practice')+'&question='+(i+1))
     });
-  if(view==='explore'&&vocabulary){
-    vocabularyNotes(grammarUI(),{
-      title:oc?'Finding meaning from clues':'Meaning, tone and implication',
-      intro:oc?'Context is the information around a word. A cause, a contrast or a result can tell you which meaning the writer intended.':'A familiar word can carry an unexpected meaning. Read for the writer’s attitude as well as the literal sense. A phrase may carry one idea as an idiom.',
-      method:oc?'Cover the unfamiliar word. Read on and point to the strongest clue. Predict a meaning and put it back into the sentence. Check that it explains every detail.':'Restate the claim in plain language. Check what the highlighted detail implies about certainty, purpose or feeling. Reject choices that exaggerate the evidence.',
-      art:oc?'vocabulary/0-7':examArt(models[0].passage),key:groupKey+topic,
-      examples:models.map(m=>[m.passage,m.choices[0]+' — '+m.steps[2],m.clue]),
-      tip:'Replace one of the words with a close alternative. Which detail in the passage would have to change for it to fit?',
-      practice:()=>location.assign(examLink(topic,'practice'))
-    });
-    return;
-  }
   if(view==='explore'){
+    const models=await acornDraw({kind:'read-models',course:oc?'oc':'sel',topic:skill});
+    if(vocabulary){
+      vocabularyNotes(grammarUI(),{
+        title:oc?'Finding meaning from clues':'Meaning, tone and implication',
+        intro:oc?'Context is the information around a word. A cause, a contrast or a result can tell you which meaning the writer intended.':'A familiar word can carry an unexpected meaning. Read for the writer’s attitude as well as the literal sense. A phrase may carry one idea as an idiom.',
+        method:oc?'Cover the unfamiliar word. Read on and point to the strongest clue. Predict a meaning and put it back into the sentence. Check that it explains every detail.':'Restate the claim in plain language. Check what the highlighted detail implies about certainty, purpose or feeling. Reject choices that exaggerate the evidence.',
+        art:oc?'vocabulary/0-7':examArt(models[0].passage),key:groupKey+topic,
+        examples:models.map(m=>[m.passage,m.choices[0]+' — '+m.steps[2],m.clue]),
+        tip:'Replace one of the words with a close alternative. Which detail in the passage would have to change for it to fit?',
+        practice:()=>location.assign(examLink(topic,'practice'))
+      });
+      return;
+    }
     examReadingNotes(grammarUI(),skill,oc,models,examArt(models[0].passage),groupKey+topic,
       ()=>location.assign(examLink(topic,'practice')));
     return;
-  }
-  if(view==='practice'&&!vocabulary&&topic!=='mixed'){
-    const guide=block('details','rc-guide');
-    guide.append(block('summary','','Four guided examples with Masrur'));
-    extra.prepend(guide);
-    const resources=await Promise.all([
-      import('./reading-explore.js?v=practice-16434bfe19'),import('./thinking-player.js?v=reading1')
-    ]).catch(()=>null);
-    if(!resources){
-      guide.replaceChildren(block('summary','','Guided examples unavailable'),
-        block('p','','You can still practise below. Reload this page to try loading the examples again.'));
-    }else{
-      const [{example},{card}]=resources;
-      for(let i=0;i<4;i++){
-        const q=example(skill,!oc,i,{[oc?'oc':'sel']:{[skill]:models}});
-        const wrap=card(q,'Think first','think'),figure=$('.tk-figure',wrap);
-        const title=names[oc?'oc':'sel'][topics.findIndex(t=>t[0]===skill)*4+i];
-        const story=passage({title,kind:label,art:examArt(figure.textContent)},true);
-        const audio=$('.tk-audio',wrap);audio.setAttribute('aria-label','Listen to Masrur');
-        $('.rs-size',story).before(audio);$('.rs-text',story).replaceWith(figure);figure.classList.add('rs-text');
-        const work=block('section','rs-paper rs-question');
-        work.append(...wrap.children);wrap.append(story,work);wrap.classList.add('rs-grid');
-        $('.tk-line',work).append(bookmark(groupKey+skill));
-        $('.tk-options',work).classList.add('rs-choices');
-        for(const b of all('.tk-options button',work))b.setAttribute('aria-label',b.textContent);
-        $('summary',work).textContent='See the 3 steps';
-        guide.append(wrap);
-      }
-    }
   }
   if(view==='mock'){
     const mixed=topic==='mixed',set=independentTest?shuffle(rows):shuffle(rows).slice(0,mixed?30:20);
@@ -1021,14 +988,14 @@ function libraries(){
     const save=trackReading(grammarUI(),'library-'+y,i,{count:questions.length,resume:n=>{activeMode='practice';update(n)}});
 
     tabs(activeMode,v=>{activeMode=v;update()});
-    intro.replaceChildren();extra.replaceChildren(supplement);supplement.open=false;supplement.hidden=activeMode==='test';
-    box.open=false;
+    intro.replaceChildren();extra.replaceChildren(supplement);supplement.open=false;supplement.hidden=activeMode!=='practice';
+    box.open=false;box.hidden=true;
     if(activeMode==='test'){
       test(questions,questions.length*90,()=>update(),(score,total)=>save?.('test',score,total));return;
     }
     if(activeMode==='explore'){
       panel.replaceChildren();
-      passageNotes(grammarUI(),{row,questions,topics:entries,active:i,year:y,library:true,
+      passageNotes(grammarUI(),{key:row.key,topics:entries,active:i,year:y,library:true,
         practice:()=>{activeMode='practice';update();moveTo(reader)}});
     }else quiz(questions,false,save,Number.isInteger(start)&&questions[start]?start:0);
     extra.append(supplement);
@@ -1119,7 +1086,7 @@ function course(){
     }
     if(activeMode==='explore'){
       host.hidden=true;
-      passageNotes(grammarUI(),{row,questions:normalise(row,x.qs),topics:entries,active:lesson,year:grade,naplan:naplanCourse,
+      passageNotes(grammarUI(),{key:row.key,topics:entries,active:lesson,year:grade,naplan:naplanCourse,
         practice:()=>{activeMode='practice';renderAll();moveTo(reader)}});
       return;
     }
@@ -1331,7 +1298,7 @@ function guided(y){
     }
     const scene=$('.guide-scene',board);
     if(!scene||$('.rs-grid',board))return;
-    const story=passage({title,kind:label(),art:spelling||grammar?model.art:vocabulary?wordScene(y,i):artFor('l'+y,i)},true);
+    const story=passage({title,kind:label(),art:scene.dataset.readingArt?Number(scene.dataset.readingArt):spelling||grammar?model.art:vocabulary?wordScene(y,i):artFor('l'+y,i)},true);
     $('.rs-text',story).replaceWith(scene);scene.classList.add('rs-text');
     const task=block('div','rs-paper rs-question');
     $('.guide-pair',board)?.replaceWith($('.guide-tip',board));

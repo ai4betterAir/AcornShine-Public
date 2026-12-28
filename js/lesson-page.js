@@ -183,7 +183,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   style.href = 'css/k-english.css?v=6';
   document.head.append(style);
   const course = document.createElement('script');
-  course.src = 'js/k-english.js?v=lesson-ready1';
+  course.src = 'js/k-english.js?v=rcx1';
   window.topicLayoutReady = new Promise(resolve => {
     course.onload = course.onerror = resolve;
     englishReady.then(()=>document.body.append(course));
@@ -216,7 +216,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   ]).then(async()=>{
  const index=hub?0:Number(q.get('lesson')),row=window.YearOneQuestions[subject+index];
  if(row)row.questions=await acornDraw({kind:'picture',year:'1',subject,unit:index});
- return load('js/year1-pictures.js?v=wa1')
+ return load('js/year1-pictures.js?v=rcx1')
  });
 })();
 
@@ -250,7 +250,7 @@ if(lesson && subject==='science'){
   document.head.append(css);
   const loadReader=name=>new Promise(resolve=>{
     const script=document.createElement('script');
-    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'wa1':'1');
+    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'rcx1':'1');
     script.onload=script.onerror=resolve;
     document.body.append(script);
   });
@@ -275,9 +275,9 @@ window.lessonPageReady=(async function(){
   if (document.querySelector('#lesson .ex-card')) window.EnglishExplore.sync('explore',false);
   if (lesson && (window.spellingLesson||window.grammarLesson||['reading','vocabulary'].includes(subject)) &&
       document.querySelector('.as-view-switch') && document.getElementById('activity')) {
-    // The public build extracts this block into js/lesson-page.js?v=wa1.
+    // The public build extracts this block into js/lesson-page.js?v=rcx1.
     // Resolve from the page URL so both forms load the same module.
-    await import(new URL('js/reading-studio.js?v=wa3',location.href).href);
+    await import(new URL('js/reading-studio.js?v=rcx1',location.href).href);
     await window.readingStudioReady;
   }
   // Wait for styles inserted by the final player, not just the introductory page.

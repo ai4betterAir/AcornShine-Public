@@ -40,7 +40,7 @@ const skills={
       'Zara found three shells at the beach.','Zara tells who, three tells how many and the beach tells where.',
       'After lunch, Ben went to the library.','After lunch tells when. Library tells where.'],
     ['Read past a new word. Look for the part that shows what it means. Try an easier word and read the sentence again.',
-      'The cup was tiny. It fit in my doll’s hand.','A doll’s hand is small, so tiny means very small.',
+      'My boots are snug. There is no room for thick socks.','There is no extra room, so snug means a close fit.',
       'The rain stopped. We stepped outside at last.','At last tells us the children had been waiting.']
   ],
   2:[
@@ -194,102 +194,96 @@ export function examReadingNotes(ui,skill,oc,models,art,key,practice){
   const [title,intro,steps,tip]=readingSkills[skill];
   const method=steps+(oc?' Explain the clue in your own words.':' Check whether a competing choice changes the writer’s degree of certainty or quietly adds an assumption.');
   lessonNotes(ui,{subject:oc?'OC reading':'Selective reading',title,intro,method,methodTitle:'How to reason through the text',tip,art,key,practice,
-    examples:models.map(({passage,steps,clue,choices})=>[passage,choices[0]+' — '+steps[2],clue])});
+    examples:models.map(({passage,question,steps,clue,choices})=>[passage+' '+question,choices[0]+' — '+steps[2],clue])});
 }
 
-export function passageNotes(ui,{row,questions,practice,topics,active,year,naplan,library}){
+// Guided texts are intentionally independent of the source, choices and marking
+// receipts for the selected passage. Rotate these demonstrations within a level.
+const demonstrations={
+    "1":[
+      [97,"The last hill","My cart is full. I push it up the hill. It rolls back. Nan puts her hands next to mine. Up we go!","Why is the hill hard for me?","The full cart rolls back when I push alone.","What helps the cart reach the top?","Nan adds her push. The word “we” shows that two people do it together."],
+      [26,"One warm hand","I have one glove. My other hand is cold. I put it in Dad’s big pocket. Now we share a pocket.","What goes into the pocket?","My cold hand. The glove is already on the other hand.","How can Dad help without a spare glove?","His pocket has room for my hand too. “Share” tells us this."],
+      [100,"The shy sock","One sock is on my foot. The other is on my hand. It has a mouth made of wool. It asks for a biscuit.","Which sock can “talk”?","The one on my hand has a wool mouth.","Is the sock really hungry?","I am playing with a puppet. My hand makes the sock move."],
+      [103,"Two clean shoes","I wash one shoe. I wash its pair. I set them on the step. A splash! My little brother jumps in the mud.","How many shoes are on the step?","Two. A pair is two things that go together.","Why might I have to wash them again?","The splash comes from the mud. Some might land on the clean shoes."],
+      [105,"Where is my bed?","My sheet is on the line. My quilt is on the line. My cat sits in the empty basket and purrs.","What is hanging up to dry?","The sheet and the quilt. Both lines end with “on the line”.","Who has found a new bed?","The cat. It settles in the basket and purrs."],
+      [109,"One key","Mum plays a tune. I tap one key at the end. We bow. “Again!” calls Pop.","How much of the tune do I play?","One note. I tap just one key at the end.","Did Pop like our tune?","He wants to hear it again. That is a clue that he liked it."],
+      [137,"Jam for two","I squash some berries. My sister stirs. We put a bit on each bun. One bun for her and one for me.","What do the children spread on their buns?","The berries they have squashed and stirred.","How do they share the food?","Each child gets a bun. “One” is said twice, once for each child."],
+      [198,"A trip in the tub","My ship has a sail. I blow. It goes all the way to the soap. A wave from my hand brings it home.","What makes the ship move away?","My breath pushes the sail when I blow.","Is this a trip across the sea?","The tub and soap tell us this is a toy trip at bath time."]
+    ],
+    "2":[
+      [108,"The moving spot","I drew a leaf with a red dot. When I looked back, the dot was at the top of the leaf. Then it spread two wings and flew off. I rubbed the dot out of my drawing.","What surprised the artist about the dot?","It changed places on the leaf. A mark on a leaf would stay still.","Why change the drawing at the end?","The wings show the dot was a visiting insect. The artist wants to draw just the leaf."],
+      [113,"The quiet balloon","We tied a balloon to each chair for the party. One balloon went flat. A faint hiss came from a hole near its knot. Lou stuck a little patch there and blew it up again. This time it stayed round.","What was making the hiss?","Air was slipping through the hole near the knot.","How can we tell the patch worked?","The balloon kept its round shape after Lou filled it again."],
+      [99,"A leaf for winter","Place a leaf under thin paper. Hold the paper still. With the side of a crayon, rub gently across the top. The lines of the leaf will appear. Write the date below the print.","Which part of the crayon touches the page?","Its side. The words before “rub” tell us how to hold it.","Why keep the paper still?","If the page slides, the lines underneath move out of place and the print may blur."],
+      [125,"A little jingle","I heard a jingle behind the gate. “Bess!” I called. No bark came back. The wind blew and the jingle came again. There on the hook hung Bess’s old collar, its little bell swinging.","What did the narrator expect to find?","A dog. Calling Bess and waiting for a bark are the clues.","Which two things made the mystery sound?","Wind moved the collar and the bell rang. That explains the jingle without a bark."],
+      [120,"Lights on the path","At the first lantern, turn left. At the second, cross the little bridge. The third hangs above our gate. If you reach the pond, you have gone too far. See you at supper!","Which lantern marks the house?","The third hangs above the gate. The first two show the way.","Why does the note mention the pond?","It warns visitors when to turn back. The pond is past the house."],
+      [106,"A bouncing beat","One bounce, two bounces, three on the floor. One clap, two claps, then bounce some more. The ball has no drum and I have no band. We still make music with rubber and hand.","What stands in for a drum?","The ball hits the floor and makes a beat.","How do the words help you hear that beat?","The counting starts twice. Read it aloud and clap on the numbers."],
+      [13,"A pocket full of peas","I tucked a paper bag of peas in my pocket. On the walk home, a pea bounced off my shoe. I looked back at a dotted green line all the way to the corner.","What made the line along the path?","The green dots are peas. One has just landed on a shoe.","What should the walker check first?","Look for a hole in the bag or pocket. The trail suggests the peas keep falling out."],
+      [40,"Which lid fits?","We put three jar lids in a row. The widest slipped right over the jar. The smallest sat on top and would not turn. The last one twisted into place. We marked it with a star.","Which lid was too large?","The widest one slipped over the jar instead of gripping it.","What is the star for?","It marks the one that fits so the children can pick it quickly next time."]
+    ],
+    "3":[
+      [116,"The whistle code","At the model railway, one whistle meant stop and two meant go. Just before the tunnel the driver gave one blast. The little train came to rest. A boy reached down, lifted a toy cow from the track and grinned. Two short notes followed.","What stopped the journey near the tunnel?","A toy cow blocked the track. The driver used the stop signal before the boy removed it.","What will happen after the last two notes?","The train will set off. The opening gives us the code for reading the ending."],
+      [127,"Behind the glass","At first, the aquarium tank seemed empty. The guide asked us to count the leaves. As I counted, one leaf turned to face me. It had fins. Soon I saw six more “leaves” swimming slowly against the current.","Why did the guide suggest counting leaves?","It made visitors look closely enough to spot fish that blended into their surroundings.","What do the marks around “leaves” tell us?","The narrator now knows the shapes are fish. Fins and swimming support this change."],
+      [92,"The patchwork map","Each family sent a square of cloth from a place they had lived. We stitched the squares together. Nobody had planned the colours, yet a river of blue ran from corner to corner. Mum called it a map you could sleep under.","What was accidental about the river?","No one planned the colours. The blue squares happened to form a line.","Why does Mum use the word map?","The quilt joins pieces from different places. It tells a story about where people lived."],
+      [221,"Return to sender","Write your own address on the back of the envelope. On the front, write the address of the person receiving your letter. Keep both addresses clear. If the letter cannot be delivered, the address on the back gives it a way home.","Whose address goes on the front?","The person receiving the letter. The second instruction gives that position.","What does “a way home” mean for a letter?","It can be returned to the sender using the address on the back."],
+      [74,"Lights at noon","Every afternoon the bike shed was dark, even at noon on cloudy days. We tried painting the walls white. It helped a little. Then we cleaned the dusty roof panels. By lunchtime we could read the tiny numbers on every bike lock.","Which change made the bigger difference?","Cleaning the roof panels. Painting helped only a little, but after cleaning even small numbers were clear.","Why mention the bike locks?","The numbers show how much easier it became to see. They give a practical example of the improvement."],
+      [153,"A letter in folds","My letter curls into a hill. I press the crease and hold it still. A flap, a wing, a pointed nose. Out of my hand my message goes.","What has the speaker made from the letter?","A paper plane. The folds create a wing and a nose before the message flies.","Which words make the last line sound like an ending?","“Nose” and “goes” rhyme. The last sound answers the line before it as the plane leaves."]
+    ],
+    "4":[
+      [82,"The missing voice","During rehearsal, the announcer spoke clearly through the studio window. On the recording, we heard only the rustle of paper and a very loud sneeze. Arun looked down. A microphone lay on the desk beside his script. The one in the booth was unplugged.","Why could the group hear paper but no announcement on the recording?","The live microphone was by the script, away from the announcer. The booth microphone was unplugged.","What makes the sneeze a useful clue?","Its volume shows that some sound was being recorded. The problem was where the sound came from."],
+      [121,"Open in fifty years","Most children chose shiny things for the time capsule. I chose the canteen menu, complete with a greasy thumbprint. “They’ll want to know what won the cup,” said Jack. “Maybe,” I said. “But who will remember the price of a cheese roll?”","What kind of information does the narrator want to save?","Ordinary details that people might forget. A food price is one such detail.","How does Jack’s suggestion help explain the narrator’s choice?","A cup winner is the kind of event people record. Comparing it with lunch prices makes the unusual choice clearer."],
+      [126,"A fair race for ice?","We tested two containers. A small ice cube melted in a metal cup before a large cube melted in a plastic cup. Our headline read “Plastic wins!” Underneath, our teacher wrote just four words. “Try matching the cubes.”","Why might the headline be premature?","Both the material and the amount of ice changed. Either could affect the result.","What does the teacher want the group to do?","Repeat the comparison using equal cubes. That removes one competing explanation."],
+      [117,"A missing corner","On the map a dotted path ran straight to a torn edge. A key in the opposite corner showed that dots meant walking tracks and a triangle meant a lookout. Beyond the tear, on a loose scrap, we found a triangle and the end of a dotted line.","Which feature lets us interpret the triangle?","The map key explains that it stands for a lookout.","How could we check whether the scrap belongs there?","Match the torn edges and the line of dots. Both features should fit if the pieces belong together."],
+      [115,"Let the night stay dark","We have floodlights at the entrance to the rescue centre. Must the whole yard shine too? New arrivals need a quiet, dim place to rest. A light beside each latch would help carers find the gates without lighting up every enclosure.","What change is the writer asking for?","Place lights at the latches so carers can see the gates while the yard stays dim.","Why mention the carers’ needs?","It addresses a possible objection about finding the gates and shows how the proposal could work."],
+      [123,"Through the blind","A ladder of light lies on the floor. Each silver rung reaches the door. I pull one cord. The ladder flies, and one white square takes up its size.","What probably forms the rungs?","Light passing through strips of the blind makes parallel lines on the floor.","Why does the ladder disappear when the cord moves?","Raising the blind removes the gaps that divided the light. The square is the whole patch of light."]
+    ],
+    "5":[
+      [157,"Six words from home","The museum label describes a telegram as “an economical means of communication”. Below it, a slip reads, “Arrived safely. Garden survived. Miss you.” The guide counted the words, explained that the sender paid by the word and then fell silent. Nobody asked the price of the last two.","Why might the writer draw attention to “Miss you”?","The sender spent money on a feeling as well as practical news. Those two words reveal what mattered.","How do the label and the slip work together?","The label explains the system. The personal message shows how someone used a small word budget."],
+      [79,"After the mill closed","The mill’s final whistle sounded on a Friday. By Monday the paper had printed the number of jobs lost, the date of the auction and a photograph of the locked gate. My grandfather cut out the photograph. In the margin he wrote the names of everyone who had walked through that gate with him.","What does the handwritten list add to the newspaper’s report?","The report counts jobs. The names turn that number into people who worked together.","Why might the gate matter more to Grandfather than the auction date?","He connects it with a daily routine shared with friends. His choice to label the photograph supports that reading."],
+      [213,"The hottest seat","A class measured the temperature of one metal seat at midday and one timber seat at four o’clock. The metal surface was eleven degrees warmer. “Timber keeps you cool,” announced the poster, in letters large enough to read from the other end of the oval.","What important comparison is missing?","The seats were tested at different times. Readings taken together under similar conditions would be more useful.","How does the final detail affect the tone?","The huge letters suggest great confidence. That confidence seems excessive once we notice the weakness in the test."],
+      [118,"The second log","The ship’s log records a calm crossing, with every instrument working and no delay. My notebook for the same afternoon contains a single crooked line. I had meant to draw the horizon. Each time the deck shifted, my pencil climbed another hill.","Why can the two accounts disagree in feeling while both remain accurate?","An uneventful trip for a ship can still feel unsteady to a person drawing on deck.","What is the effect of “climbed another hill”?","The pencil’s rising line makes the movement visible. The supposed horizon should have been level."],
+      [72,"Paper wings","We pinned our paper moths to the black curtain. In daylight the cuts looked clumsy. When the stage lamps came on, the curtain vanished into darkness and a hundred pale wings hovered over the orchestra. I stopped looking for the pair I had made.","Why does the narrator stop searching for one particular moth?","The display becomes a single impressive sight. The change from individual cuts to a hundred wings signals the shift.","What does “hovered” suggest about the display?","The moths seem to float even though the first sentence says they are pinned in place."],
+      [76,"A crossing in numbers","In its first month the footbridge recorded 900 crossings. A campaign flyer claimed that 900 residents had chosen to walk to work. The counter, fixed to the rail, clicks whenever anyone passes in either direction. I know because I cross twice each day to feed my aunt’s cat.","Which parts of the flyer’s claim go beyond the count?","The counter cannot identify different people, where they live or why they cross.","What role does the last sentence play?","One person makes repeated crossings for an errand. That single case challenges both the total of residents and the assumed purpose."]
+    ],
+    "6":[
+      [214,"The correction","On Tuesday the front page announced that the town orchestra had doubled its audience. On Wednesday a correction appeared below the chess results. The number of tickets issued had doubled. Half had gone free to local schools and the hall had no way of counting unused tickets. The conductor pinned both articles to the noticeboard at exactly the same height.","What claim survives the correction?","Twice as many tickets were issued. Attendance is uncertain because unused tickets were never counted.","How can the conductor’s display be read as a comment on the newspaper?","Equal placement gives the correction as much prominence as the headline. The paper had given it much less."],
+      [138,"The estate agent’s photograph","In the photograph, the cottage stood alone among the gums. To achieve this remarkable solitude, the photographer had balanced on a bin beside the service station, angled the lens between two power poles and waited for the afternoon freight train to pass. My aunt bought the cottage anyway. She had always wanted to live near a station.","What creates the irony in “remarkable solitude”?","The effort needed to exclude signs of activity reveals how busy the surroundings actually are.","Why is “anyway” worth noticing on a second reading?","It sets up the noise as a disadvantage. The last sentence suggests that nearby transport might appeal to this buyer."],
+      [85,"Whose bowl?","The display card read “Domestic vessel, maker unknown”. A visitor recognised the small blue cross beneath the rim. In her family, she explained, no two children had the same mark on their porridge bowls. The curator added a recording of her account beside the case. The card remained unchanged.","What might the visitor’s account establish about the bowl?","The cross may have identified its user. A family memory offers a possible explanation, though it cannot identify the maker.","Why might a careful curator keep both versions?","The recording preserves a personal interpretation while the label reports what is established about manufacture."],
+      [122,"The keeper’s refrain","Each evening in the first three stanzas, the keeper climbs the spiral stair and says, “Someone must watch the water.” In the final stanza an automatic lamp turns above an empty chair. The line returns, this time with a question mark. “Someone must watch the water?”","How does a single mark change the repeated line?","What sounded like a duty that needed no defence becomes a question about the need for a human watcher.","Why put an empty chair beside the working lamp?","The lamp shows a task continuing. The chair draws attention to the person who has disappeared from the routine."],
+      [130,"Two reports on waste","The principal praised a reduction in landfill collections from four a month to two. The caretaker reported that the replacement bins held twice as much and were generally collected full. Both reports appeared beneath the headline “School halves its waste”. The previous bins were usually full too.","What calculation challenges the headline?","Four old bins and two double-sized bins hold the same volume. Collection frequency alone is misleading.","What extra evidence would strengthen a claim about waste reduction?","Weights over equivalent periods would allow a more direct comparison. Similar volumes can contain different masses."],
+      [89,"An unexpected review","“At last,” wrote the critic, “a production in which every line could be heard.” The director framed the sentence. The actor who played the lead kept the rest of the review folded in his pocket. It continued, “This left the dialogue with nowhere to hide.”","How does the second sentence of the review change the first?","Clarity is praised, but it exposes flaws in the dialogue. The apparent compliment becomes a criticism of the writing.","What do the two ways of keeping the review suggest?","The director displays the flattering fragment. The actor privately preserves its uncomfortable context. Their reasons remain open."]
+    ],
+    "n3":[
+      [119,"The slow clock","On Monday the tower clock was five minutes slow. On Tuesday it was ten minutes slow. “We have plenty of time,” said Jay on Wednesday as we passed it. I checked my watch and began to run.","Why is the narrator unwilling to trust the tower clock?","It has fallen further behind each day. The watch offers another way to check.","Can we be certain how slow the tower clock was on Wednesday?","No. A pattern gives us a prediction, but Wednesday’s reading is missing."],
+      [87,"A second chance for fruit","At our stall, apples with marks go in the blue crate. We cut out the bruises and use the rest in pies. Last week the crate was empty before the first pie came out of the oven.","What makes an apple suitable for the blue crate?","Marks or bruises put it in that group. The rest can still be used.","Why call this a second chance?","Fruit that might have been thrown away becomes part of a pie instead."],
+      [90,"The chalk line","Mina came last in the race. As soon as she crossed the line, she searched for her coach. He held up a card. She read it twice, then punched the air. She had beaten her old time by six seconds.","What explains Mina’s delight at finishing last?","She was comparing her time with her own earlier result. Six seconds faster was a success for her.","Why save the time difference for the end?","It explains a surprising reaction and asks us to rethink what winning can mean."],
+      [44,"A notice in the hall","Costume collection moves to the music room this Friday only. Collect your bag before rehearsal. Helpers will take any bags left over to the office at four. Next week the usual hall desk will reopen.","Where should a late visitor look after four on Friday?","The office. Helpers will have moved the remaining bags there.","Which word prevents a mistake next week?","“Only” limits the change to one Friday. The last sentence confirms the return to the hall."]
+    ],
+    "n5":[
+      [158,"A welcome delay?","The headline announced that a new shelter had made waiting for the bus more pleasant. The article quoted three passengers interviewed under the shelter on a rainy Tuesday. Across the road, passengers bound for the city stood under a shop awning. Their stop was due for an upgrade next year.","Whose experience is missing from the headline’s evidence?","Passengers travelling towards the city still wait without a shelter at their stop. Nobody quotes them.","Why does the writer move the scene across the road?","It reveals a different experience nearby and limits how broadly the headline can be applied."],
+      [142,"The final tray","Every evening the baker counted the loaves that remained. On the first evening of the new recipe there were none. “A triumph,” said my uncle. The baker turned to the apprentice. “How many did we put out?”","What assumption lies behind the uncle’s verdict?","He treats selling out as evidence that customers liked the recipe, without checking the quantity offered.","Why end with the baker’s question?","It invites readers to consider a smaller batch as another explanation. We still lack a comparison with usual sales."],
+      [55,"Two paths","The sign calls the ridge walk “a brief climb followed by rewarding views”. My diary describes “a mountain of steps followed by a merciful bench”. The guidebook gives the distance as nine hundred metres. On the way down, I counted every step.","Which words best reveal the diarist’s attitude to the climb?","“Mountain” exaggerates the number of steps and “merciful” suggests relief at being able to rest.","Does the distance settle which description is fairer?","Distance alone leaves out steepness and the walker’s experience. A short walk can still feel demanding."],
+      [202,"The old curtain","When the theatre reopened, the seats were new, the paint was fresh and the lights were silent. Then the curtain rose with its familiar cough. All around me people smiled. For the first time that evening the building sounded like home.","Why might the audience welcome a fault in the curtain?","The old noise is familiar in a changed building. The smiles suggest recognition and affection.","How does the word “cough” shape the description?","It gives the theatre a human sound, like a familiar person clearing their throat before speaking."]
+    ]
+  };
+export function passageNotes(ui,{key,practice,topics,active,year,naplan,library}){
   const {block,listen}=ui;
-  const passage=block('section','rc-passage'),copy=block('div','rs-text'),head=block('div','rs-row');
-  if(row.rich)window.renderYear6Text(copy,row.text);
-  else copy.textContent=row.text;
+  const group=demonstrations[(naplan?'n':'')+year];
+  const [art,title,text,q1,a1,q2,a2]=group[(active+(library?3:0))%group.length];
+  const passage=block('section','rc-passage'),copy=block('div','rs-text',text),head=block('div','rs-row');
   copy.tabIndex=0;
-  head.append(block('h3','','Read the passage'),listen(copy,'Listen to passage'));
+  head.append(block('h3','','Worked passage'),listen(copy,'Listen to passage'));
   passage.append(head,copy);
   const young=+year<=2;
-  const intro=row.tip||(young?'Read about the main character and the events in the story. Notice which details belong together.':'Find the main idea and check how the details support it.');
-  const method=naplan?'Read the question before looking at the options. Locate the relevant line, predict an answer and check which choice keeps the same meaning. Watch for an option that repeats a word but changes the claim.':
-    young?'Read one part at a time. Ask who is there, what they do and what happens next. Point to a word or action that helps you explain your answer.':
-    +year<5?'Look for the subject, a change and its result. Find the line that answers the question and explain how it connects to what happens next.':
-    'Identify the main claim or turning point. Compare the writer’s opening with the ending. For each interpretation, locate supporting words and check whether another detail limits it.';
-  const chosen=library?[0,1,questions.length-1]:[0,Math.floor(questions.length/2),questions.length-1];
-  const examples=chosen.map(index=>{
-    const q=questions[index];
-    const explanation=!library&&index===questions.length-1?reasoning[year]?.[active]:null;
-    if(q.markId)return [q.prompt,'Locate the relevant sentence and explain your choice using words from the text.'];return [q.prompt,q.answer+' — '+(explanation||q.tip)];
-
-  });
-  if(library&&!questions[0].markId){
-    const lines=row.text.split(/(?<=[.!?])\s+/);
-    examples[0][1]=questions[0].answer+' — '+(questions[0].tip)+' Read the opening again. “'+lines[0]+'” Now compare what changes by the end.';
-    const detail=questions[1];
-    const evidence=lines.find(line=>line.toLowerCase().includes(detail.answer.toLowerCase().replace(/[.!?]$/,'')));
-    if(evidence)examples[1][1]=detail.answer+' — The matching sentence is “'+evidence+'”';
-  }
-  const tip=young?'Tell the story in three sentences. Say what happened first, next and last.':
-    'Cover the examples. Explain the main point in one sentence and find two details in the passage that support it.';
-  lessonNotes(ui,{subject:naplan?'NAPLAN reading':'Reading',title:row.title,art:row.art,key:row.key,
-    methodTitle:'Reading strategy',intro,method,tip,topics,active,practice,examples,passage});
+  const intro=young?'Read this story with me. Find the words that help us answer each question.':
+    'Read the example, predict an answer and compare your evidence with the explanation.';
+  const method=naplan?'Before looking at the choices, explain the answer in your own words. Watch for a choice that copies a word from the passage but changes its meaning.':
+    young?'Tell the story in order. Point to one clue. Say what it tells you.':
+    +year<5?'Find the line that best answers the question. Read the lines around it to see how the details fit together.':
+    'Separate what the writer states from what the details suggest. Test your interpretation against another line and consider what remains uncertain.';
+  const tip='Next, read “'+topics[active].title+'” in Practice. '+(young?'Find a clue in the new story.':'Use the new passage to support each answer.');
+  lessonNotes(ui,{subject:naplan?'NAPLAN reading':'Reading',title,art,key,
+    methodTitle:'Reading strategy',intro,method,tip,topics,active,practice,examples:[[q1,a1],[q2,a2]],passage});
 }
-
-// These passages originally ended with a short prompt to reread. Show how
-// the reader can connect the evidence to the conclusion.
-const reasoning={
-  1:[
-    'Drinking nectar and carrying pollen are both jobs the bee does as it visits flowers.',
-    'The first sentence puts Mia at school. The lunchbox tells us what she has, while “at school” tells us where.',
-    'Leo laughs when the wind pushes him. His reaction suggests he enjoys the windy day.',
-    'Noor says the cake tastes delicious. The sweet smell comes earlier and describes a different sense.',
-    'First the snail sits on a leaf. Follow the word crawl to find where it goes next.',
-    'Ali sees a puddle near the gate. In the next sentence “it” stands for the puddle he walks around.',
-    'The umbrella, the walk to the shop and the rainbow all belong to the same outing.',
-    'Sam claps just after his tower stands straight. His reaction tells us how he feels about fixing it.',
-    'The seed needs to be in the cup before Lina can water it or see the shoot.'
-  ],
-  2:[
-    'Follow the action words at the end. Ethan smiles, packs the book and leaves. The last action happens after the book is safe.',
-    'Pots, shoots and the move to a sunny window are all stages in growing the same plants.',
-    'Mrs Chen smiles and Aria feels proud. These two reactions show how much a small act can mean.',
-    'Look at the name just before whispered. That is the person telling us what she enjoyed.',
-    'Ella handed in the glove. That made it possible for the teacher to return it to Max.',
-    'The same starting line makes the distance comparison fairer. The final measurement tells us what is being compared.',
-    'Priya warns her brother to walk carefully. This protects the visitor even though she could easily have ignored it.',
-    'The actions must be done in order. The word Finally introduces the last step, a feature of instructions.'
-  ],
-  3:[
-    'Separating recyclables shows care during the cleanup. Promising to return shows that care will continue.',
-    'The writer explains how pollination helps plants make seeds and fruit. The link to food production explains why this matters.',
-    'The passes created the chance to score. A single player took the shot, but several players helped make it possible.',
-    'Sienna compares a map from the past with one from today. Differences between the two maps reveal changes over time.',
-    'Plant height was measured after three weeks. That supports a comparison of these beds, without proving what every plant needs.',
-    'One person leaves seeds and another chooses some to grow. Both actions are part of sharing a community resource.'
-  ],
-  4:[
-    'Contrast the dry, vacant block at the start with the cooler site visited by birds at the end. The planting links those two scenes.',
-    'The display was simple, yet the conclusion matched careful measurements. That contrast shows what made the investigation convincing.',
-    'Follow the water level through the passage. The writer uses the changing seasons to organise the information.',
-    'He recognises his improvement before he hears the result. His use of research gives evidence of progress independent of winning.',
-    'Temperature readings give the proposal a factual basis. Acknowledging the time needed for trees to grow also makes the proposal realistic.'
-  ],
-  5:[
-    'The group measured the problem before changing lunch habits. Comparing the waste afterwards gave them a way to judge the effect.',
-    'Accepting a later arrival in exchange for a safer track shows that the leader put safety before speed.',
-    'The ending connects benefits for people with benefits for ecosystems. A summary limited to one group would miss half the conclusion.',
-    'The presentation improves after the work is divided more clearly. The group also sees why shared responsibilities matter for fairness.',
-    'Water use fell, but attendance also changed. More observations are needed to separate the effects of the two changes.',
-    'Separate activities allowed different needs to be met at once. This explains why a single rule would have suited fewer pupils.',
-    'Small fish appeared at several sites, yet recovery depends on water conditions. The word yet limits what that encouraging observation proves.',
-    'The measurements could reflect differences besides shade. More comparable sites would help the school test its explanation before planting.'
-  ],
-  6:[
-    'The final qualification about species, soil, water and maintenance limits the earlier claims. A complete conclusion keeps the benefits and their conditions.',
-    'Different watering schedules offer a second explanation for growth. Repeating the experiment with watering held constant tests the original claim more fairly.',
-    'The conclusion weighs age, task value and workload. This conditional judgement makes sense because the writer has considered competing views.',
-    'The margin was under a second. A practised changeover could matter as much as running speed when the finish is that close.',
-    'The council distinguishes total savings from efficiency. To establish the stronger claim, the comparison must account for differences between installations.',
-    'Busy centres and quieter neighbourhoods have different needs. The final call for consultation follows from that contrast.',
-    'A diary preserves one person’s perspective. Checking independent accounts can show whether the experience was typical or exceptional.'
-  ]
-};
 
 export function jettyNotes(ui,practice){
   lessonNotes(ui,{subject:'OC reading',title:'Inferring from a scene',art:95,practice,
