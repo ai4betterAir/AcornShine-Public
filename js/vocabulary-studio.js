@@ -1,3 +1,4 @@
+import {applyVocabulary,workedUses} from './vocabulary-transfer.js?v=wa1';
 import {inContext} from './vocabulary-context.js?v=vn1';
 import {methodFor} from './vocabulary-methods.js?v=vn1';
 import {vocabularyNotes} from './vocabulary-notes.js?v=vn1';
@@ -85,6 +86,7 @@ export async function mount(ui){
   let mode=request==='learn'?'practice':['practice','test'].includes(request)?request:'explore';
   if(request==='learn')setQuery({mode,...(writing?{view:mode}:{})});
   const answers=new Map();
+  let sequence=cards;
   const rows=g=>cards.filter(c=>c.g===g);
   const cap=s=>s[0].toUpperCase()+s.slice(1);
   const getCards=batch=>acornDraw({kind:'vocab',course:id,test:mode==='test',positions:batch.map(c=>cards.indexOf(c))});let viewId=0;function select(c){
@@ -92,13 +94,22 @@ export async function mount(ui){
   }
   function go(next){
     if($('.rs-time')&&!confirm('Leave this test and discard your answers?'))return;
+    if(mode==='explore'&&next==='practice'){
+      const group=rows(at.g);
+      // Keep the same card IDs for marking and progress. Put the study word
+      // last so every word is still practised before moving to the next topic.
+      const ordered=group.filter(c=>c.focus!==at.focus).concat(group.filter(c=>c.focus===at.focus));
+      sequence=cards.slice();
+      sequence.splice(cards.indexOf(group[0]),group.length,...ordered);
+      at=ordered[0];
+    }
     mode=next;setQuery({mode,card:cards.indexOf(at)});answers.clear();render();
   }
   async function render(){const request=++viewId;
     reset();tabs(mode,go);
     if(original.isConnected){
       const anchored=location.hash&&original.contains(document.getElementById(location.hash.slice(1)));
-      original.open=!!anchored||(mode==='practice'&&['2','7','writing'].includes(id))||(writing&&params.get('view')==='mock');
+      original.open=!!anchored&&mode==='practice';
     }
     const n=cards.indexOf(at),group=rows(at.g);
     const save=trackVocabulary(ui,id,at.g,{count:group.length,resume:i=>{
@@ -117,12 +128,7 @@ export async function mount(ui){
     }
     if(mode==='explore'){
       panel.replaceChildren();
-      const examples=[];
-      for(const c of [...group.slice(at.i),...group.slice(0,at.i)]){
-        if(examples.some(([line])=>line===c.text))continue;
-        examples.push([c.text,c.explain||c.word+' — '+c.meaning,c.focus]);
-        if(examples.length===3)break;
-      }
+      const examples=workedUses(id,at,group);
       vocabularyNotes({...ui,panel},{
         title:at.word,intro:cap(at.meaning),art:at.art,key:at.key,
         method:at.method||methodFor(id,at.g),examples,
@@ -134,20 +140,22 @@ export async function mount(ui){
       });
       return;
     }
-    const next=()=>select(cards[(n+1)%cards.length]);
+    const step=sequence.indexOf(at);
+    const next=()=>select(sequence[(step+1)%sequence.length]);
     if(!answers.has(n)){const [q]=await getCards([at]);if(request!==viewId)return;answers.set(n,{q})}
     const state=answers.get(n),q=state.q;
-    const left=passage({...q,title:q.word,next});
+    if(!state.prepared){applyVocabulary(id,at,q,false);state.prepared=true}
+    const left=passage({...q,word:at.focus,title:q.title||q.word,next});
     left.classList.add('vs-word');
-    const text=$('.rs-text',left);
-    if(q.syllables)text.before(block('div','vs-syllables',q.syllables));
-    const speech=block("div","",[q.focus,q.text].filter(Boolean).map(s=>s.replace(/[.]$/,"")).join(". "));
+
+
+    const speech=block("div","",[q.text].filter(Boolean).map(s=>s.replace(/[.]$/,"")).join(". "));
     $('.rs-listen',left).replaceWith(listen(speech));
     $('.rs-size',left).remove();
     const right=block('section','rs-paper rs-question');
-    const [head,track]=progress(at.i,group.length,q.key);
+    const [head,track]=progress(step-cards.indexOf(group[0]),group.length,q.key);
     right.append(head,track);
-    if(!young)right.append(block('span','vs-badge',q.word==='current'?'Context clues':q.kind));
+    if(!young)right.append(block('span','vs-badge','Apply the meaning'));
     const title=block('h3','',q.prompt);
     if(young)title.prepend(listen(title.cloneNode(true),'Listen to question'));
     const feedback=block('div','rs-feedback');feedback.setAttribute('role','status');
@@ -158,7 +166,7 @@ export async function mount(ui){
     },'rs-primary');
     const opts=choices(q,state.pick,i=>{state.pick=i;check.disabled=false;});
     check.disabled=state.pick==null;
-    const back=n&&!young&&button('← Previous',()=>select(cards[n-1]));
+    const back=step&&!young&&button('← Previous',()=>select(sequence[step-1]));
     const actions=footer(back,check);
     right.append(title,opts);
     if(!young)right.append(hint(q.hint||'Read the whole sentence again. Which meaning fits the clues around “'+q.focus+'”?'));

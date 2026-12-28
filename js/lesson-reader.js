@@ -9,7 +9,57 @@
   if(!lesson || !host || !work)return;
   // Each short lesson applies the same skill in two new situations.
   // The columns are practice, two choices, feedback, test, two choices and feedback.
-  const application=window.grammarLesson&&({
+  const transfer={
+    "K-0":["What do you use to dry your hands?","a towel","a fork","A towel soaks up water.","What can you use to cut paper?","scissors","a pillow","Scissors have blades for cutting."],
+    "K-1":["A lamb sleeps. Which word names the animal?","lamb","sleeps","A lamb is a young sheep.","The van stops. Which word names a thing?","van","stops","A van is something you can ride in."],
+    "K-2":["We stomp our feet. What do we do?","stomp","feet","Stomp is the action.","Birds flap their wings. What do they do?","flap","wings","Flap tells us how the wings move."],
+    "K-3":["A bumpy road. What is the road like?","bumpy","road","Bumpy describes the surface.","My boots are muddy. Which word tells what they look like?","muddy","boots","Muddy describes the boots."],
+    "K-4":["Which belongs with a bus and a car?","a van","a pear","All three carry people.","Which belongs with a drum and a flute?","a piano","a shoe","All three make music."],
+    "K-5":["Zac grins when his friend arrives. How does Zac feel?","happy","angry","A grin is a big smile.","Nell rubs her eyes and yawns. What does she need?","a rest","a race","Yawning suggests she is tired."],
+    "1-0":["The puppy whimpers by its empty bowl. What might it want?","food","a hat","The empty bowl is the clue.","Pip scratches at the door to the garden. What does Pip want?","to go out","to cook","The door leads outside."],
+    "1-1":["What does lend mean in “Can you lend me a pen?”","let me use it for a while","hide it from me","A loan is temporary.","Mum mends a sock. What does she do?","fixes it","buys it","Mend means repair."],
+    "1-2":["Which means nearly the same as quick?","fast","late","Both describe speed.","A huge truck passed. Replace huge.","large","short","Huge means very big."],
+    "1-3":["The box was heavy. Pick the opposite.","light","big","A light box is easy to lift.","The pond is deep. Choose the opposite.","shallow","wet","Shallow water has little depth."],
+    "1-4":["Which word starts like cheese?","chop","kite","The letters ch make one sound.","Which word ends like song?","ring","rope","Both words end in the ng sound."],
+    "1-5":["The path was slick. My feet slid. What does slick mean?","slippery","dusty","Sliding tells you about the surface.","I gulped the juice in one go. How did I drink?","quickly","slowly","In one go suggests speed."],
+    "2-0":["The path branches at the tree. What does branches mean?","splits into paths","grows leaves","A path can divide.","The bell rang sharply. How did it sound?","sudden and clear","low and muffled","Sharply describes a distinct sound."],
+    "2-1":["Which word could replace neat in “a neat desk”?","tidy","messy","Both suggest order.","Use the opposite of noisy to describe a room.","quiet","busy","Think about how much sound there is."],
+    "2-2":["A baker bakes. Which word names someone who paints?","painter","painted","The ending er names the person.","Which belongs to the same word family as help?","helpful","helmet","Find the base word and its meaning."],
+    "2-3":["The bush was dense. No light got through. What does dense mean?","thick","sparse","There were very few gaps.","The timid foal hid behind its mother. What does timid mean?","shy","bold","Hiding suggests fear."],
+    "2-4":["Which word shares the vowel pattern in boat?","toast","boot","The letters oa make a long o.","Which word has the vowel team in green?","street","steam","Look for the same two letters."],
+    "2-5":["Which verb suggests slow movement? The snail ____ across the path.","crept","raced","Crept suggests a slow pace.","Which verb suggests a soft sound? The leaves ____ in the breeze.","rustled","roared","Rustling is a light sound."],
+    "3-0":["The seal on the jar broke. What does seal mean?","a tight closure","a sea animal","The jar provides the clue.","The bank crumbled into the stream. Which bank?","the edge of the stream","a place for money","Use the water clue."],
+    "3-1":["Which verb is stronger than tapped?","pounded","touched","Pounding uses more force.","Which means even colder than chilly?","freezing","cool","Freezing suggests extreme cold."],
+    "3-2":["What is the opposite of temporary?","permanent","brief","Consider how long it lasts.","A surface was rough. Choose its opposite.","smooth","steep","Compare texture."],
+    "3-3":["What does preheat mean?","heat before use","heat twice","Pre- means before.","A colourless liquid has ____ colour.","no","extra","The suffix -less signals absence."],
+    "3-4":["Which word belongs with create and creation?","creative","creature","A creative person makes things.","Which word is related to decide?","decision","decimal","A decision is the result of deciding."],
+    "3-5":["The door shut with a bang. Which verb fits?","slammed","drifted","A bang suggests force.","The dancer moved smoothly across the floor. Choose the precise verb.","glided","stomped","Gliding is smooth."],
+    "4-0":["Which verb suggests a quick look?","glanced","stared","A glance is brief.","Which word shows stronger anger?","furious","annoyed","Fury is intense anger."],
+    "4-1":["What does the prefix in preview suggest?","before","below","A preview comes before a full showing.","Which word means to build again?","rebuild","builder","Re- signals repetition."],
+    "4-2":["Which could replace scarce during a shortage?","rare","plentiful","Both suggest little is available.","What is the opposite of cautious?","reckless","wary","A reckless person takes risks."],
+    "4-3":["The lawyer opened a case. What does case mean?","a legal matter","a suitcase","The profession supplies the clue.","A bat hung in the cave. Which bat?","a flying mammal","a cricket bat","A cave is a natural roost."],
+    "4-4":["A task asks you to contrast two habitats. What should you find?","differences","spellings","Contrast focuses on differences.","Summarise a report. What belongs in your answer?","main ideas","every sentence","A summary is brief."],
+    "4-5":["Which verb makes a gate sound old and stiff?","creaked","opened","Creaked adds a strained sound.","Which suggests a furious exit?","stormed out","walked out","Stormed adds emotion."],
+    "5-0":["Mina hovered at the doorway, then backed away. What is implied?","hesitation","certainty","The pause and retreat suggest doubt.","The host kept glancing at the empty chairs. What is likely?","concern over attendance","delight at the crowd","Look at what attracts attention."],
+    "5-1":["What does misinterpret mean?","understand incorrectly","understand early","Mis- signals error.","What does preview mean?","see beforehand","see twice","Pre- refers to an earlier time."],
+    "5-2":["A painter uses a brush. Which pair matches?","chef and whisk","chef and soup","Match a worker to a tool.","Puppy is to dog as foal is to what?","horse","stable","Match each young animal to its adult."],
+    "5-3":["The news spread like wildfire. What does this imply?","rapid spread","an actual fire","The comparison concerns speed.","The queue was a snake winding through the hall. What does this suggest?","a long twisting line","dangerous customers","Visualise the shape."],
+    "5-4":["A question asks you to infer. What should you do?","draw a conclusion from clues","copy the heading","An inference goes beyond the stated words.","Which task asks you to sort by shared features?","classify","estimate","Classification forms groups."],
+    "5-5":["A sensor changed from 20 to 21 degrees. Which verb is most precise?","rose","soared","A small rise does not justify soared.","An author offers an untested idea. Which verb fits?","suggests","proves","Untested ideas remain uncertain."],
+    "6-0":["The reviewer called the meal edible and said nothing more. What is implied?","limited praise","great enthusiasm","Edible is a deliberately weak compliment.","“Another perfect day,” Jo said as hail dented the car. What is the tone?","ironic","admiring","The damage contradicts the words."],
+    "6-1":["The root spect means look. Which word names an observer?","spectator","speaker","A spectator watches an event.","Which word contains a root linked to time?","chronology","geography","Chron- relates to time."],
+    "6-2":["A sieve separates. Which pair has the same relationship?","a clamp holds","a clamp is metal","Match a tool to its function.","A map represents land. A portrait represents what?","a person","a canvas","Match the image to its subject."],
+    "6-3":["They swept the issue under the carpet. What did they do?","avoided discussing it","cleaned a room","The expression means concealment.","Her words planted a seed of doubt. What began?","uncertainty","a garden","The image suggests an idea beginning to grow."],
+    "6-4":["Which instruction calls for a judgement of merit?","evaluate","list","Evaluation weighs strengths and weaknesses.","Which instruction asks for a reasoned defence?","justify","identify","Justification requires reasons."],
+    "6-5":["The report says the treatment may help. Which paraphrase is accurate?","A benefit is possible.","A benefit is certain.","May leaves room for doubt.","Which verb implies independent checking?","verified","claimed","Verification involves checking evidence."],
+    "s2-2":["Which spelling fits? A boat has a ____.","sail","sial","The vowel team is ai.","Which spelling fits? The design was ____.","plain","plian","The long a sound is written ai here."],
+    "s3-2":["Add -ing to skate.","skating","skateing","Drop the final e first.","Add -ing to wave.","waving","waveing","Remove e before adding -ing."],
+    "s4-2":["Yesterday the baby ____.","cried","cryed","Change consonant plus y to i before -ed.","Yesterday I ____ the gate.","lifted","liftid","Keep the regular past ending -ed."],
+    "s5-2":["Which noun comes from educate?","education","educasion","Educate gives education.","Choose the noun formed from decide.","decision","decition","The ending here is -sion."],
+    "s6-2":["What does sub- mean in submerge?","under","again","The object goes under water.","Which prefix makes legal mean its opposite?","il-","pre-","Illegal means against the law."]
+  };
+  const wordTask=window.vocabularyLesson?transfer[y+'-'+i]:window.spellingLesson?transfer['s'+y+'-'+i]:null;
+  const application=wordTask||window.grammarLesson&&({
     '2-0':['I can sing ____ dance. Include both actions.','and','or','Join the two things you can do.','Which is a full sentence?','The bell rings.','A loud bell','A whole sentence tells us what happens.'],
     '2-1':['A blue boat rocks. Which word shows an action?','rocks','blue','Find what the boat does.','A bright star shines. Which word describes the star?','bright','shines','A describing word tells us what something is like.'],
     '2-3':['Is the shop open ____','?','.','A direct question asks for a reply.','The train has arrived ____','.','?','The speaker is telling us a fact.'],
@@ -177,7 +227,7 @@
     const scene=make(board,'div','guide-scene');
     const copy=make(scene,'p','passage');
     if(application&&n){
-      copy.textContent=n===1?model:'Read the question and choose the best answer.';
+      copy.textContent=wordTask?(n===1?'Use the clues in the new question.':'Try this one on your own.'):n===1?model:'Read the question and choose the best answer.';
     }else if(n===2&&!ok){
       copy.textContent=blank;
     }else{

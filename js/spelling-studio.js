@@ -1,15 +1,17 @@
+import {useSpelling,setSpellingTask} from './spelling-transfer.js?v=wa1';
 // Illustrated spelling activities. Native English workshop IDs stay in the original lesson order.
 import {clips} from './dictation-tracks.js?v=4';
 function recorded(block,w,mode){
-  const text=block('span','',mode==='word'?w:mode==='sentence'?words[w][1]:w+'. '+words[w][1]);
+  const sentence=useSpelling(w,w)||words[w][1];
+  const text=block('span','',mode==='word'?w:mode==='sentence'?sentence:w+'. '+sentence);
   const clip=clips[w];
-  if(clip)text.dataset.track=[clip[0],clip[mode==='sentence'?2:1],clip[mode==='word'?2:3]].join(',');
+  if(clip&&(!useSpelling(w,w)||mode!=='sentence'))text.dataset.track=[clip[0],clip[mode==='sentence'?2:1],clip[mode==='word'||useSpelling(w,w)?2:3]].join(',');
   return text;
 }
 import {examClues} from './spelling-notes-data.js?v=sn1';
 import {words} from './spelling-words.js?v=phase2c';
 
-import {spellingNotes} from './spelling-notes.js?v=phase2c';
+import {spellingNotes} from './spelling-notes.js?v=wa1';
 import {trackSpelling,wordComplete} from './spelling-progress.js?v=ep1';
 
 const first={
@@ -61,15 +63,6 @@ function scene(ui,q,w,next){
   const head=$('.rs-row',story);
   $('.rs-listen',head).replaceWith(listen(recorded(block,w,'both')));
   $('.rs-size',head).remove();
-  const examples=more[w];
-  if(examples){
-    const row=block('div','ss-related');
-    row.append(block('strong','',examples[0]));
-    for(const part of examples.slice(1)){
-      const chip=block('span');colour(chip,part,block);row.append(chip);
-    }
-    $('.rs-copy',story).append(row);
-  }
   return story;
 }
 function exercise(ui,{id,w,q,unit,build,n,key,next,record,step}){
@@ -104,6 +97,7 @@ function exercise(ui,{id,w,q,unit,build,n,key,next,record,step}){
     play.classList.add('ss-repeat');card.append(play);
     if(!q.error){
       const repeat=listen(recorded(block,w,'sentence'),'Hear the sentence');
+      if(useSpelling(w,w)&&(!window.speechSynthesis||!speechSynthesis.getVoices().length))repeat.hidden=true;
       repeat.classList.add('ss-repeat');
       const helper=block('p','rl-hint','Listen to the word or use the sentence to work it out.');
       card.append(repeat,helper);
@@ -119,7 +113,7 @@ function exercise(ui,{id,w,q,unit,build,n,key,next,record,step}){
     card.append(line);
   }
   if(id!=='K'&&!q.typed){
-    card.append(hint(unit.learn||'Read the sentence aloud and look closely at the letters in each choice.'));
+    card.append(hint(build?'Say the word in parts. Look at the letters on either side of the gap.':'Which spelling suits the meaning of the whole sentence?'));
   }
   card.append(result,action);
   async function check(){
@@ -209,7 +203,11 @@ export function spellingStudio(ui,course){
     }});
     index(bank.flatMap((u,j)=>u.words.map((term,n)=>({key:keyFor(j,n),title:term+' · '+u.t,current:j===group&&n===pos,
       open:()=>{if(mode==='test')mode='explore';go(j,n)}}))),[['All levels','spelling.html']]);
-    function change(m){mode=m;build=true;render(true)}
+    function change(m){
+      // Start on a neighbouring word so the student applies the pattern.
+      if(mode==='explore'&&m!=='explore'&&unit.words.length>1)pos=(pos+1)%unit.words.length;
+      mode=m;build=true;render(true);
+    }
     tabs(mode,change);
     panel.replaceChildren();
     if(mode==='explore'){
@@ -233,6 +231,7 @@ export function spellingStudio(ui,course){
         q.prompt='Listen, then type the missing word.';
         q.text=blank(w);
       }
+      setSpellingTask(q,w,build);
       function step(firstStep){build=firstStep;render(true)}
       const story=scene(ui,q,w,next);
       function record(ok){
@@ -244,8 +243,8 @@ export function spellingStudio(ui,course){
       panel.replaceChildren(split(story,task));
       if(course){
         const details=block('details','ss-workshop');
-        details.open=true;
-        details.append(block('summary','','More practice · '+unit.t),block('p','',unit.learn),course.host);
+        details.open=false;
+        details.append(block('summary','','More practice · '+unit.t),course.host);
         extra.append(details);
         if(save)ui.all('.question-card',course.host).forEach((card,i)=>{
           if(card.dataset.spellingBound)return;

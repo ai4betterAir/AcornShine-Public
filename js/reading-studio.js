@@ -7,8 +7,8 @@ import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1'
 import {questionSets} from './grammar-application.js?v=ga3';
 import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=ga3';
 import {trackSpelling} from './spelling-progress.js?v=ep1';
-import {shortSpellingNotes} from './spelling-notes.js?v=sn1';
-import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-16434bfe19';
+import {shortSpellingNotes} from './spelling-notes.js?v=wa1';
+import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=wa1';
 import { artwork, artFor, concept, animal, examArt, examTitle } from './reading-art.js?v=r1';
 
 const $ = (q, at=document) => at.querySelector(q);
@@ -816,7 +816,7 @@ export async function exam(){
   const skill=chosen?.[0]||'quick';
   const models=await acornDraw({kind:'read-models',course:oc?'oc':'sel',topic:skill});
   const save=vocabulary?trackVocabulary(grammarUI(),oc?'reading-oc':'reading-selective',0,{
-      count:rows.length+models.length,resume:i=>location.assign(examLink(topic,'practice')+'&question='+(i+1))
+      count:rows.length+4,resume:i=>location.assign(examLink(topic,'practice')+'&question='+(i+1))
     }):
     trackReading(grammarUI(),oc?'oc':'selective',topic==='mixed'?9:topics.findIndex(t=>t[0]===topic),{
       count:rows.length,resume:i=>location.assign(examLink(topic,'practice')+'&question='+(i+1))
@@ -883,8 +883,24 @@ export async function exam(){
       rows.splice(0,rows.length,...mapAssessmentRows(samePool));
     }:null,refresh:independentTest?async()=>{const next=await acornDraw({kind:'read-assessment',course:'selective',topic,test:true,assessment:'v2'});rows.splice(0,rows.length,...mapAssessmentRows(next));}:null});
   }else if(vocabulary){
-    const warmups=models.map(m=>({title:label,kind:label,topic,text:m.passage,prompt:m.question,
-      answer:m.choices[0],options:shuffle(m.choices),tip:m.steps.join(' '),art:examArt(m.passage),key:groupKey+topic}));
+    // Replace the old worked-example slots with short unseen passages.
+    // Leave subsequent indices intact for students returning to their set.
+    const starts=oc?[
+      ['The tracks grew faint. Soon we could see only one paw print in the sand.','What does “faint” mean here?','Hard to see','Too loud','Deeply pressed','Only one mark could still be seen.'],
+      ['We had to ration the water. Each walker received just half a cup.','Why was the water rationed?','To limit how much each person used','To make it warmer','To check its colour','Half a cup is a fixed allowance.'],
+      ['Ned was reluctant to dive. He stood at the edge while three others took their turns.','Which word could replace “reluctant”?','Hesitant','Eager','Unable','Waiting while others dive suggests hesitation.'],
+      ['The kite hovered above the dunes, barely changing position.','What did the kite do?','Stayed nearly still in the air','Fell to the ground','Spun in circles','The phrase about position rules out a fall or a spin.']
+    ]:[
+      ['The engineer described the design as promising, subject to further trials.','What does “subject to” imply?','The judgement depends on more testing','The design has passed every test','No test is planned','The trials are the only promising part','The judgement is conditional.'],
+      ['Calling the delay a minor inconvenience, the mayor stepped past a queue that stretched for three blocks.','What does the contrast suggest about “minor”?','It understates the disruption','It measures the queue precisely','It expresses gratitude','It promises an immediate solution','The size of the queue challenges the restrained description.'],
+      ['The biographer pieced together a portrait of the explorer from fragments of letters and receipts.','What is meant by “a portrait” here?','An account of a person’s character and life','An oil painting','A catalogue of expenses alone','A single letter','The writer uses several sources to reconstruct a life.'],
+      ['The museum welcomed the offer in principle but requested a complete inventory before signing.','How firm is the museum’s commitment?','It agrees broadly but has yet to finalise the deal','It has signed a contract','It rejects the proposal entirely','It refuses to inspect the items','The request before signing qualifies the welcome.']
+    ];
+    const warmups=starts.map(([text,prompt,...items])=>{
+      const tip=items.pop();
+      return {title:label,kind:label,topic,text,prompt,answer:items[0],options:shuffle(items),tip,
+        art:examArt(text),key:groupKey+topic};
+    });
     const deck=[...warmups,...rows],start=Number(params.get('question'))-1;
     quiz(deck,true,save,deck[start]?start:0);
   }else{
@@ -1241,7 +1257,7 @@ function guided(y){
         9:'“Lunch is ready,” called Nan. Keep the spoken punctuation inside the closing quotation mark.',
         10:'The net tore. As a result, we had to stop fishing. The link introduces a consequence.'}
     };
-    const sample=passage({...model,kind:'Example',text:grammar?shortModels[y]?.[i]||model.rule:model.text},true);
+    const sample=passage({...model,...(spelling?{title:'Sound it out'}:{}),kind:spelling?'Strategy':'Example',text:spelling?'Say the word in parts. Check the beginning, middle and ending.':grammar?shortModels[y]?.[i]||model.rule:model.text},true);
     side.append(activity);panel.append(split(sample,side));
     const refresh=()=>{
       const discovery=$('.ex-card',activity);
@@ -1307,7 +1323,7 @@ function guided(y){
         if(!board&&$('img',picture))return;
         const pet=board?.getAttribute('aria-label')?.replace(/^A /,'');
         const art=spellingPicture(pet)??animal(pet)??model.art;
-        picture.replaceChildren(photo(art,pet||title));return;
+        picture.replaceChildren(photo(art,'Spelling picture'));return;
       }
       const match=$('.yp-content',activity).textContent.toLowerCase().match(/\b(cat|dog|frog|rabbit|bird|pig|duck|hen|fox|bee|fish|goat|mouse|tiger|bear|sheep|lion|cow|snake|turtle|ant)s?\b/);
       const art=grammar?(animal(match?.[1])??animal({0:'rabbit',1:'frog',5:'bird'}[i])):pages[i]?.[n]??animal(match?.[1])??artFor('l1',i);
@@ -1348,7 +1364,7 @@ async function init(){
   if(isOne||isTwo){style();libraries();return}
   if(file==='oc-reading.html'){style();ocSample();return}
   if(writingWords||file.startsWith('vocabulary')){
-    const {mount}=await import('./vocabulary-studio.js?v=practice-16434bfe19');
+    const {mount}=await import('./vocabulary-studio.js?v=wa1');
     style();
     await mount({$,all,params,file,block,link,button,photo,yearName,libraryUrl,sizeButton,bookmark,listen,progress,passage,split,choices,hint,footer,tabs,shuffle,moveTo,setQuery,test,remember,recall,
       setup(name,home,young){

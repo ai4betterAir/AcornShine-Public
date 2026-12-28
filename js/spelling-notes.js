@@ -1,9 +1,11 @@
+import {spellingModels} from './spelling-transfer.js?v=wa1';
 import {noteFor,examClues} from './spelling-notes-data.js?v=sn1';
 import {words} from './spelling-words.js?v=phase2c';
 
 export function spellingNotes(ui,{id,unit,pos=0,topics=[],active=0,key,art,practice,choose}){
   const {block,button,panel,listen,bookmark,sizeButton,photo}=ui;
   const w=unit.words[pos],lesson=noteFor(id,unit,pos);
+  lesson.examples=spellingModels(id,lesson.examples);
   const clue=['n3','n5','oc','selective'].includes(id)?examClues[w]:'';
   const page=block('div','gn-page sn-page');
   page.dataset.fractionDisplay='off';
@@ -42,8 +44,8 @@ export function spellingNotes(ui,{id,unit,pos=0,topics=[],active=0,key,art,pract
     const focus=block('div','note');
     const name=marked(words[w][0]);
     name.classList.add('sn-focus');
-    name.append(listen(block('span','',w+'. '+words[w][1]),'Listen to '+w));
-    focus.append(name,block('p','',words[w][1]));
+    name.append(listen(block('span','',w),'Listen to '+w));
+    focus.append(name);
     if(clue)focus.append(block('p','',clue));
     notes.append(focus);
   }
@@ -56,7 +58,7 @@ export function spellingNotes(ui,{id,unit,pos=0,topics=[],active=0,key,art,pract
   const tip=block('div','tip');
   tip.append(block('b','','Try it yourself'),block('br'),lesson.tip);
   right.append(tip);
-  speech.textContent=[unit.t,lesson.intro,lesson.method,choose&&words[w]?.[1],clue,
+  speech.textContent=[unit.t,lesson.intro,lesson.method,choose&&w,clue,
     ...lesson.examples.flat(),lesson.tip].filter(Boolean).join(' ').replace(/[\[\]]/g,'');
   tools.append(block('span','label','Lesson notes'),listen(speech),sizeButton());
   if(key)tools.append(bookmark(key));

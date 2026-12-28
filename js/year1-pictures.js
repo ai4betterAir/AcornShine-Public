@@ -288,7 +288,7 @@
     listen.querySelector('span').textContent = 'Stop';
     tile?.classList.add('yp-speaking');
     try {
-      if(grammarPictures&&mode==='practice'&&positions.practice<practiceSize&&ids.length){
+      if((grammarPictures||spellingPictures)&&mode==='practice'&&positions.practice<practiceSize&&ids.length){
         if(!window.speechSynthesis){audioNote.textContent='Reading aloud is unavailable on this device.';stop();return}
         const msg=new SpeechSynthesisUtterance([box,working,options,note].map(el=>el.innerText).join('. ').replaceAll('____','blank'));
         msg.lang='en-AU';msg.rate=.85;
@@ -410,7 +410,20 @@
   const positions = {learn:0, practice:0, test:0};
   // Preserve the service-marked paper. Build separate application tasks for Practice.
   const grammarPictures=window.grammarLesson&&subject==='english'&&[0,1,5].includes(index);
-  const picturePractice=grammarPictures?unit.questions.map((q,j)=>{
+  const spellingPictures=window.spellingLesson&&subject==='english'&&[2,4].includes(index);
+  const picturePractice=spellingPictures?unit.questions.map(q=>{
+    const pet=q.picture[1];
+    if(index===2){
+      const end=({duck:'ck',fish:'sh',rabbit:'it',sheep:'p',mouse:'se',snake:'ke',bee:'ee',cow:'ow'})[pet]||pet.slice(-1);
+      return {picture:q.picture,model:pet.slice(0,-end.length)+'____',prompt:'What is missing at the end of this animal’s name?',
+        choices:[end,...['m','s','n','d'].filter(x=>x!==end).slice(0,2)],answer:end,working:['Listen to the end of the name.']};
+    }
+    const match=({cat:'kite',dog:'doll',frog:'fan',rabbit:'ring',bird:'bus',pig:'pot',duck:'desk',hen:'hill',
+      fox:'fork',bee:'bag',fish:'farm',goat:'gum',mouse:'mat',tiger:'tap',bear:'box',sheep:'shoe',lion:'lip',
+      cow:'key',snake:'sock',turtle:'tent'})[pet];
+    return {picture:q.picture,model:pet,prompt:'Which word begins with the same sound as '+pet+'?',
+      choices:[match,...['web','jam','nut'].filter(x=>x[0]!==match[0]).slice(0,2)],answer:match,working:['Say both words slowly. Listen to the beginning.']};
+  }):grammarPictures?unit.questions.map((q,j)=>{
     const pet=q.picture[1];
     const actions=['purrs','barks','croaks','sniffs','chirps','grunts','paddles','clucks','runs','flies','dives','eats','hides','stretches','rests','walks','roars','grazes','turns','swims'];
     const action=actions[j],s='The '+pet+' '+action;
@@ -553,7 +566,7 @@
         if (choice===q.answer) b.classList.add('yp-right');
       }
     });
-    if(!grammarPictures && mode==='practice' && n%2 && !finished && !assisted){
+    if(!grammarPictures && !spellingPictures && mode==='practice' && n%2 && !finished && !assisted){
       if(!q.markId)window.ResponseLab?.attach(options,null,q.answer,q.prompt||unit.instruction,subject,{values:record.choices});
       if(options.classList.contains('rl-conceal'))playlist=read;
     }
