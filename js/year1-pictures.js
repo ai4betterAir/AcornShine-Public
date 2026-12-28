@@ -275,6 +275,7 @@
   let context, generation = 0, sources = [], autoRead = false, muted = false, playlist = [];
   function stop() {
     generation++;
+    if(section.dataset.speaking){window.speechSynthesis?.cancel();delete section.dataset.speaking}
     for (const node of sources) { node.onended = null; node.stop(); }
     sources = [];
     listen.querySelector('span').textContent = 'Listen';
@@ -287,6 +288,13 @@
     listen.querySelector('span').textContent = 'Stop';
     tile?.classList.add('yp-speaking');
     try {
+      if(grammarPictures&&mode==='practice'&&positions.practice<practiceSize&&ids.length){
+        if(!window.speechSynthesis){audioNote.textContent='Reading aloud is unavailable on this device.';stop();return}
+        const msg=new SpeechSynthesisUtterance([box,working,options,note].map(el=>el.innerText).join('. ').replaceAll('____','blank'));
+        msg.lang='en-AU';msg.rate=.85;
+        msg.onend=msg.onerror=()=>{if(generation===token)stop()};
+        section.dataset.speaking='1';window.speechSynthesis.speak(msg);return;
+      }
       if (!ids?.length || !voice) throw Error('No recording');
       context ??= new (window.AudioContext || window.webkitAudioContext)();
       await context.resume();
@@ -400,8 +408,28 @@
   // Vary the starting character for each literacy skill without mixing topic pools.
   const rotation = subject==='maths'?0:(index*3+(subject==='reading'?2:0))%10;
   const positions = {learn:0, practice:0, test:0};
-  const records = () => unit.questions.map(q=>({choices:order(q.choices),answer:null,help:false}));
-  let marks=records(), test=records(), testOrder=order([...test.keys()]);
+  // Preserve the service-marked paper. Build separate application tasks for Practice.
+  const grammarPictures=window.grammarLesson&&subject==='english'&&[0,1,5].includes(index);
+  const picturePractice=grammarPictures?unit.questions.map((q,j)=>{
+    const pet=q.picture[1];
+    const actions=['purrs','barks','croaks','sniffs','chirps','grunts','paddles','clucks','runs','flies','dives','eats','hides','stretches','rests','walks','roars','grazes','turns','swims'];
+    const action=actions[j],s='The '+pet+' '+action;
+    if(index===0){
+      const answer=j%2?s+' outside.':'A little '+pet+' '+action+'.';
+      return {picture:q.picture,model:'',prompt:'Which tells a whole idea about the '+pet+'?',answer,
+        choices:[answer,'The little '+pet+' near the tree.','Near the '+pet+' in the sun.'],working:['Look for who and what happens.']};
+    }
+    if(index===1){
+      const verb=j%2===1;
+      return {picture:q.picture,model:s+' nearby.',prompt:verb?'Which word tells what happens?':'Which word names the animal?',
+        answer:verb?action:pet,choices:[action,pet,'nearby'],working:['A noun names something. A verb can show an action.']};
+    }
+    const question=j%2===0;
+    return {picture:q.picture,model:(question?'Is the '+pet+' hungry':s+' today')+' ____',prompt:'How should the sentence end?',
+      answer:question?'?':'.',choices:['.','?'],working:['Does the speaker want an answer or tell you something?']};
+  }):null;
+  const records = (source=unit.questions) => source.map(q=>({choices:order(q.choices),answer:null,help:false}));
+  let marks=records(picturePractice||unit.questions), test=records(), testOrder=order([...test.keys()]);
   let started=false, submitted=false, deadline, timer;
   function currentIndex() {
     if (mode==='test') return testOrder[positions.test];
@@ -409,7 +437,7 @@
     if(combined&&mode==='practice')return (offset+rotation)%10+10*Math.floor(offset/10);
     return (offset+rotation)%10 + (mode==='practice'?10:0);
   }
-  const current = () => unit.questions[currentIndex()];
+  const current = () => (mode==='practice'&&picturePractice||unit.questions)[currentIndex()];
   function move(name, n=positions[name]) {
     if(subject==='maths' && (name==='practice'||name==='test')){
       location.assign('early-topic.html?year=1&subject=maths&lesson='+index+'&mode='+name);
@@ -525,7 +553,7 @@
         if (choice===q.answer) b.classList.add('yp-right');
       }
     });
-    if(mode==='practice' && n%2 && !finished && !assisted){
+    if(!grammarPictures && mode==='practice' && n%2 && !finished && !assisted){
       if(!q.markId)window.ResponseLab?.attach(options,null,q.answer,q.prompt||unit.instruction,subject,{values:record.choices});
       if(options.classList.contains('rl-conceal'))playlist=read;
     }
@@ -564,7 +592,7 @@
     line(box,(practiceSize-helped)+' on your own · '+helped+' with help','yp-question-line');
     playlist=[audio?.feedback[4]];
     button(controls,'Try again','yp-replay',()=>{
-      marks.splice(start,practiceSize,...records().slice(start,start+practiceSize));
+      marks.splice(start,practiceSize,...records(picturePractice||unit.questions).slice(start,start+practiceSize));
       move(mode,0);
     });
     if (mode==='learn') button(controls,'Practice →','yp-next',()=>move('practice'));
@@ -614,7 +642,7 @@
       draw(pages[0].picture);
       playlist=[audio?.feedback[5]];
       line(box,'20 questions · 20 minutes','yp-question-model');
-      line(box,'Review the Learn and Practice questions in a new order. Check your answers before you finish.','yp-question-line');
+      line(box,'Apply what you learned. Check your answers before you finish.','yp-question-line');
       const launch=button(controls,'Start test','yp-next',async ()=>{
         launch.disabled=true;
         try{

@@ -7,7 +7,30 @@
   const lesson=window.LessonClues?.[y]?.[subject]?.[i];
   const host=document.querySelector('.early-hero'), work=document.querySelector('.early-work');
   if(!lesson || !host || !work)return;
-  const [target,other,hint]=lesson;
+  // Each short lesson applies the same skill in two new situations.
+  // The columns are practice, two choices, feedback, test, two choices and feedback.
+  const application=window.grammarLesson&&({
+    '2-0':['I can sing ____ dance. Include both actions.','and','or','Join the two things you can do.','Which is a full sentence?','The bell rings.','A loud bell','A whole sentence tells us what happens.'],
+    '2-1':['A blue boat rocks. Which word shows an action?','rocks','blue','Find what the boat does.','A bright star shines. Which word describes the star?','bright','shines','A describing word tells us what something is like.'],
+    '2-3':['Is the shop open ____','?','.','A direct question asks for a reply.','The train has arrived ____','.','?','The speaker is telling us a fact.'],
+    '2-5':['Which sentence starts correctly?','We went home.','we went home.','Give the first word a capital letter.','Which name is written correctly?','Sana','sana','A name needs a capital letter.'],
+    '3-0':['Last night I ____ the moon.','saw','see','The event is over. Look for the past form.','Next week we ____ the aquarium.','will visit','visited','The time clue places the visit in the future.'],
+    '3-1':['Which line gives the exact words?','Lou said, “I agree.”','Lou agreed.','Quotation marks enclose the words spoken.','Punctuate the spoken question.','“Is it far?” asked Max.','“Is it far”? asked Max.','The question mark belongs to the spoken words.'],
+    '3-5':['Each day our neighbours ____ the roses.','water','waters','The neighbours are plural.','One of the dancers ____ late every day.','arrives','arrive','One is the singular subject.'],
+    '4-0':['Finish the sentence. Once the gates opened, ____.','we went in','near the entrance','The main clause needs a subject and verb.','Which clause can stand alone?','The dog barked.','While the dog barked','While leaves us waiting for the main event.'],
+    '4-1':['The basket of pears ____ heavy. Use the present tense.','feels','feel','The basket is the subject.','The lights on the bridge ____ each night.','shine','shines','Lights is plural.'],
+    '4-3':['Which statement has the comma in the right place?','“I won,” said Nina.','“I won”, said Nina.','Put the comma inside the closing quotation mark.','The words spoken form a question.','“Can I go?” asked Jay.','“Can I go,” asked Jay.','The speaker is asking a question.'],
+    '4-5':['Luca and Ben spoke. Ben wanted a turn. Which wording makes this clear?','Ben asked for a turn.','He asked for a turn.','Use the name if a pronoun could mean either person.','Two bags lay on the floor. Only the green one tore. Which is clear?','The green bag tore.','It tore.','Identify which bag you mean.'],
+    '5-0':['The track was muddy. ____, the race went ahead. Show contrast.','Nevertheless','Therefore','The race went ahead despite the mud.','The dam emptied. ____, watering was restricted. Show a result.','Consequently','Similarly','The restriction followed from the empty dam.'],
+    '5-1':['Choose the correctly placed comma.','At sunset, the bats emerged.','At, sunset the bats emerged.','The opening group gives the time.','Punctuate the opening clause.','When the alarm rang, we left.','When, the alarm rang we left.','Keep the time clause together.'],
+    '5-5':['Replace “walked very quietly” with one precise word.','crept','stamped','The verb must suggest quiet movement.','Replace “looked quickly” without changing the meaning.','glanced','stared','A glance is a brief look.'],
+    '6-0':['Which is the main clause in “Since the road closed, traffic has doubled”?','Traffic has doubled.','Since the road closed','The main clause stands alone.','Which is a dependent clause?','Unless the tide falls','The boats will return.','Unless creates a condition that needs an outcome.'],
+    '6-1':['The team measured the beam and ____ the length. Keep past tense.','recorded','records','Both actions are finished.','Each of the parcels ____ a label. Use present tense.','needs','need','Each controls the verb.'],
+    '6-3':['Choose a mark to link two complete clauses. The mist lifted ____ the port reopened.',';',',','A comma alone cannot link two independent clauses.','Introduce a list. Bring two items ____ gloves and boots.',':','’','A colon can introduce the details after a complete clause.'],
+    '6-5':['Remove repetition. “My personal opinion” becomes ____.','my opinion','their opinion','Keep the same speaker.','Shorten “at this point in time” to one word.','now','later','Keep the original time reference.']
+  })[y+'-'+i];
+  const [target,originalOther,hint]=lesson;
+  const other=application?application[6]:originalOther;
   const fish=key==='K-reading-0';
   const model=fish?'f · i · sh. Listen for the last sound.':
     work.querySelector('article p').textContent;
@@ -50,7 +73,8 @@
   const memory=new Map();
   let ctx,source,revision=0,reading=false,autoplay=false,playlist=[];
   function stop(){
-    ++revision;reading=false;
+    ++revision;
+    if(page.dataset.speaking){window.speechSynthesis?.cancel();delete page.dataset.speaking}reading=false;
     if(source){source.stop();source=null;}
     play.querySelector('span').textContent='Listen';
     play.setAttribute('aria-label','Listen to Masrur');
@@ -58,6 +82,14 @@
   }
   async function say(list){
     stop();notice.textContent='';
+    if(application&&currentStep>0){
+      if(!window.speechSynthesis){notice.textContent='Reading aloud is unavailable on this device.';return}
+      const msg=new SpeechSynthesisUtterance(board.innerText.replaceAll('____','blank'));
+      const token=revision;msg.lang='en-AU';reading=true;page.dataset.speaking='1';
+      play.querySelector('span').textContent='Stop';play.setAttribute('aria-label','Stop narration');
+      msg.onend=msg.onerror=()=>{if(token===revision)stop()};
+      window.speechSynthesis.speak(msg);return;
+    }
     if(!audio||!hints){notice.textContent='Reload to hear the lesson.';return;}
     const token=revision;
     reading=true;
@@ -107,8 +139,8 @@
     for(let j=values.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[values[j],values[k]]=[values[k],values[j]];}
     return values;
   };
-  const term=model.slice(start,start+target.length);
-  const alternatives=[[],shuffle(choices),shuffle([term,other])];
+  const term=application?application[5]:model.slice(start,start+target.length);
+  const alternatives=[[],shuffle(application?application.slice(1,3):choices),shuffle([term,other])];
   let account;
   async function restore(restart=false){
     account=await YearTests.open(y,'english','check.'+i,board,restart);
@@ -144,7 +176,9 @@
     get('progress').value=n+1;
     const scene=make(board,'div','guide-scene');
     const copy=make(scene,'p','passage');
-    if(n===2&&!ok){
+    if(application&&n){
+      copy.textContent=n===1?model:'Read the question and choose the best answer.';
+    }else if(n===2&&!ok){
       copy.textContent=blank;
     }else{
       copy.append(model.slice(0,start));
@@ -167,10 +201,10 @@
       if(exploring)button(controls,'← Topic notes',()=>show(-1));
       button(controls,'Practice →',()=>show(1),'forward');
     }else{
-      const ask=make(board,'h2','ask',n===1?question:'Which words belong in the gap?');
+      const ask=make(board,'h2','ask',application?application[n===1?0:4]:n===1?question:'Which words belong in the gap?');
       if(!ok)playlist.push([n===1?1:'recall',ask]);
       const options=make(board,'div','guide-options');
-      const solution=n===1?answer:term;
+      const solution=n===1?(application?application[1]:answer):term;
       for(const choice of alternatives[n]){
         const b=button(options,choice,()=>{
           if(combined&&s.picked==null)window.saveLanguageResult?.(n===1?'practice':'test',Number(choice===solution),1);
@@ -182,7 +216,7 @@
         b.disabled=!!ok;
         if(s.picked===choice)b.className=ok?'correct':'retry';
       }
-      if(!ok && !s.missed && (n===2||n===1&&i%2===1)){
+      if(!application && !ok && !s.missed && (n===2||n===1&&i%2===1)){
         window.ResponseLab?.attach(options,null,solution,ask.textContent,subject,{
           values:alternatives[n],
           // Keep an unsubmitted entry only in this question's in-memory state.
@@ -193,10 +227,10 @@
       result.setAttribute('role','status');
       if(ok){
         if(subject==='reading')window.ResponseLab?.reading(result,{text:model,prompt:question,answer,tip:explanation});
-        const note=make(result,'div','guide-why',n===1?explanation:'Well done. Now explain it in your own words.');
+        const note=make(result,'div','guide-why',application?application[n===1?3:7]:n===1?explanation:'Well done. Now explain it in your own words.');
         playlist=n===1?[[2,note]]:[[0,copy],['well',note]];
       }else if(n===2 && s.missed){
-        make(result,'div','guide-again','Look at the gap and try again.');
+        make(result,'div','guide-again',application?'Read the question again.':'Look at the gap and try again.');
       }else if(s.missed){
         make(result,'div','guide-again',n===1?'Use the clue and try again.':'Use the clue to fill the gap.');
         playlist=n===1?[['again',copy]]:[];

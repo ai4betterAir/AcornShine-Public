@@ -4,7 +4,8 @@ import {shortReadingNotes,passageNotes,examReadingNotes,jettyNotes} from './read
 import {trackVocabulary} from './vocabulary-progress.js?v=vn1';
 import {vocabularyNotes,shortVocabularyNotes} from './vocabulary-notes.js?v=rc1';
 // Shared reading workspace. The adapters keep the question banks and their original identifiers.
-import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=sg1';
+import {questionSets} from './grammar-application.js?v=ga3';
+import {trackGrammar,shortNotes,standalone,courseGrammar,firstModel,modeFor,grammarLink,earlyExample} from './grammar-studio.js?v=ga3';
 import {trackSpelling} from './spelling-progress.js?v=ep1';
 import {shortSpellingNotes} from './spelling-notes.js?v=sn1';
 import {spellingStudio,spellingInput,sameWord,startLesson,spellingLink,earlySpelling,spellingPicture} from './spelling-studio.js?v=practice-16434bfe19';
@@ -1065,13 +1066,20 @@ function course(){
     if(skill==='reading')setQuery({activity:lesson+1,mode:activeMode,exam:naplan&&['3','5'].includes(grade)?'naplan':null});
   };
   renderActivity=function(){
-    reset();original();
+    reset();
+    // The native renderer captures the rows at render time. Leave the source bank intact
+    // for the English courses and the independent assessment on the next render.
+    const unit=skill==='grammar'?currentLessons()[lesson]:null;
+    const source=unit?.qs;
+    const sets=source?questionSets(grade,lesson,unit):null;
+    if(sets)unit.qs=sets.practice;
+    try{original()}finally{if(sets)unit.qs=source}
     setSubject(skill==='grammar',skill==='spelling');
     if(spelling){box.hidden=false;displaySpelling();return}
     if(grammar){
       style();shell(yearName(grade),'subject.html?year='+grade+'&subject=english',+grade<=2);
       document.body.classList.add('rs-course','gs-active');box.hidden=false;
-      courseGrammar(grammarUI(),{y:grade,bank:currentLessons(),i:lesson,mode:gMode,go,
+      courseGrammar(grammarUI(),{sets,y:grade,bank:currentLessons(),i:lesson,mode:gMode,go,
         switchMode:m=>{gMode=m;renderAll();moveTo(reader)},host:quizHost,box});
       return;
     }
@@ -1222,7 +1230,18 @@ function guided(y){
   if(grammar||spelling||!$('.yp-lesson'))extra.append(browse);
   if((grammar||spelling)&&!$('.guide,.yp-lesson')){
     const side=block('div','gs-lesson rs-paper rs-question');
-    const sample=passage({...model,kind:'Example'},true);
+    // Short units have their own question sets. Avoid displaying an item from those sets as the model.
+    const shortModels={
+      K:{2:'A drum rolls. Find who or what and the action.',3:'Kim can wave. A name begins with a capital.',4:'Rain taps on the roof. The dot ends the thought.'},
+      2:{0:'The rooster crows. We know who does what.',1:'A striped zebra trots. One word names it, one describes it and one tells what it does.',
+        3:'Did the ice melt? A direct question needs a question mark.',5:'A lamp glows. Check the first letter and the end mark.',9:'Last night the cabin shook. Today it stands still. Check the time clue.'},
+      4:{0:'As the ferry docked, the gulls scattered. The opening clause tells when.',
+        1:'A nimble gecko darted away. Ask what job each word does.',3:'Did you hear that? A direct question needs a question mark.',
+        5:'We combined the two teams. Keep the idea without saying it twice.',6:'The row of tents looks colourful. Match the verb with the head noun.',
+        9:'“Lunch is ready,” called Nan. Keep the spoken punctuation inside the closing quotation mark.',
+        10:'The net tore. As a result, we had to stop fishing. The link introduces a consequence.'}
+    };
+    const sample=passage({...model,kind:'Example',text:grammar?shortModels[y]?.[i]||model.rule:model.text},true);
     side.append(activity);panel.append(split(sample,side));
     const refresh=()=>{
       const discovery=$('.ex-card',activity);

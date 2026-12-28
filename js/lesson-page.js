@@ -216,7 +216,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
   ]).then(async()=>{
  const index=hub?0:Number(q.get('lesson')),row=window.YearOneQuestions[subject+index];
  if(row)row.questions=await acornDraw({kind:'picture',year:'1',subject,unit:index});
- return load('js/year1-pictures.js?v=yt1')
+ return load('js/year1-pictures.js?v=ga3')
  });
 })();
 
@@ -250,7 +250,7 @@ if(lesson && subject==='science'){
   document.head.append(css);
   const loadReader=name=>new Promise(resolve=>{
     const script=document.createElement('script');
-    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'entry2':'1');
+    script.src='js/'+name+'.js?v='+(name==='lesson-reader'?'ga3':'1');
     script.onload=script.onerror=resolve;
     document.body.append(script);
   });
@@ -277,7 +277,7 @@ window.lessonPageReady=(async function(){
       document.querySelector('.as-view-switch') && document.getElementById('activity')) {
     // The public build extracts this block into js/lesson-page.js?v=lesson-ready2.
     // Resolve from the page URL so both forms load the same module.
-    await import(new URL('js/reading-studio.js?v=practice-16434bfe19',location.href).href);
+    await import(new URL('js/reading-studio.js?v=ga3',location.href).href);
     await window.readingStudioReady;
   }
   // Wait for styles inserted by the final player, not just the introductory page.

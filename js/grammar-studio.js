@@ -1,4 +1,5 @@
-import {modelFor, firstModel, kindergarten, examModels, testModel} from './grammar-examples.js?v=sg1';
+import {workshopCard} from './grammar-application.js?v=ga3';
+import {modelFor, firstModel, kindergarten, examModels, testModel} from './grammar-examples.js?v=ga3';
 import {trackGrammar} from './grammar-progress.js?v=ep1';
 export {firstModel,trackGrammar};
 const levels=['K','1','2','3','4','5','6','n3','n5','oc','selective'];
@@ -7,11 +8,6 @@ export const grammarLink=y=>/^[1-6]$/.test(y)?'english-practice.html?grade='+y+'
   'grammar.html?'+(y==='K'?'year=K':y.startsWith('n')?'exam=naplan&year='+y[1]:'exam='+y);
 export function modeFor(y,mode){
   return mode==='learn'?'practice':['practice','test'].includes(mode)?mode:'explore';
-}
-function workshopModel(topic,ui){
-  const [prompt,choices,key,tip]=topic.models[0];
-  return {kind:'Language workshop',title:topic.t,art:'exam-homepages/naplan3-1',
-    model:topic.learn,text:'',prompt,options:ui.shuffle(choices),answer:choices[key],tip,examples:topic.models};
 }
 function showNotes(ui,model,key,practice,topics=[],active=0){
   const {block,button,panel}=ui;
@@ -41,7 +37,7 @@ function showNotes(ui,model,key,practice,topics=[],active=0){
     content.replaceChildren();
     const notes=block('article','gn-notes rs-paper');
     notes.style.padding='clamp(16px,3vw,28px)';
-    notes.append(block('h2','',model.title),block('p','intro',model.model));
+    notes.append(block('h2','',model.title),block('p','intro',model.rule||model.model));
     for(const [i,[question,answers,index,reason]] of model.examples.entries()){
       const box=block('section','note');
       box.style.cssText='padding:14px 16px;margin-block:14px;background:#edf7f3;border-radius:14px';
@@ -138,18 +134,19 @@ function question(ui,q,i,count,key,next,native,save){
 }
 
 // Keep the original course's question handlers and completion records intact.
-export function courseGrammar(ui,{y,bank,i,mode,go,switchMode,host,box}){
+export function courseGrammar(ui,{sets,y,bank,i,mode,go,switchMode,host,box}){
   const {$,all,block,button,panel,split,tabs,progress,footer,moveTo,test,remember,recall}=ui;
-  const topic=bank[i],key='year:'+y+':'+i;
-  const model=topic.models ? workshopModel(topic,ui) : modelFor(y,i,topic.t);
-  model.young=+y<3;model.clue=topic.learn;
+  const topic={...bank[i],qs:sets.practice},key='year:'+y+':'+i;
+  const model=topic.models ? workshopCard(topic,y,i) : modelFor(y,i,topic.t);
+  model.young=+y<3;model.options=ui.shuffle(model.options);
   const topics=bank.map((x,j)=>({key:'year:'+y+':'+j,title:x.t,open:()=>go(j),current:i===j}));
   ui.index(topics,[['All levels','grammar.html']]);
   tabs(mode,switchMode);
   let restoring=false;
   const cards=all('.question-card',host);
+  // Do not replay answer positions from a draft saved before the new paper.
   function resume(row,apply){
-    if(mode!=='practice'||row.total!==cards.length||cards.some(c=>c.dataset.answered))return false;
+    if(mode!=='practice'||row.saved_ms<Date.parse('2026-12-28T00:45:00Z')||row.total!==cards.length||cards.some(c=>c.dataset.answered))return false;
     const buttons=[...row.choices].map((digit,j)=>{
       const answer=topic.qs[j][1][Number(digit)];
       return all('.answers button',cards[j]).find(b=>b.textContent===answer);
@@ -180,17 +177,40 @@ export function courseGrammar(ui,{y,bank,i,mode,go,switchMode,host,box}){
   }
   if(mode==='test'){
     host.hidden=true;
-    const items=topic.qs.map(([prompt,options,a,tip,markId])=>({...model,markId,text:'',prompt,options:ui.shuffle(options),answer:options[a],tip}));
     const scoreKey='acorn:grammar:test:'+key;
-    test(topic.models?items:[testModel(model),...items],(items.length+(topic.models?0:1))*60,()=>switchMode('test'),(score,total)=>{
-      remember(scoreKey,{score,total});
-      save?.('test',score,total);
-    });
-    if(!save)lastScore({block,panel},recall(scoreKey));
+    // Never pass a completed example, rule, hint or practice selection into Test.
+    function openPaper(unitItems=[]){
+      const sceneInfo={title:topic.t,art:model.art,kind:'Grammar in context'};
+      const items=sets.test.map(([prompt,options,a,tip,markId])=>({...sceneInfo,markId,text:'',prompt,options:ui.shuffle(options),answer:options[a],tip}));
+      for(const q of unitItems)items.push({...sceneInfo,text:q.text,prompt:q.ask,options:ui.shuffle(q.options),answer:q.answer,tip:q.why,markId:q.markId});
+      test(items,items.length*60,()=>switchMode('test'),(score,total)=>{
+        remember(scoreKey,{score,total});
+        save?.('test',score,total);
+      });
+      if(!save)lastScore({block,panel},recall(scoreKey));
+    }
+    if(sets.unit===undefined)openPaper();
+    else{
+      const loading=block('p','gs-score','Opening grammar test…');
+      panel.append(loading);
+      async function loadUnit(){
+        try{
+          const unit=window.acornDraw?await window.acornDraw({kind:'unit',year:String(y),unit:sets.unit}):window['English'+y+'Bank'][sets.unit];
+          if(!loading.isConnected)return;
+          if(!unit.test?.length)throw Error('Missing test items');
+          openPaper(unit.test);
+        }catch(error){
+          loading.replaceChildren('Could not load this paper. ',button('Try again',()=>switchMode('test')));
+        }
+      }
+      loadUnit();
+    }
     return;
   }
 
   const story=scene(ui,model,()=>go((i+1)%bank.length));
+  const strategy=block('p','gs-application-rule',model.clue);
+  story.querySelector('.rs-text').after(strategy);
   const example=question(ui,model,i,bank.length,key,()=>reveal(0),true,save);
   const side=block('div','gs-side');
   side.append(example,host);
@@ -200,6 +220,13 @@ export function courseGrammar(ui,{y,bank,i,mode,go,switchMode,host,box}){
   function reveal(n,focus=true){
     ui.stop();host.classList.toggle('gs-waiting',n<0);host.inert=n<0;
     example.hidden=skip.hidden=n>=0;
+    // A worked sentence is useful during the warm-up. Then leave only a strategy,
+    // so even short answers such as a joining word cannot be copied.
+    story.querySelector('.rs-text').hidden=n>=0;
+    story.querySelector('.rs-listen')?.toggleAttribute('hidden',n>=0);
+    story.querySelector('.gs-legend')?.toggleAttribute('hidden',n>=0);
+    story.querySelector('.rs-tag').textContent=n<0?'Worked example':'Strategy';
+    strategy.hidden=n<0;
     cards.forEach((el,j)=>{el.inert=j!==n;el.classList.toggle('rs-current',j===n)});
     if(focus)moveTo(cards[n]||example);
   }

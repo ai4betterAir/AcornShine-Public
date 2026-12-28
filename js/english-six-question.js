@@ -137,7 +137,7 @@
           if (correct) {
             score += 1;
             button.classList.add('correct');
-            feedback.textContent = (grade==='6' || (skill==='grammar' && lessonData.models)) && q.tip ? '✓ Correct! '+q.tip :
+            feedback.textContent = (grade==='6' || skill==='grammar') && q.tip ? '✓ Correct! '+q.tip :
               type === 'reading' ? '✓ Correct — well read.' : '✓ Correct!';
           } else {
             card.dataset.result='incorrect';
@@ -171,7 +171,7 @@
       }
       if (recallControls) recallControls.push(addRecall(card, index, q, answers, check));
       card.append(answers, check, feedback);
-      if (!q.markId && index%2 && !recallControls && skill!=='spelling') {
+      if (!q.markId && index%2 && !recallControls && skill!=='spelling' && skill!=='grammar') {
         window.ResponseLab?.attach(answers,check,q.answer,q.prompt,skill,{values:q.choices});
       }
       list.appendChild(card);
