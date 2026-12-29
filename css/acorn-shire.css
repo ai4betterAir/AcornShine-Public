@@ -34,38 +34,11 @@ a.shire-entry {
   .shire-entry .shire-icon { width: 36px; }
 }
 
-/* The game menu stays accessible outside the mobile navigation drawer. */
-.home-refresh .shire-menu {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: #085c46;
-  background: #e1f6eb;
-  border-radius: 14px;
-  padding-inline: .65em;
-  min-height: 44px;
-  white-space: nowrap;
-  font-weight: 900;
-}
-.home-refresh .shire-menu:hover { background: #c8efdb; }
-.home-refresh .shire-mobile { display: none; }
-@media (min-width: 861px) {
-  .home-refresh .nav-shell:has(.shire-menu) { grid-template-columns: 17% minmax(0,1fr); gap:1.5vw; font-size:clamp(14px,1.34vw,19px); }
-  .home-refresh .nav-shell .main-nav:has(.shire-menu) { column-gap: min(1.15vw,18px); row-gap: 0; }
-}
-@media (min-width: 861px) and (max-width: 970px) {
-  .home-refresh .nav-shell .main-nav:has(.shire-menu) { column-gap: .88vw; }
-  .home-refresh .shire-menu img { display: none; }
-}
 @media (max-width: 860px) {
-  .home-refresh .nav-shell:has(.shire-mobile) { gap: 8px; }
   .home-refresh .nav-shell .brand { flex: 1 1 auto; min-width: 0; }
   .home-refresh .nav-shell .brand img { width: min(100%,200px); }
-  .home-refresh .shire-mobile { display: inline-flex; font-size: clamp(14px,3.8vw,17px); flex-shrink: 0; }
-  .home-refresh .nav-shell nav a.shire-menu { display:none !important; }
 }
-@media (max-width: 370px) { .shire-mobile img { display: none; } }
+
 body:has(#community-games[open]) { overflow: hidden; }
 #community-games {
   width: min(960px,95vw);
