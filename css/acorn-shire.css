@@ -1,143 +1,177 @@
-/* Acornshire sits between the welcome illustration and the year selector. */
-.home-refresh a.shire-entry {
+/* Acornshire game showcase */
+.home-refresh .shire-entry {
+  --edge: clamp(18px, 2.6vw, 38px);
   position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: auto 1fr 36% auto;
-  align-items: center;
-  gap: clamp(14px, 1.8vw, 28px);
-  padding: clamp(20px, 1.8vw, 28px) clamp(20px, 2.7vw, 40px);
   margin: clamp(18px, 2vw, 30px) auto 0;
-  border-radius: clamp(19px, 2vw, 28px);
+  border-radius: clamp(20px, 2vw, 30px);
   overflow: hidden;
-  color: #fff;
-  background:
-    radial-gradient(ellipse 47% 210% at 61% 125%, #159590 0 50%, #087c7b 50.3% 59%, transparent 59.4%),
-    linear-gradient(108deg, #053f48, #006961 48%, #004751);
+  background: #052e39;
+  color: white;
   box-shadow: 0 5px 0 #003b4214;
 }
-.shire-entry::before {
-  content: "";
+.shire-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: clamp(207px, 17.8vw, 254px);
+  padding: 16px var(--edge) 24px;
+  touch-action: pan-y pinch-zoom;
+}
+.shire-scenes, .shire-scene, .shire-stage::after {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle, #fff3 1.2px, transparent 1.6px) 0 0 / 13px 13px;
-  mask-image: linear-gradient(105deg, black, transparent 17% 76%, black 110%);
+  overflow: hidden;
+  pointer-events: none;
 }
-.shire-emblem {
-  position: relative;
-  width: clamp(70px, 7.5vw, 104px);
-  padding: 9%;
-  border-radius: 50%;
-  background: #fff9df;
-  box-shadow: inset 0 -5px #ffdf91, 0 0 0 5px #ffffff21;
-  transform: rotate(-9deg);
+.shire-scene {
+  opacity: 0;
+  transition: opacity .6s ease;
+  background: var(--tone, #063d48);
 }
-.shire-emblem img { width: 100%; height: auto; }
-.shire-copy strong {
-  display: block;
+.shire-scene.is-current { opacity: 1; z-index: 0; }
+.shire-scene img {
+  position: absolute;
+  width: 76%;
+  height: 100%;
+  right: 0;
+  object-fit: cover;
+  object-position: center var(--focus, 50%);
+  mask-image: linear-gradient(90deg, transparent, #000 36%);
+}
+.shire-scene[data-game="spoolwing"] { --focus: 44%; --tone: #034065; }
+.shire-scene[data-game="gp"] { --focus: 61%; --tone: #142749; }
+.shire-scene[data-game="motacorn"] { --focus: 51%; --tone: #073037; }
+.shire-scene[data-game="tic"] { --tone: #632e1c; }
+.shire-scene[data-game="four"] { --tone: #152955; }
+.shire-scene[data-game="memory"] { --tone: #114737; --focus: 62%; }
+.shire-scene[data-game="race"] { --tone: #653315; }
+.shire-scene[data-game="maths"] { --tone: #542138; --focus: 67%; }
+.shire-stage::after {
+  content: "";
+  background: linear-gradient(90deg, #011c30a6, #04223755 34%, transparent 58%),
+    linear-gradient(0deg, #052e39 0, transparent 18%),
+    radial-gradient(ellipse 200px 85px at 94% 8%, #00172c55, transparent);
+}
+.shire-bar, .shire-actions, .shire-controls:not([hidden]), .shire-actions a {
+  display: flex;
+  align-items: center;
+}
+.shire-bar { justify-content: space-between; gap: 6px; }
+.shire-entry #shire-heading {
+  font: 600 clamp(21px, 2vw, 28px)/1 var(--display);
+  letter-spacing: -.02em;
+  color: #ffe27a;
+}
+.shire-entry button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  border: none;
+  color: white;
+  background: transparent;
+  font: inherit;
+}
+.shire-controls:not([hidden]) {
+  background: #031d32bf;
+  border-radius: 30px;
+  border: 1px solid #ffffff59;
+  backdrop-filter: blur(10px);
+}
+.shire-controls button { width: 44px; height: 42px; border-radius: 50%; }
+.shire-controls button:hover, .shire-all:hover { background-color: #ffffff36; }
+.shire-controls svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+.shire-controls .pause-icon { stroke-width: 4.3; }
+.shire-controls .play-icon { fill: currentColor; stroke-width: 1; }
+.shire-toggle:not(.is-paused) .play-icon, .shire-toggle.is-paused .pause-icon { display: none; }
+.shire-feature { padding-top: 8px; }
+.shire-name {
+  font: 700 clamp(34px, 4.1vw, 58px)/1.03 var(--display);
+  letter-spacing: -.028em;
   width: fit-content;
-  font: 700 clamp(32px, 3.4vw, 50px)/1.08 var(--display);
-  letter-spacing: -.025em;
+  max-width: 52%;
+  text-wrap: balance;
+  text-shadow: 0 2px 8px #051d2f63;
 }
-.shire-copy span {
-  display: block;
-  color: #dcfff5;
-  margin-top: 6px;
-  font: 700 clamp(15px, 1.45vw, 21px)/1.26 Nunito, sans-serif;
-  letter-spacing: -.015em;
+.shire-actions { gap: 12px; margin-top: 18px; }
+.shire-actions a {
+  gap: 9px;
+  border-radius: 40px;
+  justify-content: center;
+  padding: 0 21px;
+  min-height: 46px;
+  font: 600 clamp(16px, 1.45vw, 20px)/1.1 var(--display);
+}
+.shire-play { background: #ffdb61; color: #052e39; box-shadow: 0 3px #e99729; }
+.shire-play:hover { background: #ffeb9b; }
+.shire-all { background: #041e3078; border: 1px solid #ffffff82; }
+.shire-choices {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0,1fr));
+  gap: clamp(6px, .8vw, 12px);
+  padding: 4px clamp(12px,1.45vw,22px) clamp(14px,1.45vw,22px);
+}
+.shire-entry .shire-choice {
+  position: relative;
+  border-radius: 12px;
+  min-width: 0;
+  overflow: hidden;
+  height: clamp(68px, 6.25vw, 88px);
+  background: #05283a;
+  box-shadow: inset 0 0 0 1px #ffffff75;
+}
+.shire-choice img { width: 100%; height: 100%; position: absolute; object-fit: cover; inset: 0; }
+.shire-choice span {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  position: absolute;
+  inset: 0;
+  padding: 0 3px 7px;
+  background: linear-gradient(transparent 20%, #01172d33 40%, #01172ded);
+  font: 800 clamp(12px, 1.08vw, 16px)/1.08 Nunito, sans-serif;
+  text-shadow: 0 1px 3px #001528;
   text-wrap: balance;
 }
-.shire-covers {
-  width: 94%;
-  justify-self: center;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: center;
-  position: relative;
-}
-.shire-covers img {
-  width: 108%;
-  max-width: none;
-  height: auto;
-  aspect-ratio: 1.52;
-  object-fit: cover;
-  border-radius: clamp(10px, 1.2vw, 17px);
-  border: clamp(2px, .25vw, 4px) solid #fffcf2;
-  box-shadow: 0 6px 11px #00283366;
-  transform: rotate(-7deg);
-}
-.shire-covers img:nth-child(2) {
-  z-index: 1;
-  transform: translate(-4%, -4%) scale(1.09);
-}
-.shire-covers img:last-child { transform: translateX(-8%) rotate(7deg); }
-.shire-covers::before, .shire-covers::after, .shire-copy strong::after {
-  content: "";
-  position: absolute;
-  width: clamp(12px, 1.45vw, 20px);
-  aspect-ratio: 1;
-  background: #ffdb76;
-  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
-}
-.shire-covers::before { left: -9%; bottom: 5%; }
-.shire-covers::after { right: -8%; top: 1%; background: #c4fff1; }
-.shire-copy strong::after { margin: .04em 0 0 .16em; transform: rotate(12deg); }
-.shire-go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55em;
-  min-height: 44px;
-  padding: .8em 1.2em;
-  color: #113738;
-  background: #ffda60;
-  box-shadow: 0 4px 0 #e89d2a;
-  border-radius: 999px;
-  font: 700 clamp(16px, 1.45vw, 21px)/1.15 var(--display);
-  white-space: nowrap;
-}
-.shire-go svg { width: .88em; height: .88em; }
-.shire-entry:focus-visible { outline: 4px solid #d27610; outline-offset: 4px; }
-.shire-entry:is(:hover, :focus-visible) .shire-go { background: #ffe68d; }
-@media (prefers-reduced-motion: no-preference) {
-  .shire-go { transition: transform .18s; }
-  .shire-entry:hover .shire-go { transform: translateY(-2px); }
+.shire-choice:hover { outline: 2px solid white; outline-offset: 1px; }
+.shire-choice[aria-pressed="true"] { outline: 3px solid #ffda58; outline-offset: 1px; }
+.shire-choice[aria-pressed="true"] span { color: #ffed99; }
+.home-refresh .shire-entry :is(a,button):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #0759a1;
 }
 @media (max-width: 980px) {
-  .home-refresh a.shire-entry { grid-template-columns: auto 1fr 32% auto; gap: 13px; padding: 20px; }
-  .shire-covers { width: 96%; }
-  .shire-covers::before, .shire-covers::after { display: none; }
-  .shire-emblem { width: 58px; }
-  .shire-go { padding-inline: .85em; }
+  .shire-choices { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 9px; }
+  .shire-entry .shire-choice { height: clamp(52px, 8vw, 72px); }
+  .shire-choice span { font-size: clamp(12px,1.85vw,16px); }
+  .shire-name { font-size: clamp(30px, 4.6vw, 44px); max-width: 62%; }
 }
-@media (max-width: 740px) {
-  .home-refresh a.shire-entry {
-    grid-template-columns: 52px 1fr 42%;
-    grid-template-areas: "icon title photos" "play play photos";
-    gap: 12px;
-    padding: 18px 20px 21px;
+@media (max-width: 650px) {
+  .shire-stage { min-height: 223px; padding: 12px 15px 17px; }
+  .shire-bar { align-items: center; }
+  .shire-controls button { width: 40px; height: 40px; }
+  .shire-scene img { width: 100%; mask-image: none; }
+  .shire-stage::after {
+    background: linear-gradient(#02162b99, transparent 33%, #031b2f30 43%, #031b2fc9 72%, #052e39),
+      linear-gradient(90deg,#06193045,transparent 68%);
   }
-  .shire-emblem { grid-area: icon; width: 52px; }
-  .shire-copy { grid-area: title; }
-  .shire-copy strong { font-size: 27px; }
-  .shire-copy span { font-size: 14px; margin-top: 3px; }
-  .shire-covers { grid-area: photos; }
-  .shire-covers img { aspect-ratio: 1.05; }
-  .shire-go { grid-area: play; justify-self: start; padding: .65em 1.1em; }
+  .shire-actions { gap: 9px; margin-top: 12px; }
+  .shire-actions a { padding: 0 14px; gap: 6px; min-height: 41px; font-size: 16px; }
+  .shire-actions svg { width: 14px; }
+  .shire-name { max-width: 100%; font-size: clamp(25px, 6.9vw, 36px); }
+  .shire-choices { padding: 4px 11px 12px; gap: 8px; }
+  .shire-entry .shire-choice { height: clamp(44px, 13vw, 65px); border-radius: 8px; }
+  .shire-choice span { font-size: 12px; padding-bottom: 4px; }
 }
-@media (max-width: 540px) {
-  .home-refresh a.shire-entry {
-    grid-template-columns: 48px 1fr auto;
-    grid-template-areas: "icon title title" "photos photos play";
-    gap: 16px 12px;
-    padding: 17px 16px 20px;
-  }
-  .shire-emblem { width: 47px; }
-  .shire-copy strong { font-size: 28px; }
-  .shire-copy span { font-size: clamp(13px, 3.45vw, 15px); }
-  .shire-go { font-size: clamp(14px, 3.65vw, 17px); padding-inline: .8em; gap: .38em; }
-  .shire-covers img { border-radius: 8px; }
+@media (max-width: 510px) {
+  .shire-choice span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shire-scene { transition: none; }
 }
 
 @media (max-width: 860px) {
@@ -178,5 +212,4 @@ body:has(#community-games[open]) { overflow: hidden; }
   .shire-card strong { font-size:16px; padding:7px 9px; min-height:41px; }
   .shire-foot { padding-inline:15px; gap:0 12px; }
   #community-games .shire-top { padding:10px 13px; }
-  #community-games .shire-top img { width:36px; }
 }
