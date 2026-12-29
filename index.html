@@ -39,7 +39,7 @@
 <meta name="twitter:title" content="Free K–6 Learning, Practice and Tests | Acorn &amp; Shine">
 <meta name="twitter:description" content="Free K–6 Maths, English, Science and General Knowledge, with NAPLAN, OC and Selective practice, learning games and family and teacher dashboards.">
 
-<link rel="stylesheet" href="css/acorn-shire.css?v=5">
+<link rel="stylesheet" href="css/acorn-shire.css?v=6">
 </head>
 <body class="home-refresh">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -77,37 +77,20 @@
     <img class="welcome-art" src="assets/homepage/oak/open-book.webp" width="1137" height="836" alt="" fetchpriority="high">
   </section>
 
-  <section class="shell shire-entry" aria-labelledby="shire-heading" aria-roledescription="carousel">
-    <div class="shire-stage">
-      <div class="shire-scenes" aria-hidden="true"></div>
-      <div class="shire-bar">
-        <h2 id="shire-heading">Acornshire</h2>
-        <div class="shire-controls" hidden>
-          <button type="button" data-step="-1" aria-label="Previous game">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-          </button>
-          <button type="button" class="shire-toggle" aria-label="Pause rotation">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14"/><path class="play-icon" d="M6 4v16l13-8Z"/></svg>
-          </button>
-          <button type="button" data-step="1" aria-label="Next game">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-          </button>
-        </div>
-      </div>
-      <div class="shire-feature">
-        <div class="shire-name" aria-live="off" aria-atomic="true">Spoolwing</div>
-        <div class="shire-actions">
-          <a class="shire-play" href="acornshire/spoolwing.html" aria-label="Play Spoolwing">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20"><path fill="currentColor" d="M3 3a2 2 0 0 1 3-1.7l12 7a2 2 0 0 1 0 3.4l-12 7A2 2 0 0 1 3 17Z"/></svg>Play now
-          </a>
-          <a class="shire-all" aria-haspopup="dialog" aria-controls="community-games" href="#community-games">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect width="7" height="7" rx="2"/><rect x="9" width="7" height="7" rx="2"/><rect y="9" width="7" height="7" rx="2"/><rect x="9" y="9" width="7" height="7" rx="2"/></svg>All games
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="shire-choices" role="group" aria-label="Choose a featured game"></div>
-  </section>
+  <a class="shell shire-menu-link" id="community-games" href="acornshire/" aria-label="Acornshire – View games">
+    <strong>Acornshire</strong>
+    <span class="shire-strip" aria-hidden="true">
+      <span><img src="acornshire/art/start.webp" alt="" loading="lazy"></span>
+      <span><img src="acornshire/art/coastline.webp" alt="" loading="lazy"></span>
+      <span><img src="acornshire/art/motacorn.webp" alt="" loading="lazy"></span>
+      <span><img src="acornshire/assets/together/1.webp" alt="" loading="lazy"></span>
+      <span><img src="acornshire/assets/together/2.webp" alt="" loading="lazy"></span>
+      <span><img src="acornshire/assets/together/3.webp" alt="" loading="lazy"></span>
+      <span><img src="acornshire/assets/together/race.webp" alt="" loading="lazy"></span>
+      <span><img src="acornshire/assets/together/5.webp" alt="" loading="lazy"></span>
+    </span>
+    <span class="shire-menu-end"><span>View games</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+  </a>
 
   <section class="shell home-years" id="grades" aria-labelledby="years-title">
     <h2 id="years-title">Choose your <span class="underline">year</span></h2>
@@ -209,18 +192,6 @@
   </section>
 </main>
 
-<dialog id="community-games" aria-labelledby="shire-title">
-  <div class="shire-top">
-    <div><h2 id="shire-title">Acornshire</h2><span>Community games</span></div>
-    <button type="button" class="shire-close" aria-label="Close Acornshire" autofocus>×</button>
-  </div>
-  <div class="shire-grid"></div>
-  <div class="shire-foot">
-    <a href="play-together.html">Play together online →</a>
-    <a href="acornshire/motacorn-test.html">Motacorn FPS test →</a>
-  </div>
-</dialog>
-<script type="module" src="js/acorn-shire.js?v=2"></script>
 <footer class="as-public-footer">
   <div class="shell">
     <a class="footer-brand" href="index.html">Acorn &amp; Shine</a>
