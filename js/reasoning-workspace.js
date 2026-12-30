@@ -10,7 +10,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const params=new URLSearchParams(location.search);
   let menu;
   try{
-    menu=profile||await import('./reasoning-topics.js?v=skills1');
+    menu=profile||await import('./reasoning-topics.js?v=skills2');
   }catch{
     const error=document.createElement('p');
     error.innerHTML='Maths topics could not load. <a href="">Reload this page</a>';
@@ -539,7 +539,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   async function addSelectiveGuide(){
     if(profile)return;
     try{
-      const {mountGuide}=await import('./selective-maths-guide.js?v=skills1');
+      const {mountGuide}=await import('./selective-maths-guide.js?v=skills2');
       mountGuide({topic,panel,esc});
     }catch(error){console.error('Selective Maths skill guide',error)}
   }

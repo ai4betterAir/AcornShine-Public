@@ -1,5 +1,5 @@
 // Only mounted in Selective Maths Explore. Examples and checks are authored separately.
-import {lessons,plans} from './selective-maths-lessons.js?v=skills1';
+import {lessons,plans} from './selective-maths-lessons.js?v=skills2';
 
 const navy='#14345a',teal='#007464',gold='#f8c75b',blue='#a7d5fb';
 const deg=Math.PI/180;
@@ -105,7 +105,7 @@ export function mountGuide({topic,panel,esc}){
   if(!plans[topic]||panel.querySelector('.sg'))return;
   if(!document.getElementById('selective-guide-sheet')){
     const style=document.createElement('link');
-    style.rel='stylesheet';style.href='css/selective-maths-guide.css?v=skills1';style.id='selective-guide-sheet';
+    style.rel='stylesheet';style.href='css/selective-maths-guide.css?v=skills2';style.id='selective-guide-sheet';
     document.head.append(style);
   }
   const ids=plans[topic].split(' '),section=document.createElement('section');
