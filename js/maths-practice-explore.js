@@ -42,7 +42,13 @@
     const label=document.createElement('summary');
     label.textContent='Interactive investigation · '+topics[index].topic[0];
     box.append(label);
-    parent.prepend(box);
+    parent.querySelector('.mi-skills')?.remove();
+    const slot=document.createElement('div');
+    slot.className='mi-skills';
+    parent.prepend(slot,box);
+    import('./maths-skills.js?v=lab1')
+      .then(m=>m.mountWorkshop(slot,year,skill))
+      .catch(error=>console.error('Maths workshop models',error));
     box.ontoggle=()=>{
       if(box.open && !box.querySelector('.mi-card')){
         window.MathsInvestigate.show(box,year,index,topics[index].topic[0],()=>{

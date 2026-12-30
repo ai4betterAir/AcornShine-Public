@@ -854,7 +854,8 @@
   let checkQuestion;
   async function explore(){
     if(investigation>=0){
-      window.MathsInvestigate.show(main,year,investigation,title,()=>move('learn'));
+      window.MathsInvestigate.show(main,year,investigation,title,()=>move('learn'),
+        0,'Worked examples →',unit.learn.map(item=>item.q));
       if(!guide.explore && !(extraSet && extension.explore))return;
     }
     if(extraSet && extension.explore){extension.explore(main,guide,()=>move('learn',0));return;}

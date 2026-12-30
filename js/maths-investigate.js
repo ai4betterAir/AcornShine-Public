@@ -337,7 +337,7 @@
       '+thermometer':[6,10,10],'+dam':[4,4,10],'@pyramids':[1,3,5],'@ballot':[0,1,1],house:[1,8,8]
     })[key];
   }
-  function show(parent,year,index,title,learn,picture=0,nextLabel='Worked examples →'){
+  function show(parent,year,index,title,learn,picture=0,nextLabel='Worked examples →',examples=[]){
     const [key,alt,question,spec,answer,other,...steps]=entry(year,index,picture);
     const box=node(parent,'section','mi-card');
     box.dataset.fractionDisplay='off';
@@ -346,6 +346,13 @@
     node(head,'div','mi-kicker',(year==='K'?'Kindergarten':'Year '+year)+' Maths · Explore');
     node(head,'div','mi-heading',title).setAttribute('role','heading');
     head.lastChild.setAttribute('aria-level','1');
+    if(!parent.classList.contains('mi-workshop')){
+      const slot=node(box,'div','mi-skills');
+      const row=picture?null:[...window.mathsPath(year),...window.extraMaths(year)][index];
+      import('./maths-skills.js?v=lab1')
+        .then(m=>m.mountYear(slot,year,row,picture,examples))
+        .catch(error=>console.error('Maths Explore models',error));
+    }
     const layout=node(box,'div','mi-layout');
     const scene=node(layout,'div','mi-scene');
     const image=node(scene,'img','mi-photo');

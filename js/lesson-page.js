@@ -151,7 +151,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
     const versions={'maths-path':12,'maths-guides':14,'year5-models':1,'year5-guides':3,'summit-voice':1,'year4-models':1,'year4-guides':4,'ridge-voice':1,'year3-models':1,'year3-guides':3,'canopy-voice':1,'year2-models':1,'year2-guides':3,'grove-voice':1,'year1-models':2,'year1-guides':2,'branches-voice':2,'kindergarten-guides':1,'kindergarten-pictures':2,'sprouts-voice':1};
     window.topicLayoutReady = Promise.all([
       !pictureExtra && load('js/maths-investigations.js?v=3'),
-      !pictureExtra && load('js/maths-investigate.js?v=practice-16434bfe19'),
+      !pictureExtra && load('js/maths-investigate.js?v=lab1'),
       year==='4' && params.has('op') && load('js/year4-extra.js?v=practice-16434bfe19'),
       year==='2' && !pictureExtra && params.has('op') && load('js/year2-extra.js?v=practice-16434bfe19'),
       year==='K' && load('js/k-path.js?v=practice-16434bfe19'),
@@ -168,7 +168,7 @@ if (lesson && subject==='maths' && !(year==='1' && pictureExtra)) {
       ])
     ]).then(async()=>{
  window.activeLesson=await acornDraw({kind:'guided',year,unit:Number(params.get('lesson')),op:params.get('op'),basic:!!pictureExtra,starter:params.get('mode')==='check'});
- return load('js/year2-mental.js?v=yt1')
+ return load('js/year2-mental.js?v=lab1')
  });
 }
 
