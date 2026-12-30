@@ -1,0 +1,33 @@
+.tk .ts-guide{container-type:inline-size;min-width:0;color:#102e50;font:700 16px/1.46 Nunito,system-ui,sans-serif;margin:12px 0 18px}
+.tk .ts-guide *{box-sizing:border-box;min-width:0}
+.tk .ts-guide [hidden]{display:none!important}
+.tk .ts-header,.tk .ts-footer,.tk .ts-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tk .ts-header{color:#006756;font-weight:900;margin:0 0 10px}
+.tk .ts-header span{color:#3d5e78;font-size:14px}
+.tk .ts-guide button,.tk .ts-guide select{font:800 15px/1.28 Nunito,system-ui,sans-serif;color:#16425c;min-height:41px;height:auto;padding:9px 12px;white-space:normal;letter-spacing:normal;border:1px solid #98b8c6;background:white;border-radius:10px;max-width:100%;cursor:pointer}
+.tk .ts-guide select{display:block;width:100%;text-align:left;padding:11px 8px;font-size:16px;text-overflow:ellipsis}
+.tk .ts-guide :is(button,select):focus-visible{outline:3px solid #b95a00;outline-offset:3px}
+.tk .ts-guide h3{font:900 clamp(21px,3.2cqi,26px)/1.2 Nunito,system-ui,sans-serif;margin:16px 0 12px;color:#102e50}
+.tk .ts-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:14px;align-items:start}
+.tk .ts-lesson,.tk .ts-tool{border-radius:15px;padding:16px;background:#edf5ff}
+.tk .ts-tool{background:#ebf7f3;text-align:center}
+.tk .ts-tool select{margin-bottom:12px}
+.tk .ts-lesson strong,.tk .ts-tool strong{font-size:17px;color:#005d4d;font-weight:900}
+.tk .ts-prompt{margin:8px 0 16px;font-weight:800}
+.tk .ts-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.tk .ts-flow button{position:relative;font-size:14px;padding:9px 4px;overflow-wrap:anywhere}
+.tk .ts-flow button:not(:last-child)::after{content:'→';position:absolute;left:calc(100% + 1px);color:#174568;font-size:15px}
+.tk .ts-guide button[aria-pressed=true],.tk .ts-footer button:last-child,.tk .ts-lesson .ts-actions button:first-child{color:white;background:#006756;border-color:#006756}
+.tk .ts-proof{background:white;border-radius:12px;margin-top:12px}
+.tk .ts-proof>div{padding:12px}
+.tk .ts-proof>div+div{border-top:1px solid #d9e4ed}
+.tk .ts-proof b{display:block;color:#155981;font-weight:900}
+.tk .ts-hint,.tk .ts-note{font-size:15px;margin-top:7px;text-align:left}
+.tk .ts-picture svg{display:block;width:100%;height:auto;max-height:218px;margin:8px auto}
+.tk .ts-actions{justify-content:center;gap:6px;margin-top:10px}
+.tk .ts-actions button{font-size:14px;padding:8px 10px;min-width:41px}
+.tk .ts-footer{margin-top:14px}
+.tk .tk-method-notes>summary{cursor:pointer;color:#155981}
+@container (max-width:700px){.tk .ts-layout{grid-template-columns:100%}.tk .ts-lesson,.tk .ts-tool{padding:12px}}
+@container (max-width:390px){.tk .ts-flow{grid-template-columns:1fr;gap:6px}.tk .ts-flow button:not(:last-child)::after{content:none}.tk .ts-footer button{flex:1;font-size:14px}}
+

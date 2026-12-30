@@ -1,7 +1,7 @@
 
 import {card} from './thinking-player.js?v=reading1';
 
-// Selective learners see the method before attempting the independent bank.
+// Both courses see the method before attempting the independent bank.
 const methodNotes={
  logic:[['Read rules in the correct direction','“All swimmers wear caps” means swimmer → cap. A person wearing a cap need not be a swimmer. If a person lacks a cap, they cannot be a swimmer under the rule.'],['Combine conditions','If a locker needs a key AND a code, both must be present. OR means at least one; exactly one forbids both. “If and only if” works in both directions.'],['Use chains and exceptions','If A implies B and B implies C, A implies C. Check any “unless” or “except” clause before applying the usual rule.'],['Test certainty','For “must”, try to construct a counterexample. For “could”, find one valid example. For “cannot”, check that every possible case fails.']],
  evidence:[['Limit the claim','A survey of 15 visitors tells you about those 15, not everyone in town. Check who was surveyed and what is missing.'],['Compare fairly','Use equal periods and conditions, or rates when totals differ. A class with more students may read more total books without reading more per student.'],['Separate correlation and cause','Two changes happening together do not establish causation. Look for competing explanations, a control and repeatable observations.'],['Interpret uncertainty','A forecast, average or estimate does not guarantee every individual result. Use only the precision and scope of the data.']],
@@ -81,9 +81,20 @@ export async function mount(topics,oc,requested,reader=null){
     <h3 class="tk-sub">Worked examples</h3><div class="tk-pair"></div><div class="tk-last"></div>
     <div class="tk-next"><a href="${url(id,'practice')}">Start practice →</a></div></div></section></div>
     <footer>Independent ${course} practice by Acorn &amp; Shine.</footer>`;
-  if(!reader&&!oc&&methodNotes[id]){
-    const notes=document.createElement('section');notes.className='tk-method-notes';
-    const title=document.createElement('h3');title.className='tk-sub';title.textContent='Reasoning methods';notes.append(title);
+  if(!reader){
+    const intro=main.querySelector('.tk-intro');
+    try{
+      const [guide]=await Promise.all([import('./thinking-methods.js?v=reason1'),css('css/thinking-methods.css?v=reason1')]);
+      const section=document.createElement('section');
+      guide.mountMethods(section,id,oc);
+      intro.before(section);
+      const openingHeading=main.querySelector('.mr-panel > h2');
+      if(openingHeading)intro.prepend(openingHeading);
+    }catch(error){console.error('Thinking methods',error)}
+  }
+  if(!reader&&methodNotes[id]){
+    const notes=document.createElement('details');notes.className='tk-method-notes';
+    const title=document.createElement('summary');title.className='tk-sub';title.textContent='Quick reference';notes.append(title);
     for(const [name,example] of methodNotes[id]){const p=document.createElement('p'),b=document.createElement('strong');b.textContent=name+': ';p.append(b,document.createTextNode(example));notes.append(p)}
     main.querySelector('.tk-intro').before(notes);
   }
