@@ -10,7 +10,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
   const params=new URLSearchParams(location.search);
   let menu;
   try{
-    menu=profile||await import('./reasoning-topics.js?v=arith1');
+    menu=profile||await import('./reasoning-topics.js?v=skills1');
   }catch{
     const error=document.createElement('p');
     error.innerHTML='Maths topics could not load. <a href="">Reload this page</a>';
@@ -536,12 +536,20 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
     window.addEventListener('pageshow',tick);
     intro();
   }
+  async function addSelectiveGuide(){
+    if(profile)return;
+    try{
+      const {mountGuide}=await import('./selective-maths-guide.js?v=skills1');
+      mountGuide({topic,panel,esc});
+    }catch(error){console.error('Selective Maths skill guide',error)}
+  }
   if(arithmetic&&mode==='explore'){
     try{
       const module=await import('./selective-arithmetic-notes.js?v=1');
       const examples=await acornDraw({kind:'reason',course:'selective',mode:'learn',topic});
       module.mount({topic,title,panel,esc,url,examples,teaching});
     }catch(error){console.error(error);panel.innerHTML='Explore could not load. <a href="">Reload this page</a>';}
+    await addSelectiveGuide();
     return;
   }
   if(mode==='explore'){
@@ -563,6 +571,7 @@ window.openReasoning=async function(entries,randomQuestion,profile=null){
       console.error(error);
       panel.innerHTML='Explore could not load. <a href="">Reload this page</a>';
     }
+    await addSelectiveGuide();
   }else if(mode==='learn')lesson();else if(mode==='practice')practice();else test();
 };
 

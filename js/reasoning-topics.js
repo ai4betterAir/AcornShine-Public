@@ -39,7 +39,7 @@ export const sections=[
     ['Algebraic Rules','x²',{sel_algebra:''},'patterns equations sequences']
   ]],
   ['Geometry',[
-    ['Angles','angle',{angles:'Straight lines & triangles',geometry:'Turns around a point'},'degrees right angle missing angles'],
+    ['Angles','angle',{angles:'Angle rules & polygons',geometry:'Turns & directions'},'degrees right angle missing angles triangles straight line turns around a point complementary supplementary polygons parallel reflex obtuse acute opposite clock hands compass bisector quadrilaterals exterior interior'],
     ['Perimeter & Area','triangle',{perimeterarea:'Measuring a floor',sel_perimeter_area:'Edges & cut-outs'},'rectangle square triangle circle radius carpet composite shapes'],
     ['Volume & Surface Area','cube',{volume:'Cubes & capacity',sel_volume3d:'Faces & sections'},'3D measurement cuboid prisms'],
     ['3D Views & Cross-Sections','cube',{sel_solid_views:''},'solids slices'],
